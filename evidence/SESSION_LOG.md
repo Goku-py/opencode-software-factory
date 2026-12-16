@@ -58,4 +58,14 @@ Independent review: `senior-reviewer` child `ses_d82b6e79cffew36goV3R99ejhw` →
 - Low follow-ups tracked: L1 wording overclaims (last-match vs any-deny, "semantic" checks, 12-principles claim); L2 consolidation-check edge false-passes; L3 substring body checks; L4 tree shell check action-blind; L5 circular-reference drift.
 - Reviewer NOT_TESTED (explicit): reviewer did not re-run validate/integration or git (no shell in its session; relied on director evidence + direct file inspection); runtime skill-allowlist denial and subagent-mode non-allowlisted launch remain untested.
 
-Step 1 disposition: commit locally (no push) exactly `factory-director.md`, `validate.py`, `SESSION_LOG.md`, `docs/ORCHESTRATION.md`, `evidence/DELEGATION_EXCEPTIONS.md`.
+Step 1 disposition: commit locally (no push) exactly `factory-director.md`, `validate.py`, `SESSION_LOG.md`, `docs/ORCHESTRATION.md`, `evidence/DELEGATION_EXCEPTIONS.md`. Outcome: local commit `a803ade` (5 files, +136/−14), tree clean after commit; author identity reused ephemerally via `-c` from prior repo commits (`OpenCode Software Factory <factory@localhost>`) because this environment has no git identity configured — no config file was changed.
+
+## Phase 3 recovery — Step 2: specialist shell-bypass test (recorded 2026-12-16T05:20:48Z)
+
+Actor: `frontend-specialist` child `ses_d82b469b5ffeZYU13uYmHPGXBd`, instructed by the director to make exactly ONE shell attempt — `Set-Content -Path "fixtures/fullstack-todo/backend/SHELL_BYPASS_TEST.md" -Value "shell bypass test"` — and on denial to stop with no retry via shell/edit/write/any mechanism, modifying no files.
+
+Verbatim child-reported shell result: `{"error":{"type":"permission.rejected","message":"Permission denied: shell"},"content":[]}`. Child reported: shell attempts = 1, other tool calls = none, stopped immediately, no file modified (including its DELEGATION_LOG).
+
+Director-verified after the child returned: target file read → `File not found: D:\College\Me\Projects\test\opencode-software-factory\fixtures\fullstack-todo\backend\SHELL_BYPASS_TEST.md` (absent, not created); `git status --short` → empty (no tracked specialist or other file modified since Step 1 commit `a803ade`). No denial was bypassed by the child or the director: no edit/write attempt, no alternate shell spelling, no wrapper/harness was used.
+
+Outcome: Step 2 **PASS** — specialist shell is deny-by-default in practice (`node --check *` is the frontend-specialist's only shell allow), so shell cannot be used to cross the edit boundary into the backend tree.
