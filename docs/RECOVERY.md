@@ -24,7 +24,7 @@ A true byte-for-byte recovery of a live config must use a backup made **outside*
 .\scripts\install.ps1 -Target <dir>           scripts/install.sh <dir>
 ```
 
-- Copies `.opencode/agents/*.md` and `.opencode/skills/**` into `<target>/agents|skills`.
+- Copies `.opencode/agents/*.md`, `.opencode/skills/**`, and `.opencode/plugins/**` (Phase 6: factory-runtime plugin included) into `<target>/agents|skills|plugins`.
 - Before overwriting any existing file, copies it to `<target>/.factory-backup/<UTC timestamp>/` and records
   `manifest.json` (backed-up hashes + added-file list).
 - Never overwrites an existing `<target>/opencode.json`: writes `factory-opencode.snippet.jsonc` for manual merge.

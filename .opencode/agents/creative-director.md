@@ -50,6 +50,21 @@ permissions:
   - action: skill
     resource: "visual-parity"
     effect: allow
+  - action: playwright_browser_navigate
+    resource: "*"
+    effect: allow
+  - action: playwright_browser_snapshot
+    resource: "*"
+    effect: allow
+  - action: playwright_browser_take_screenshot
+    resource: "*"
+    effect: allow
+  - action: context7_resolve-library-id
+    resource: "*"
+    effect: allow
+  - action: context7_query-docs
+    resource: "*"
+    effect: allow
 ---
 
 # creative-director

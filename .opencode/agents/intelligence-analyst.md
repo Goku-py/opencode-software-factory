@@ -44,6 +44,9 @@ permissions:
   - action: skill
     resource: "domain-modeling"
     effect: allow
+  - action: context7_query-docs
+    resource: "*"
+    effect: allow
 ---
 
 # intelligence-analyst

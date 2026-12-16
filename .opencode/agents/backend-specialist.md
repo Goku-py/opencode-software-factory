@@ -65,6 +65,27 @@ permissions:
   - action: skill
     resource: "database-engineering"
     effect: allow
+  - action: context7_resolve-library-id
+    resource: "*"
+    effect: allow
+  - action: context7_query-docs
+    resource: "*"
+    effect: allow
+  - action: github_get_me
+    resource: "*"
+    effect: allow
+  - action: github_search_repositories
+    resource: "*"
+    effect: allow
+  - action: github_list_commits
+    resource: "*"
+    effect: allow
+  - action: github_get_commit
+    resource: "*"
+    effect: allow
+  - action: github_get_file_contents
+    resource: "*"
+    effect: allow
 ---
 
 # backend-specialist

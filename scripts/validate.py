@@ -69,6 +69,10 @@ check("factory-director: all rules canonical 3-line format (M6)", len(re.findall
 check("factory-director mode primary", "mode: primary" in fm)
 check("factory-director: no model in agent file", not re.search(r"(?m)^model:", fm))
 exact_check("factory-director", R, [
+    ("*", "*", "deny"), ("external_directory", "*", "ask"), ("read", "*", "allow"),
+    ("glob", "*", "allow"), ("grep", "*", "allow"), ("edit", "*", "allow"),
+    ("question", "*", "allow"), ("execute", "*", "allow"), ("webfetch", "*", "allow"),
+    ("websearch", "*", "allow"), ("shell", "*", "allow"),
     ("subagent", "*", "deny"), ("subagent", "frontend-specialist", "allow"),
     ("subagent", "backend-specialist", "allow"), ("subagent", "principal-reviewer", "allow"),
     ("subagent", "chief-architect", "allow"), ("subagent", "research-scientist", "allow"),
@@ -88,6 +92,12 @@ exact_check("factory-director", R, [
     ("read", "*.env", "deny"), ("read", "*.env.*", "deny"),
     ("skill", "*", "deny"), ("skill", "factory-delegation", "allow"), ("skill", "engineering-workflow", "allow"),
     ("skill", "git-worktree-isolation", "allow"), ("skill", "prove-it-works", "allow"), ("skill", "recall", "allow"),
+    ("github_get_me", "*", "allow"), ("github_search_repositories", "*", "allow"), ("github_list_commits", "*", "allow"),
+    ("github_get_commit", "*", "allow"), ("github_get_file_contents", "*", "allow"),
+    ("context7_resolve-library-id", "*", "allow"), ("context7_query-docs", "*", "allow"),
+    ("codegraph_codegraph_explore", "*", "allow"),
+    ("firecrawl_firecrawl_scrape", "*", "allow"), ("firecrawl_firecrawl_search", "*", "allow"),
+    ("supermemory_recall", "*", "allow"), ("markitdown_convert_to_markdown", "*", "allow"),
 ])
 director_body = read(".opencode/agents/factory-director.md")
 check("factory-director: domain classification + exceptions log + session tracking in body",
@@ -143,6 +153,27 @@ SPECIALISTS = {
     "principal-reviewer": ([], [], [], ["code-review", "security-review"], False),
 }
 # frontend/backend keep explicit other-tree denies between allow pairs and subagent deny (Phase 2/3 shape)
+GH_READ = ["github_get_me", "github_search_repositories", "github_list_commits", "github_get_commit", "github_get_file_contents"]
+CTX2 = ["context7_resolve-library-id", "context7_query-docs"]
+PW = [f"playwright_browser_{t}" for t in ["navigate", "snapshot", "click", "type", "take_screenshot", "resize", "wait_for", "find"]]
+MCP_EXPECTED = {
+    "frontend-specialist": PW + CTX2,
+    "backend-specialist": CTX2 + GH_READ,
+    "chief-architect": CTX2 + GH_READ + ["codegraph_codegraph_explore"],
+    "research-scientist": ["firecrawl_firecrawl_scrape", "firecrawl_firecrawl_search"] + CTX2 + ["markitdown_convert_to_markdown"],
+    "qa-lead": PW + ["chrome-devtools_navigate_page", "chrome-devtools_take_snapshot",
+                     "chrome-devtools_list_console_messages", "chrome-devtools_take_screenshot"],
+    "creative-director": ["playwright_browser_navigate", "playwright_browser_snapshot", "playwright_browser_take_screenshot"] + CTX2,
+    "security-officer": GH_READ,
+    "platform-ops": GH_READ,
+    "performance-engineer": ["chrome-devtools_performance_start_trace", "chrome-devtools_take_snapshot"],
+    "ml-scientist": CTX2,
+    "ai-systems-architect": CTX2,
+    "data-pipeline-engineer": CTX2,
+    "intelligence-analyst": ["context7_query-docs"],
+    "principal-reviewer": ["github_get_file_contents", "github_list_commits", "github_get_commit", "github_search_repositories"],
+}
+
 def expected_for(name):
     trees, denies, shells, skills, web = SPECIALISTS[name]
     # File order: first tree allow-pair, explicit other-tree denies (frontend/backend only), remaining allow-pairs.
@@ -150,7 +181,9 @@ def expected_for(name):
     for t, e in denies:
         r += [("edit", t + "*", e), ("edit", "*/" + t + "*", e)]
     r += edit_pairs(trees[1:])
-    return r + tail_rules(shells, skills, web)
+    r += tail_rules(shells, skills, web)
+    r += [(a, "*", "allow") for a in MCP_EXPECTED[name]]
+    return r
 
 for name in SPECIALISTS:
     fm, R = rules(name)

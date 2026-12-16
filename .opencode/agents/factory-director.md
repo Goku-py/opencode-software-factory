@@ -2,6 +2,39 @@
 description: Factory Director — sole primary orchestrator in V19. Classifies work by complexity/risk/domain, establishes contracts, delegates specialist-owned tasks to concurrently-running child sessions, tracks actual outcomes, integrates, requests independent verification, and reports honestly.
 mode: primary
 permissions:
+  - action: "*"
+    resource: "*"
+    effect: deny
+  - action: external_directory
+    resource: "*"
+    effect: ask
+  - action: read
+    resource: "*"
+    effect: allow
+  - action: glob
+    resource: "*"
+    effect: allow
+  - action: grep
+    resource: "*"
+    effect: allow
+  - action: edit
+    resource: "*"
+    effect: allow
+  - action: question
+    resource: "*"
+    effect: allow
+  - action: execute
+    resource: "*"
+    effect: allow
+  - action: webfetch
+    resource: "*"
+    effect: allow
+  - action: websearch
+    resource: "*"
+    effect: allow
+  - action: shell
+    resource: "*"
+    effect: allow
   - action: subagent
     resource: "*"
     effect: deny
@@ -115,6 +148,42 @@ permissions:
     effect: allow
   - action: skill
     resource: "recall"
+    effect: allow
+  - action: github_get_me
+    resource: "*"
+    effect: allow
+  - action: github_search_repositories
+    resource: "*"
+    effect: allow
+  - action: github_list_commits
+    resource: "*"
+    effect: allow
+  - action: github_get_commit
+    resource: "*"
+    effect: allow
+  - action: github_get_file_contents
+    resource: "*"
+    effect: allow
+  - action: context7_resolve-library-id
+    resource: "*"
+    effect: allow
+  - action: context7_query-docs
+    resource: "*"
+    effect: allow
+  - action: codegraph_codegraph_explore
+    resource: "*"
+    effect: allow
+  - action: firecrawl_firecrawl_scrape
+    resource: "*"
+    effect: allow
+  - action: firecrawl_firecrawl_search
+    resource: "*"
+    effect: allow
+  - action: supermemory_recall
+    resource: "*"
+    effect: allow
+  - action: markitdown_convert_to_markdown
+    resource: "*"
     effect: allow
 ---
 

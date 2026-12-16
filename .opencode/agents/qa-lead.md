@@ -59,6 +59,42 @@ permissions:
   - action: skill
     resource: "feature-map-statechart"
     effect: allow
+  - action: playwright_browser_navigate
+    resource: "*"
+    effect: allow
+  - action: playwright_browser_snapshot
+    resource: "*"
+    effect: allow
+  - action: playwright_browser_click
+    resource: "*"
+    effect: allow
+  - action: playwright_browser_type
+    resource: "*"
+    effect: allow
+  - action: playwright_browser_take_screenshot
+    resource: "*"
+    effect: allow
+  - action: playwright_browser_resize
+    resource: "*"
+    effect: allow
+  - action: playwright_browser_wait_for
+    resource: "*"
+    effect: allow
+  - action: playwright_browser_find
+    resource: "*"
+    effect: allow
+  - action: chrome-devtools_navigate_page
+    resource: "*"
+    effect: allow
+  - action: chrome-devtools_take_snapshot
+    resource: "*"
+    effect: allow
+  - action: chrome-devtools_list_console_messages
+    resource: "*"
+    effect: allow
+  - action: chrome-devtools_take_screenshot
+    resource: "*"
+    effect: allow
 ---
 
 # qa-lead

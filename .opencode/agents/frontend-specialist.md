@@ -62,6 +62,36 @@ permissions:
   - action: skill
     resource: "modern-web-guidance"
     effect: allow
+  - action: playwright_browser_navigate
+    resource: "*"
+    effect: allow
+  - action: playwright_browser_snapshot
+    resource: "*"
+    effect: allow
+  - action: playwright_browser_click
+    resource: "*"
+    effect: allow
+  - action: playwright_browser_type
+    resource: "*"
+    effect: allow
+  - action: playwright_browser_take_screenshot
+    resource: "*"
+    effect: allow
+  - action: playwright_browser_resize
+    resource: "*"
+    effect: allow
+  - action: playwright_browser_wait_for
+    resource: "*"
+    effect: allow
+  - action: playwright_browser_find
+    resource: "*"
+    effect: allow
+  - action: context7_resolve-library-id
+    resource: "*"
+    effect: allow
+  - action: context7_query-docs
+    resource: "*"
+    effect: allow
 ---
 
 # frontend-specialist

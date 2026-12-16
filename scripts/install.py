@@ -18,6 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SRC_AGENTS = ROOT / ".opencode" / "agents"
 SRC_SKILLS = ROOT / ".opencode" / "skills"
+SRC_PLUGINS = ROOT / ".opencode" / "plugins"
 SRC_CFG = ROOT / ".opencode" / "opencode.jsonc"
 
 def sha(p): return hashlib.sha256(p.read_bytes()).hexdigest()
@@ -36,6 +37,10 @@ def plan(target):
     for p in sorted(SRC_SKILLS.rglob("*")):
         if p.is_file():
             ops.append((p, target / "skills" / p.relative_to(SRC_SKILLS)))
+    if SRC_PLUGINS.is_dir():
+        for p in sorted(SRC_PLUGINS.rglob("*")):
+            if p.is_file():
+                ops.append((p, target / "plugins" / p.relative_to(SRC_PLUGINS)))
     return ops
 
 def main():

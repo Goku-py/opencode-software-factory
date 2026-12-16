@@ -98,6 +98,15 @@ Outcome (this session): Step 2 **PASS (replicated)** — the specialist shell-wr
 - **Allowlist probe:** this director session's attempt to launch built-in `explore` via subagent tool → `Permission denied: subagent` (live, non-allowlisted subagent-mode agent).
 - **Focused re-review:** `senior-reviewer` child `ses_d82aba78cffe5HgHoUFHINKBbZ` → **SHIP** for tested Phase 3 scope (not global install); remaining Highs: none; 3 Medium documentation defects (M-1..M-3) fixed at close-out.
 
+## Phase 6 main session (factory-director, 2026-12-16) — director-appended
+
+- Baseline @ `b758100` clean: validate 130 PASS, integration 23/23. Global: 9 MCPs connected, plugins = supermemory 2.3.0 only.
+- Live MCP calls (director session): GitHub search_repositories ✓ · Context7 resolve (/anomalyco/opencode) + query-docs ✓ · MarkItDown convert example.com ✓ · Firecrawl scrape ✓ · Supermemory recall ✓ (0 project results) · CodeGraph explore → no-index guidance (BLOCKED_SOURCE) · Chrome DevTools new_page/snapshot/console ✓ (favicon 404 only) · Playwright MCP Phase 3 + Phase 6 frontend-child ✓.
+- Factory Runtime plugin created (`.opencode/plugins/factory-runtime/index.js`), loaded live (server restart on load, recovered): `evidence/runtime-events.jsonl` recording tool.execute.after (name/status/session only) + session events. Installer extended to copy plugins (sandbox install/rollback verified incl. plugin removal).
+- Least-privilege MCP routing added to all 15 agents (exact-set validator locked, 130 PASS): director read-tier only (no write tools), frontend Playwright+Context7, backend Context7+GitHub-reads (no browser), qa Playwright+Chrome subset, research Firecrawl+Context7, reviewer GitHub reads, etc. Probes: frontend-specialist Playwright navigate+snapshot PASS in-child (`ses_d82836189ffe…`); backend-specialist Playwright attempt → no navigation/tool-layer unavailable (retry `ses_d82836188ffe…` — no clean verbatim denial, graded honestly).
+- engineering-manager audit: source = global `~/.config/opencode/agents/engineering-manager.md` (hash = baseline `791C784B…`, untouched); visible+selectable in-repo (36 agents discovered, primaries incl. builtins), NOT default in V19 (project default_agent wins), NOT delegable (not allowlisted; primary-mode barrier probed Phase 3), this session functions as factory-director. Migration steps documented in `docs/ORCHESTRATION.md`.
+- Independent review: principal-reviewer `ses_d828185ceffe5lIH1xeUekT7zz` (verdict in PHASE_6_REPORT.md §9).
+
 ## Phase 4 main session (factory-director, 2026-12-16) — director-appended
 
 Activation: 11 new specialists + `principal-reviewer` (supersedes global `senior-reviewer` inside V19) defined;

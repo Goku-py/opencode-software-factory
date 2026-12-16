@@ -50,6 +50,12 @@ permissions:
   - action: skill
     resource: "database-engineering"
     effect: allow
+  - action: context7_resolve-library-id
+    resource: "*"
+    effect: allow
+  - action: context7_query-docs
+    resource: "*"
+    effect: allow
 ---
 
 # data-pipeline-engineer

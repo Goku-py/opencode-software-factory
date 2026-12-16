@@ -50,6 +50,12 @@ permissions:
   - action: skill
     resource: "diagnosing-bugs"
     effect: allow
+  - action: chrome-devtools_performance_start_trace
+    resource: "*"
+    effect: allow
+  - action: chrome-devtools_take_snapshot
+    resource: "*"
+    effect: allow
 ---
 
 # performance-engineer

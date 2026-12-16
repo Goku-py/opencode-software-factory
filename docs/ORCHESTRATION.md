@@ -46,3 +46,33 @@ repo agent set asserted by `scripts/validate.py`, (d) this document. It does **n
 - No `engineering-manager` agent file exists in this repo (validate.py asserts).
 - Director cannot launch non-allowlisted agents (deny `*` first, specific allows after; evaluated last-match-wins per rule with any-deny precedence for multi-resource ops, per OpenCode docs). Live-tested Phase 3: launching built-in `explore` → `Permission denied: subagent`.
 - **Honest limits (review H5):** director edit/shell denies are scoped to the *fixture* specialist trees; outside them the director is broadly trusted, and the exceptions log is self-reported (validator checks its existence/format, not its completeness against git history). preventing director absorption of substantial work in arbitrary future trees requires per-project tree-scoped permissions at activation time — specified in the manifest gate, not yet runtime-enforced generally. Duplicate-session commits are governed procedurally (single-integration-owner rule in factory-director.md), not by a runtime git-commit deny (the owning director session legitimately commits; push is denied).
+
+## Why `engineering-manager` is still visible in this repo (Phase 6 audit, 2026-12-16)
+
+Exact source: `~/.config/opencode/agents/engineering-manager.md` (V18 **global** agents dir; SHA-256
+`791C784B…14A5` — identical to the Phase 0 baseline; untouched). OpenCode loads global agents for every project,
+so `opencode debug agents` inside this repo lists 36 agents in total (measured): the 15 V19 repo agents, the
+global V18 agent set (incl. `engineering-manager`, `mode: primary`), and built-ins incl. hidden
+`compaction`/`title`/`summary` (breakdown arithmetic is approximate — totals overlap/shadowing make naive sums unreliable; the measured total is 36).
+
+Visibility vs function:
+- **Visible:** yes — global agents are always discovered (no verified project-level hide mechanism in consulted docs).
+- **Selectable:** yes — a user can pick `engineering-manager` in the agent picker even inside this repo.
+- **Default in V19:** no — merged config order is global `opencode.json` (`default_agent: engineering-manager`)
+  then project `.opencode/opencode.jsonc` (`default_agent: factory-director`); project wins. This session itself
+  runs as `factory-director` (evidenced live by director permission denies applying to its shell/edit tools).
+- **Acting as V19 orchestrator:** no — director subagent allowlist contains only the 14 V19 specialists
+  (exact-set validated); `engineering-manager` is not launchable as a subagent (primary-mode barrier probed
+  Phase 3: "cannot run as a subagent") and no V19 agent file delegates to it (sole mention within `.opencode/` is the retirement note
+  in `factory-director.md`). Exactly one primary exists *in the V19 repo agent set* (validator-asserted);
+  the global manager is inherited, dormant-by-default inside V19-project sessions, still default outside them.
+
+## Final-install migration (documented only — NOT executed; requires explicit user authorization)
+
+1. Snapshot global config: `python scripts/backup-config.py --source ~/.config/opencode --dest <outside-repo backup>` (secret-safe; plus a private byte-for-byte copy outside source control).
+2. Sandbox-verify installer first (done Phases 2–4 mechanism; re-run `scripts/install.py --target <sandbox>` + rollback).
+3. Install: `scripts/install.py --target ~/.config/opencode` (backs up overwritten files to `.factory-backup/<ts>/`, never overwrites existing `opencode.json` — writes `factory-opencode.snippet.jsonc`).
+4. Merge snippet by hand: set global `default_agent` to `factory-director` (preserve all other global settings/MCP/auth).
+5. Retire legacy manager: move `~/.config/opencode/agents/engineering-manager.md` to a retired location **outside** `agents/` (e.g. `~/.config/opencode/retired/`) — user decision point; alternatively keep file but non-default (still selectable). Do not delete without step-1 backup.
+6. Verify fresh process: `opencode debug agents` shows exactly one custom primary available as default (`factory-director`); `python scripts/validate.py --agents-live`; one delegation smoke test.
+7. Rollback if needed: `scripts/rollback.py --target ~/.config/opencode` + restore manager file from backup; re-hash against `docs/BASELINE.md`.

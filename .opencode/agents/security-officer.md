@@ -50,6 +50,21 @@ permissions:
   - action: skill
     resource: "privacy-review"
     effect: allow
+  - action: github_get_me
+    resource: "*"
+    effect: allow
+  - action: github_search_repositories
+    resource: "*"
+    effect: allow
+  - action: github_list_commits
+    resource: "*"
+    effect: allow
+  - action: github_get_commit
+    resource: "*"
+    effect: allow
+  - action: github_get_file_contents
+    resource: "*"
+    effect: allow
 ---
 
 # security-officer

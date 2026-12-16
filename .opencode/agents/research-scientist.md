@@ -53,6 +53,21 @@ permissions:
   - action: skill
     resource: "source-audit"
     effect: allow
+  - action: firecrawl_firecrawl_scrape
+    resource: "*"
+    effect: allow
+  - action: firecrawl_firecrawl_search
+    resource: "*"
+    effect: allow
+  - action: context7_resolve-library-id
+    resource: "*"
+    effect: allow
+  - action: context7_query-docs
+    resource: "*"
+    effect: allow
+  - action: markitdown_convert_to_markdown
+    resource: "*"
+    effect: allow
 ---
 
 # research-scientist

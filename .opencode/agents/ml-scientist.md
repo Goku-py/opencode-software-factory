@@ -47,6 +47,12 @@ permissions:
   - action: skill
     resource: "tdd"
     effect: allow
+  - action: context7_resolve-library-id
+    resource: "*"
+    effect: allow
+  - action: context7_query-docs
+    resource: "*"
+    effect: allow
 ---
 
 # ml-scientist
