@@ -27,3 +27,28 @@
   - Shell was available, so no unavailable-shell fallback was needed.
 - Blockers verbatim: none
 - End (ISO-8601, UTC): 2026-12-16T04:25:08Z
+
+## Fix round (2026-12-16)
+
+- Scope: `backend/server.mjs` only; no contract response shapes/statuses changed for existing cases; title trimming unchanged.
+- Start (ISO-8601, UTC): 2026-12-16T04:29:56Z
+- Changes:
+  1. Body cap: `MAX_BODY_BYTES = 64 * 1024`. `readBody` stops accumulating once the cap is exceeded (draining/discarding the rest without storing it), rejects with code `PAYLOAD_TOO_LARGE`; `POST /api/todos` and toggle respond `413 {"error":"payload too large"}` (`application/json`, no stack trace).
+  2. Toggle ID: replaced `Number(...)` coercion with canonical check `/^\d+$/` plus `String(Number(rawId)) === rawId`; non-canonical ids (`01`, `1.0`, `1e0`, `-1`, `abc`) fall through to `404 {"error":"todo not found"}`.
+- Checks run (exact, with exit codes):
+  1. `node --check backend/server.mjs` → exit `0` (`node_check_exit=0`).
+  2. Live test: started `node backend/server.mjs 4188` from `fixtures/fullstack-todo` via PowerShell `Start-Process` (pid `11376`, stdout `listening on http://localhost:4188`, stderr empty), then `curl.exe` — every curl exited `0`:
+     - `GET /api/health` (before) → `200`, `{"status":"ok"}`
+     - `POST /api/todos {"title":"Fix round"}` → `201`, `{"id":2,"title":"Fix round","done":false}`
+     - `POST /api/todos/01/toggle` → `404`, `{"error":"todo not found"}`
+     - `POST /api/todos/1e0/toggle` → `404`, `{"error":"todo not found"}`
+     - `POST /api/todos/1.0/toggle` → `404`, `{"error":"todo not found"}`
+     - `POST /api/todos/-1/toggle` → `404`, `{"error":"todo not found"}`
+     - `POST /api/todos/abc/toggle` → `404`, `{"error":"todo not found"}`
+     - `POST /api/todos/1/toggle` (canonical sanity) → `200`, `{"id":1,"title":"Buy milk","done":true}`
+     - Oversized garbage: 200000-byte file (`big_file_bytes=200000`, > 64 KiB), `curl --data-binary` POST to `/api/todos` → `413`, `Content-Type: application/json`, `{"error":"payload too large"}`, curl exit `0` (no hang/crash)
+     - `GET /api/health` (after oversized) → `200`, `{"status":"ok"}` (server still alive)
+     - `GET /api/todos` final → `[{"id":1,"title":"Buy milk","done":true},{"id":2,"title":"Fix round","done":false}]` (oversized request created no todo)
+     - Server stopped via `Stop-Process`; verified `still_running=false`.
+- Blockers verbatim: none
+- End (ISO-8601, UTC): 2026-12-16T04:30:14Z

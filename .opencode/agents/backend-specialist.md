@@ -5,9 +5,18 @@ permissions:
   - action: "*"
     resource: "*"
     effect: deny
+  - action: external_directory
+    resource: "*"
+    effect: ask
   - action: read
     resource: "*"
     effect: allow
+  - action: read
+    resource: "*.env"
+    effect: deny
+  - action: read
+    resource: "*.env.*"
+    effect: deny
   - action: glob
     resource: "*"
     effect: allow
@@ -18,20 +27,26 @@ permissions:
     resource: "fixtures/fullstack-todo/backend/*"
     effect: allow
   - action: edit
+    resource: "*/fixtures/fullstack-todo/backend/*"
+    effect: allow
+  - action: edit
     resource: "fixtures/fullstack-todo/frontend/*"
     effect: deny
+  - action: edit
+    resource: "*/fixtures/fullstack-todo/frontend/*"
+    effect: deny
   - action: subagent
+    resource: "*"
+    effect: deny
+  - action: shell
     resource: "*"
     effect: deny
   - action: shell
     resource: "node --check *"
     effect: allow
   - action: shell
-    resource: "python *"
-    effect: ask
-  - action: shell
-    resource: "*"
-    effect: ask
+    resource: "node fixtures/fullstack-todo/backend/server.mjs *"
+    effect: allow
 ---
 
 # backend-specialist
@@ -46,7 +61,7 @@ Deliver the API for the assigned task, exactly per `fixtures/fullstack-todo/CONT
 
 - Read the contract first. If it is ambiguous or unimplementable, report that as a blocker — do not silently change the contract.
 - Write scope: `fixtures/fullstack-todo/backend/` only. Frontend tree is read-only context (permission-enforced deny on edit).
-- No nested delegation (permission-enforced). Zero unnecessary dependencies; standard library preferred unless the task approves more.
+- Shell is deny-by-default (only `node --check *` and running your own server script allowed): shell writes/`ask` would bypass the edit boundary, especially under `--auto`. No nested delegation (permission-enforced). Zero unnecessary dependencies; standard library preferred unless the task approves more.
 - Explicit failure semantics: validation errors, not-found, and malformed input return the contract's error shape — never stack traces to clients, never swallowed errors.
 - Record a delegation log at `backend/DELEGATION_LOG.md`: start timestamp (ISO 8601 UTC with offset), tasks received, files created, checks run with exit codes, end timestamp. This is concurrency evidence.
 - Verify your own work (syntax check + a local smoke request you actually ran) and report exactly what you ran. Do not claim integration success — the director verifies integration.

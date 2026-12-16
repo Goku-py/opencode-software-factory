@@ -8,8 +8,8 @@ Natural-language instructions are a preference, not a guarantee. Every critical 
 | Behavior | Prompt rule | Runtime backstop | Evidence |
 |---|---|---|---|
 | Director delegates only to real specialists | factory-director workflow §2 | `subagent` deny `*`, allow only `frontend-specialist`/`backend-specialist` | `opencode debug agents` shows loaded rules; child session IDs in report |
-| Director doesn't implement specialist fixture work | workflow §2/§7 | `edit` deny on `fixtures/fullstack-todo/frontend/*` and `.../backend/*` | validate.py checks; git status shows specialist-owned files only |
-| Specialists stay in their tree | specialist rules | `edit` allow own tree, deny other tree; `subagent` deny `*` | DELEGATION_LOG.md per tree + integration test |
+| Director doesn't implement specialist fixture work | workflow §2/§7 | `edit` deny on both specialist trees (relative + `*/`-prefixed); shell deny on commands referencing those trees and on `opencode run *` | validate.py semantic checks; **live negative test**: director cross-tree edit → `Permission denied: edit`, no file created |
+| Specialists stay in their tree | specialist rules | `edit` allow own / deny other; `subagent` deny `*`; **shell deny-by-default** (only `node --check`; backend: own server); `.env` read deny after read allow | DELEGATION_LOG.md per tree + integration test + live negative test (specialist cross-tree edit denied) |
 | Independent work runs concurrently | "launch ready frontier in one step" | subagents always run in background child sessions (platform behavior) | session IDs issued in same step + overlapping ISO timestamps in both logs |
 | No model hijack | — | no `model` field in project config or agents | validate.py asserts absence |
 | No config clobbering | — | installer never overwrites existing `opencode.json`; backs up before any overwrite | sandbox install/rollback test with hash verification |

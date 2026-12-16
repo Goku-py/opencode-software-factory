@@ -23,3 +23,25 @@ Checks run:
 Blockers: none. (Verbatim: no blockers occurred; shell was available.)
 
 End timestamp (ISO-8601, UTC): 2026-12-16T04:25:11Z
+
+## Fix round
+
+Start timestamp (ISO-8601, UTC): 2026-12-16T04:29:57Z
+
+Bug (director review): on toggle failure, `showError(...)` ran and then `loadTodos()` was called, whose first act was `clearError()` — the toggle-failure message vanished before the resync settled.
+
+What changed (only `frontend/index.html`, toggle/load error handling):
+- `loadTodos(focusToggleId, focusAction, preserveError)`: removed the unconditional `clearError()` at load start. Error is now cleared only on successful load (`if (!preserveError) clearError();` in the success handler); if the load itself fails, its `.catch` still surfaces its own error via `showError(...)`, replacing any preserved message.
+- Toggle-failure resync now calls `loadTodos(undefined, undefined, true)`: with `preserveError`, a successful resync leaves the toggle-failure error visible after settling; a failed resync surfaces the load error instead. All other callers (initial load, add-success reload, toggle-success reload) pass no flag, so a successful load clears stale errors as before.
+- No endpoint, state, accessibility, or dependency changes.
+
+Checks run:
+- Shell: not restricted in practice in this session — `Get-Date -AsUTC -Format "yyyy-MM-ddTHH:mm:ssZ"` succeeded (start `2026-12-16T04:29:57Z`, end `2026-12-16T04:30:07Z`), and the node inline check below ran via shell. (No separate `node --check` file check was needed/run; the inline-script parse below is the equivalent syntax verification for script embedded in HTML.)
+- Inline JS syntax check: `node -e` extracting the inline `<script>` from `frontend/index.html` and parsing with `new Function(...)` → output `JS syntax OK, script chars=5821`, exit=0.
+- Endpoint grep (grep tool, pattern `/api/` on `frontend/index.html`): 3 matches, unchanged contracted endpoints only — line 127 GET `fetch("/api/todos")`, line 157 POST `fetch("/api/todos/" + encodeURIComponent(String(id)) + "/toggle")`, line 194 POST `fetch("/api/todos")`.
+- Re-read changed section (read tool, lines 119-183): confirmed `loadTodos` no longer clears at start, clears on success unless `preserveError`, load-failure `.catch` still calls `showError(...)`, and the toggle-failure path shows the toggle error then resyncs with `preserveError=true`.
+- Browser/integration test: NOT_TESTED by this specialist (director verifies integration).
+
+Blockers: none.
+
+End timestamp (ISO-8601, UTC): 2026-12-16T04:30:07Z

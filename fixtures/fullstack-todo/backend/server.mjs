@@ -17,17 +17,46 @@ function sendJson(res, status, body) {
   res.end(JSON.stringify(body));
 }
 
+const MAX_BODY_BYTES = 64 * 1024;
+
 function readBody(req) {
   return new Promise((resolve, reject) => {
     const chunks = [];
-    req.on('data', (chunk) => chunks.push(chunk));
-    req.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
+    let total = 0;
+    let tooLarge = false;
+    req.on('data', (chunk) => {
+      // After rejecting, keep draining (discarding) the rest of the body
+      // without accumulating it, so the connection completes cleanly.
+      if (tooLarge) return;
+      total += chunk.length;
+      if (total > MAX_BODY_BYTES) {
+        tooLarge = true;
+        chunks.length = 0;
+        const err = new Error('payload too large');
+        err.code = 'PAYLOAD_TOO_LARGE';
+        reject(err);
+        return;
+      }
+      chunks.push(chunk);
+    });
+    req.on('end', () => {
+      if (!tooLarge) resolve(Buffer.concat(chunks).toString('utf8'));
+    });
     req.on('error', reject);
   });
 }
 
 async function handlePostTodo(req, res) {
-  const raw = await readBody(req);
+  let raw;
+  try {
+    raw = await readBody(req);
+  } catch (err) {
+    if (err && err.code === 'PAYLOAD_TOO_LARGE') {
+      sendJson(res, 413, { error: 'payload too large' });
+      return;
+    }
+    throw err;
+  }
   if (raw.trim() === '') {
     sendJson(res, 400, { error: 'title is required' });
     return;
@@ -98,9 +127,18 @@ async function handleRequest(req, res) {
     const toggleMatch = method === 'POST' ? pathname.match(/^\/api\/todos\/([^\/]+)\/toggle$/) : null;
     if (toggleMatch) {
       // Drain any request body so the connection completes cleanly; toggle takes no body.
-      await readBody(req).catch(() => '');
-      const id = Number(toggleMatch[1]);
-      const todo = Number.isInteger(id) ? todos.find((t) => t.id === id) : undefined;
+      try {
+        await readBody(req);
+      } catch (err) {
+        if (err && err.code === 'PAYLOAD_TOO_LARGE') {
+          sendJson(res, 413, { error: 'payload too large' });
+          return;
+        }
+        // Other body-read errors are ignored, as before.
+      }
+      const rawId = toggleMatch[1];
+      const isCanonicalId = /^\d+$/.test(rawId) && String(Number(rawId)) === rawId;
+      const todo = isCanonicalId ? todos.find((t) => t.id === Number(rawId)) : undefined;
       if (!todo) {
         sendJson(res, 404, { error: 'todo not found' });
         return;

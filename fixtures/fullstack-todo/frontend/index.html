@@ -118,8 +118,11 @@
     }
   }
 
-  function loadTodos(focusToggleId, focusAction) {
-    clearError();
+  function loadTodos(focusToggleId, focusAction, preserveError) {
+    // Do not clearError() here: a caller (failed-toggle resync) may need an
+    // existing error to stay visible across this load. Errors are cleared
+    // on successful load below (unless preserveError), and replaced by the
+    // load error if this load itself fails.
     setStatus("Loading todos…");
     return fetch("/api/todos", { headers: { "Accept": "application/json" } })
       .then(function (response) {
@@ -133,6 +136,9 @@
           throw new Error("Failed to load todos: unexpected response.");
         }
         setStatus("");
+        if (!preserveError) {
+          clearError();
+        }
         renderTodos(todos, focusToggleId, focusAction);
         return todos;
       })
@@ -167,7 +173,11 @@
         setStatus("");
         showError(err.message || "Failed to toggle todo.");
         // Re-sync checkboxes with server state after a failed toggle.
-        loadTodos().catch(function () { /* error already shown */ });
+        // preserveError keeps the toggle error visible if the resync
+        // succeeds; if the resync fails, loadTodos surfaces its own error.
+        loadTodos(undefined, undefined, true).catch(function () {
+          /* loadTodos already surfaces the resync error */
+        });
       });
   }
 
