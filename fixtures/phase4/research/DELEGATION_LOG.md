@@ -25,3 +25,38 @@
 ## End timestamp
 
 - End: 2026-12-16 (date-only; same no-clock limitation as start)
+
+---
+
+# Delegation Log — Phase 5 functional test (source-audit capability)
+
+- Date: 2026-12-16 (date-only; no clock tool in this session)
+- Task: Independently verify ONE upstream claim from the director's audit using the GitHub repo itself as primary source: “obra/superpowers is MIT-licensed, has a .opencode directory, and its skills/ directory contains systematic-debugging and verification-before-completion skills.” Write `fixtures/phase4/research/SOURCE_AUDIT_OBRA.md` and append this section. Owned trees only.
+- **Skill loaded: `source-audit` — loaded via the skill tool at task start, before any fetching. Its workflow (exact URL, commit/version, claim traceability, reporting with unknowns) was followed.**
+- Web tool note: Firecrawl MCP tools were not exposed/available in this subagent session; `webfetch` was used as the directed fallback (global Firecrawl-first preference noted, fallback stated explicitly). No `websearch` was needed — direct repo URLs sufficed.
+
+## URLs fetched (all 2026-12-16, via webfetch)
+
+1. https://github.com/obra/superpowers — root listing (`.opencode`, `skills`, `LICENSE` present; “MIT license” in Resources), README sections (OpenCode install pointing at `.opencode/INSTALL.md`; “What's Inside” lists both skills; License section).
+2. https://raw.githubusercontent.com/obra/superpowers/main/LICENSE — full text: “MIT License”, “Copyright (c) 2025 Jesse Vincent”, standard MIT clauses.
+3. https://github.com/obra/superpowers/tree/main/.opencode — directory contains `plugins/` and `INSTALL.md`.
+4. https://github.com/obra/superpowers/tree/main/skills — 15-entry listing including `systematic-debugging` and `verification-before-completion`.
+5. https://github.com/obra/superpowers/tree/main/skills/systematic-debugging — contains `SKILL.md` (+ supporting .md/.sh/.ts files).
+6. https://github.com/obra/superpowers/tree/main/skills/verification-before-completion — contains `SKILL.md`.
+
+## Checks / verdicts
+
+- MIT-licensed: **CONFIRMED** (raw LICENSE text + repo-page license label).
+- `.opencode` directory exists: **CONFIRMED** (path-level listing, not README alone).
+- `skills/systematic-debugging` present: **CONFIRMED** (listing + own directory with `SKILL.md`).
+- `skills/verification-before-completion` present: **CONFIRMED** (listing + own directory with `SKILL.md`).
+- Discrepancies: none for the claimed elements. Runtime/install behavior: NOT_TESTED (out of dispatched scope; no shell).
+
+## Files
+
+- Created: `fixtures/phase4/research/SOURCE_AUDIT_OBRA.md`
+- Appended: this section in `fixtures/phase4/research/DELEGATION_LOG.md`
+
+## Blockers
+
+- None blocking. Recorded limitations (verbatim unknowns, not blockers): (1) Firecrawl tools not exposed in this session — `webfetch` fallback used as directed; (2) commit SHA not surfaced in fetched GitHub page output (“Latest commit” blank), so the audit is pinned to `main` as fetched on 2026-12-16, not to an immutable SHA/tag; (3) timestamps date-only (no clock tool).

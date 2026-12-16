@@ -59,6 +59,9 @@ permissions:
   - action: skill
     resource: "browser-verification"
     effect: allow
+  - action: skill
+    resource: "modern-web-guidance"
+    effect: allow
 ---
 
 # frontend-specialist

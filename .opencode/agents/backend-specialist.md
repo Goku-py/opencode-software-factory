@@ -59,6 +59,12 @@ permissions:
   - action: skill
     resource: "blast-radius"
     effect: allow
+  - action: skill
+    resource: "database-migration-safety"
+    effect: allow
+  - action: skill
+    resource: "database-engineering"
+    effect: allow
 ---
 
 # backend-specialist

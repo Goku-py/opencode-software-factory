@@ -115,6 +115,8 @@
   function clearError() {
     errorBox.textContent = "";
     errorBox.hidden = true;
+    titleInput.removeAttribute("aria-invalid");
+    titleInput.removeAttribute("aria-describedby");
   }
 
   function setStatus(message) {
@@ -234,17 +236,28 @@
         // Re-sync checkboxes with server state after a failed toggle.
         // preserveError keeps the toggle error visible if the resync
         // succeeds; if the resync fails, loadTodos surfaces its own error.
-        loadTodos(undefined, undefined, true).catch(function () {
+        // Passing id/action restores focus to the same control after the
+        // resync re-render, mirroring the success-path focus restoration.
+        loadTodos(id, action, true).catch(function () {
           /* loadTodos already surfaces the resync error */
         });
       });
   }
+
+  titleInput.addEventListener("input", function () {
+    // Input correction: dismiss error and its aria association atomically
+    // via clearError(), so the visible message and the field association
+    // never diverge.
+    clearError();
+  });
 
   form.addEventListener("submit", function (event) {
     event.preventDefault();
     var title = titleInput.value.trim();
     if (!title) {
       showError("Title is required.");
+      titleInput.setAttribute("aria-invalid", "true");
+      titleInput.setAttribute("aria-describedby", "error");
       titleInput.focus();
       return;
     }

@@ -78,3 +78,93 @@ Checks run (exact):
 Blockers: none. (No missing contract fields; DESIGN.md §2/§3 values were sufficient. Items left to QA are listed in `fixtures/phase4/frontend/FRONTEND_NOTES.md`, not blockers for this CSS-only dispatch.)
 
 End (date-only, see start note): 2026-12-16
+
+## Phase 5 (Accessibility audit, read-only)
+
+Date-only timestamp: 2026-12-16. No clock timestamp was taken in this session — shell is deny-by-default for this role (only `node --check` allowed) and no shell clock command was run; the dispatch permits a date-only timestamp in that case.
+
+Task received: Factory Director dispatch — Phase 5 functional test. Load skill `accessibility-audit` (state loaded in log); optionally also load `modern-web-guidance` and state any loaded. Audit CURRENT `frontend/index.html` (post-token CSS) WITHOUT changing code: semantic landmarks/labels, focus-visible treatment (read the CSS), target sizes (44px tokens), heading order, live-region politeness, colour-alone state signals (done item also struck+checked?), keyboard operability by DOM inspection, contrast cited from director-measured ratios (do not remeasure). Write `fixtures/phase4/frontend/A11Y.md` with method and per-check PASS/FAIL/NOT_TESTED with file evidence and defects with severity. Browser-rendered checks NOT_TESTED (no browser shell). Append this Phase 5 section. Owned trees only; report skills loaded, verdicts, blockers.
+
+Skills loaded:
+- `accessibility-audit` — loaded FIRST via the skill tool, as dispatched (loaded and applied; workflow steps keyboard/focus/semantic/regression/reporting followed, microchecks E.31–E.42 answered in A11Y.md).
+- `modern-web-guidance` — also loaded via the skill tool (optional per dispatch, relevant to focus-visible/live regions). Its prescribed `npx modern-web-guidance search/retrieve` workflow was NOT executed: shell is deny-by-default (only `node --check` allowed), so no search/network command ran and no guidance content is cited in A11Y.md.
+
+Files created/changed:
+- `fixtures/phase4/frontend/A11Y.md` — created (the Phase 5 audit report).
+- `frontend/DELEGATION_LOG.md` — this Phase 5 section appended. No other file changed; `frontend/index.html` untouched (read-only audit).
+
+Method (exact):
+- Read `frontend/index.html` in full (282 lines) and `CONTRACT.md` Frontend section.
+- grep tool, landmarks/headings/live-regions/aria pattern on `frontend/index.html`: 8 matches (lines 80, 81, 83, 91, 92, 94, 137, 150).
+- grep tool, focus/keyboard/listener pattern (`focus()|tabindex|addEventListener|preventDefault`): 8 matches (lines 160, 161, 175, 243, 244, 248, 269, 274).
+- grep tool, `:focus-visible|outline|--target-min|--control-min-height|min-height`: 5 matches (lines 15, 41, 51, 60, 68).
+- grep tool, literal `div|onclick|onkeydown|<a |<button|<input|<label`: 3 matches (lines 85, 86, 88); dynamic controls confirmed via `createElement` grep: 7 matches (lines 130, 132, 137, 139, 145, 150, 152).
+- grep tool, `outline: none/0|tabindex|prefers-reduced-motion|transition|animation|title-done|checkbox.checked`: 3 matches (lines 55, 134, 142) — no outline suppression, no tabindex, no transitions/animations.
+- Contrast: director-measured ratios CITED, not remeasured (light text 17.40, muted 7.00, danger 7.33, focus 6.18; dark text 17.18, muted 8.93, danger 8.21, focus 8.89).
+- Shell commands run: none. The grep tool reports no exit codes. Browser/screen-reader/zoom/forced-colors checks: NOT_TESTED — this specialist has no browser shell; stated explicitly in A11Y.md.
+
+Verdicts (detail + file:line evidence in A11Y.md):
+- PASS (source): landmarks (header/main/labelled section), single-h1 heading order, labels/accessible names, semantic list/form/native controls, `:focus-visible` 3px token outline (no `outline: none`), keyboard operability by DOM inspection (native controls/events only, no tabindex), 44px targets at token level (`2.75rem` tokens), polite `role=status` + assertive `role=alert` live regions, done state not colour-alone (checked line 134 + line-through line 55 + muted colour), `lang`/viewport source, no motion to gate, cited contrast pairs all pass AA/focus 3:1 thresholds.
+- FAIL: A7 focus management on toggle-failure resync (defect D1, moderate — list wiped line 126, resync `loadTodos(undefined, undefined, true)` line 237 drops focus to body); A10 error–field association (defect D2, minor — empty-title error lines 247–248 lacks `aria-invalid`/`aria-describedby` on input lines 86–87).
+- Observations: D3 low — duplicate checkbox+button toggle controls share one accessible name (lines 137/150; recorded deliberate pair per `FRONTEND_NOTES.md` line 33); D4 low/info — focus outline on the small native checkbox rather than its 44px label.
+- NOT_TESTED: all browser-rendered checks (real Tab order/focus visibility, screen-reader announcements, computed target sizes, zoom/reflow, forced-colors, non-cited contrast pairs).
+
+Blockers: none for the audit itself. (Two recorded tooling unavailabilities, both handled by explicit NOT_TESTED rather than fabricating results: no browser shell, and the modern-web-guidance `npx` search workflow blocked by the deny-by-default shell rule.)
+
+End (date-only, see start note): 2026-12-16
+
+## Phase 5 fix (D1/D2)
+
+Date-only timestamp: 2026-12-16. No clock timestamp was taken in this session — shell is deny-by-default for this role (only `node --check` allowed) and no shell clock command was run; the dispatch permits a date-only timestamp in that case.
+
+Task received: Factory Director follow-up (same session) — fix the audit's D1/D2 in `frontend/index.html`. D3/D4 accepted/documented, do not change. Constraints: changes only within `index.html`; behaviour/endpoints/copy unchanged otherwise; no new dependencies; do NOT remove/rename existing ids, labels, or text "No todos yet" (markup id additions allowed if needed). Verify endpoints/label/empty-text greps unchanged, re-read changed sections, JS syntax sanity (`node --check` on extracted temp script, or state inspection-only). Append this section and update `fixtures/phase4/frontend/A11Y.md` with FIXED status per defect (original findings kept). Director reruns integration after.
+
+Changes (only `frontend/index.html`, inline `<script>` only; no CSS, no markup, no endpoint/copy changes):
+- D1 (moderate, focus lost on toggle-failure resync): toggle-failure resync call changed from `loadTodos(undefined, undefined, true)` to `loadTodos(id, action, true)` (now line 241), with a two-line comment noting focus restoration mirrors the success path. On a successful resync `renderTodos` re-renders and the pre-existing restoration block focuses the same checkbox/button (`data-id` + `data-action` selector). `preserveError=true` third argument retained — Phase 2 error-visibility behaviour intact (successful resync keeps toggle error; failed resync surfaces its own load error, list empty so no control exists to focus).
+- D2 (minor, error not associated with field): empty-title branch now sets `aria-invalid="true"` and `aria-describedby="error"` on `#todo-title` after `showError("Title is required.")` (lines 259–260), pointing at the pre-existing `#error` `role="alert"` element — no new id was needed and no existing id/label/text was removed or renamed. Clearing: `clearError()` now also removes both attributes (lines 118–119), so a successful submit/load clears the association; plus an `input` listener on `#todo-title` (lines 247–252) removes both attributes immediately on user correction. Toggle/load/server errors do not set `aria-invalid` (validation-only association).
+- D3/D4: untouched, per dispatch (duplicate toggle pair and checkbox-only focus outline remain as documented in A11Y.md).
+
+Files changed:
+- `frontend/index.html` — the three script edits above.
+- `fixtures/phase4/frontend/A11Y.md` — "Resolution (Phase 5 fix follow-up)" section appended; original findings text preserved verbatim; D1/D2 marked FIXED (by source inspection), rendered re-verification left to director.
+- `frontend/DELEGATION_LOG.md` — this section appended.
+
+Checks run (exact):
+- grep tool `/api/` on `frontend/index.html`: 3 matches only — line 188 GET `fetch("/api/todos")`, line 218 POST toggle, line 266 POST `fetch("/api/todos")`. Contracted endpoints unchanged (line numbers shifted by added lines).
+- grep tool `for="todo-title"`: 1 match, line 85 — unchanged.
+- grep tool `No todos yet`: 1 match, line 96 — unchanged.
+- grep tool `aria-invalid|aria-describedby|loadTodos(id, action, true)|addEventListener("input"`: 8 matches — lines 118, 119 (clearError removals), 241 (D1 resync), 247–251 (input listener), 259–260 (D2 sets). No other `aria-invalid` setters.
+- Re-read changed sections (read tool, lines 110–124 and 230–274): confirmed `clearError()` removals, D1 comment + `loadTodos(id, action, true)`, input listener placement before the submit handler, empty-title sets before `titleInput.focus()`, and the valid-submit path still calls `clearError()` (line 264) which now clears the association.
+- JS syntax sanity: INSPECTION-ONLY. No `node --check` was run and no temp script was extracted (this role's shell is restricted to `node --check *` and leaving an extracted temp file in the tree was judged worse than the inspection-only option the dispatch explicitly allows). Syntax was verified by full re-read of the changed sections: balanced braces/parens, existing ES5-style syntax only (`setAttribute`/`removeAttribute`/`addEventListener`), no new constructs. Director reruns integration/syntax checks after this fix.
+- Browser/rendered verification (focus landing after failed toggle, screen-reader announcement of described-by error): NOT_TESTED by this specialist — no browser shell available. Integration success is NOT claimed.
+
+Blockers: none. (D1 residual edge, documented not blocking: if the resync load itself fails, the list renders empty and no toggle control exists to receive focus; the load error is surfaced by `loadTodos` as before.)
+
+End (date-only, see start note): 2026-12-16
+
+## Phase 5 fix addendum (Step-10 review L4 cure)
+
+Date-only timestamp: 2026-12-16. No clock timestamp was taken in this session — shell is deny-by-default for this role (only `node --check` allowed) and no shell clock command was run.
+
+Task received: Factory Director follow-up — Step-10 review L4 cure. The D2 fix cleared `aria-invalid`/`aria-describedby` on any keystroke (`input` listener) while the error text stayed visible until next submit/load, so the association disappeared before the error cleared. Fix (index.html script only, minimal): make error dismissal atomic — on field edit after a validation error, clear BOTH association AND error message together (reuse `clearError()` path). Keep validation setting association+message together, successful submit/load clearing both, toggle/load/server errors not setting field association. Verify greps unchanged + re-read; append note here and to A11Y.md resolution addendum. Director reruns integration after.
+
+Change (only `frontend/index.html`, inline `<script>`, one listener):
+- `titleInput` `input` listener (lines 247–252): body changed from removing `aria-invalid`/`aria-describedby` alone to calling `clearError()`. `clearError()` (lines 115–120) clears the error text, hides `#error`, and removes both aria attributes — dismissal is now atomic, so visible error and field association never diverge.
+- Invariants preserved by construction: empty-title validation still sets message + association together (lines 258–260); successful submit still calls `clearError()` (line 264) and successful loads clear both; `showError()` callers for toggle/load/server errors still never set the field association.
+
+Files changed:
+- `frontend/index.html` — the one listener body + comment.
+- `fixtures/phase4/frontend/A11Y.md` — "Addendum (Step-10 review L4 cure)" appended to the Resolution section; original findings preserved.
+- `frontend/DELEGATION_LOG.md` — this addendum appended.
+
+Checks run (exact):
+- grep tool `/api/` on `frontend/index.html`: 3 matches only — line 188 GET, line 218 POST toggle, line 266 POST. Endpoints unchanged.
+- grep tool `for="todo-title"`: 1 match, line 85 — unchanged.
+- grep tool `No todos yet`: 1 match, line 96 — unchanged.
+- grep tool `aria-invalid|aria-describedby|addEventListener("input"|clearError()`: 12 matches — `clearError` definition lines 115–120 (attribute removals only inside `clearError` now), `input` listener lines 247–251 calling `clearError()`, validation sets lines 259–260, submit clear line 264; no remaining standalone attribute-removal listener.
+- Re-read changed sections (read tool, lines 110–124 and 245–266): confirmed set-together (showError + both attributes, lines 258–260), atomic clear path (`clearError()` lines 115–120), listener delegating to it (line 251 with explanatory comment), and successful-submit clear (line 264).
+- JS syntax: inspection-only (same basis as Phase 5 fix section above — no `node --check` run, no temp script; changed code is a single existing-function call). Browser/SR rendered verification: NOT_TESTED (no browser shell); integration success NOT claimed — director reruns integration after.
+
+Blockers: none.
+
+End (date-only, see start note): 2026-12-16

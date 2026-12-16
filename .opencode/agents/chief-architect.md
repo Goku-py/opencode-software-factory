@@ -47,6 +47,15 @@ permissions:
   - action: skill
     resource: "codebase-design"
     effect: allow
+  - action: skill
+    resource: "domain-modeling"
+    effect: allow
+  - action: skill
+    resource: "system-design"
+    effect: allow
+  - action: skill
+    resource: "feature-map-statechart"
+    effect: allow
 ---
 
 # chief-architect

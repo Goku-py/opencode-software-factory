@@ -56,6 +56,9 @@ permissions:
   - action: skill
     resource: "blast-radius"
     effect: allow
+  - action: skill
+    resource: "reliability-engineering"
+    effect: allow
 ---
 
 # platform-ops

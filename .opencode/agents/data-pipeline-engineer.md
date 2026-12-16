@@ -47,6 +47,9 @@ permissions:
   - action: skill
     resource: "tdd"
     effect: allow
+  - action: skill
+    resource: "database-engineering"
+    effect: allow
 ---
 
 # data-pipeline-engineer

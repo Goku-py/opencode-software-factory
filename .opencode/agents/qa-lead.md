@@ -53,6 +53,12 @@ permissions:
   - action: skill
     resource: "browser-verification"
     effect: allow
+  - action: skill
+    resource: "diagnosing-bugs"
+    effect: allow
+  - action: skill
+    resource: "feature-map-statechart"
+    effect: allow
 ---
 
 # qa-lead

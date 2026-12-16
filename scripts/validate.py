@@ -23,6 +23,12 @@ def read(p): return (ROOT / p).read_text(encoding="utf-8", errors="replace")
 for p in ["AGENTS.md", "README.md", "VERSION", ".opencode/opencode.jsonc",
           ".opencode/agents/factory-director.md", ".opencode/agents/frontend-specialist.md",
           ".opencode/agents/backend-specialist.md", ".opencode/skills/factory-delegation/SKILL.md",
+          ".opencode/skills/database-migration-safety/SKILL.md", ".opencode/skills/git-worktree-isolation/SKILL.md",
+          ".opencode/skills/system-design/SKILL.md", ".opencode/skills/reliability-engineering/SKILL.md",
+          ".opencode/skills/database-engineering/SKILL.md", ".opencode/skills/feature-map-statechart/SKILL.md",
+          ".opencode/skills/recall/SKILL.md", "scripts/verify.py", "scripts/architecture_check.py",
+          "scripts/property_checks.py", "docs/VERIFICATION_CONTRACT.md", "docs/AUTONOMY_LEVELS.md",
+          "docs/SKILL_CATALOG.md",
           "fixtures/fullstack-todo/CONTRACT.md", "tests/integration_test.py",
           "scripts/install.py", "scripts/rollback.py", "scripts/backup-config.py",
           "docs/ARCHITECTURE.md", "docs/RECOVERY.md", "docs/BASELINE.md", "docs/ORCHESTRATION.md",
@@ -81,6 +87,7 @@ exact_check("factory-director", R, [
     ("shell", "*fixtures/phase4*", "deny"), ("shell", r"*fixtures\phase4*", "deny"),
     ("read", "*.env", "deny"), ("read", "*.env.*", "deny"),
     ("skill", "*", "deny"), ("skill", "factory-delegation", "allow"), ("skill", "engineering-workflow", "allow"),
+    ("skill", "git-worktree-isolation", "allow"), ("skill", "prove-it-works", "allow"), ("skill", "recall", "allow"),
 ])
 director_body = read(".opencode/agents/factory-director.md")
 check("factory-director: domain classification + exceptions log + session tracking in body",
@@ -108,21 +115,21 @@ P4 = "fixtures/phase4/"
 SPECIALISTS = {
     # name: (edit trees in file order, extra explicit edit denies, shell allows, skills, web?)
     "frontend-specialist": ([FE, P4 + "frontend/"], [(BE, "deny")], ["node --check *"],
-                            ["tdd", "accessibility-audit", "browser-verification"], False),
+                            ["tdd", "accessibility-audit", "browser-verification", "modern-web-guidance"], False),
     "backend-specialist": ([BE, P4 + "backend/"], [(FE, "deny")], ["node --check *"],
-                           ["tdd", "domain-modeling", "blast-radius"], False),
+                           ["tdd", "domain-modeling", "blast-radius", "database-migration-safety", "database-engineering"], False),
     "chief-architect": (["docs/architecture/", P4 + "architecture/"], [], [],
-                        ["architecture-improvement", "codebase-design"], False),
+                        ["architecture-improvement", "codebase-design", "domain-modeling", "system-design", "feature-map-statechart"], False),
     "research-scientist": (["research/", P4 + "research/"], [], [],
                            ["research", "source-audit"], True),
     "qa-lead": (["tests/", P4 + "qa/"], [], ["node --check *"],
-                ["tdd", "test-audit", "browser-verification"], False),
+                ["tdd", "test-audit", "browser-verification", "diagnosing-bugs", "feature-map-statechart"], False),
     "creative-director": (["design/", P4 + "design/"], [], ["node --check *"],
                           ["design-system-audit", "visual-parity"], False),
     "security-officer": (["security/", P4 + "security/"], [], [],
                          ["threat-model", "security-review", "privacy-review"], False),
     "platform-ops": (["infra/", ".github/workflows/", P4 + "infra/"], [], ["python scripts/validate.py *"],
-                     ["release-checklist", "blast-radius"], False),
+                     ["release-checklist", "blast-radius", "reliability-engineering"], False),
     "performance-engineer": (["perf/", P4 + "perf/"], [], ["node --check *"],
                              ["benchmark-checklist", "diagnosing-bugs"], False),
     "ml-scientist": (["ml/", P4 + "ml/"], [], [],
@@ -130,7 +137,7 @@ SPECIALISTS = {
     "ai-systems-architect": (["ai/", P4 + "ai/"], [], ["node --check *"],
                              ["codebase-design", "architecture-improvement"], False),
     "data-pipeline-engineer": (["data/", P4 + "data/"], [], [],
-                               ["domain-modeling", "tdd"], False),
+                               ["domain-modeling", "tdd", "database-engineering"], False),
     "intelligence-analyst": (["analytics/", P4 + "analytics/"], [], [],
                              ["domain-modeling"], False),
     "principal-reviewer": ([], [], [], ["code-review", "security-review"], False),
@@ -168,7 +175,11 @@ check("15-agent roster files exactly as manifest", {p.name for p in agent_files}
 check("no engineering-manager agent in V19 repo", not (ROOT / ".opencode" / "agents" / "engineering-manager.md").exists())
 check("project default_agent resolves to sole primary", cfg is not None and cfg.get("default_agent") == "factory-director")
 
-check("factory-delegation skill is lazy (autoinvoke false)", "opencode/autoinvoke: false" in read(".opencode/skills/factory-delegation/SKILL.md"))
+for sk in ["factory-delegation", "database-migration-safety", "git-worktree-isolation",
+           "system-design", "reliability-engineering", "database-engineering", "feature-map-statechart", "recall"]:
+    txt = read(f".opencode/skills/{sk}/SKILL.md")
+    check(f"{sk}: lazy (autoinvoke false) + name matches directory",
+          "opencode/autoinvoke: false" in txt and re.search(rf"(?m)^name:\s*{sk}\s*$", txt) is not None)
 
 pat = re.compile(r"(sk-[A-Za-z0-9]{16,}|ghp_[A-Za-z0-9]{16,}|AKIA[0-9A-Z]{16}|Bearer\s+[A-Za-z0-9._-]{16,}|(?:api[_-]?key|secret|password|token|cookie|credential)\s*[:=]\s*[^\s\"',}]{8,})", re.I)
 hits = []

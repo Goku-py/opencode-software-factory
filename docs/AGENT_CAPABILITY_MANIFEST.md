@@ -36,20 +36,20 @@ must match them (review M3 lesson).
 
 | Agent | Skills |
 |---|---|
-| factory-director | factory-delegation, engineering-workflow |
-| frontend-specialist | tdd, accessibility-audit, browser-verification |
-| backend-specialist | tdd, domain-modeling, blast-radius |
+| factory-director | factory-delegation, engineering-workflow, git-worktree-isolation, prove-it-works, recall |
+| frontend-specialist | tdd, accessibility-audit, browser-verification, modern-web-guidance |
+| backend-specialist | tdd, domain-modeling, blast-radius, database-migration-safety, database-engineering |
 | principal-reviewer | code-review, security-review |
-| chief-architect | architecture-improvement, codebase-design |
+| chief-architect | architecture-improvement, codebase-design, domain-modeling, system-design, feature-map-statechart |
 | research-scientist | research, source-audit (+ webfetch/websearch tools) |
-| qa-lead | tdd, test-audit, browser-verification |
+| qa-lead | tdd, test-audit, browser-verification, diagnosing-bugs, feature-map-statechart |
 | creative-director | design-system-audit, visual-parity |
 | security-officer | threat-model, security-review, privacy-review |
-| platform-ops | release-checklist, blast-radius |
+| platform-ops | release-checklist, blast-radius, reliability-engineering |
 | performance-engineer | benchmark-checklist, diagnosing-bugs |
 | ml-scientist | domain-modeling, tdd |
 | ai-systems-architect | codebase-design, architecture-improvement |
-| data-pipeline-engineer | domain-modeling, tdd |
+| data-pipeline-engineer | domain-modeling, tdd, database-engineering |
 | intelligence-analyst | domain-modeling |
 
 ## Agent-to-tool / filesystem permission matrix (summary; exact triples in validate.py)

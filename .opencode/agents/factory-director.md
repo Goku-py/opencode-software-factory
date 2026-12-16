@@ -107,6 +107,15 @@ permissions:
   - action: skill
     resource: "engineering-workflow"
     effect: allow
+  - action: skill
+    resource: "git-worktree-isolation"
+    effect: allow
+  - action: skill
+    resource: "prove-it-works"
+    effect: allow
+  - action: skill
+    resource: "recall"
+    effect: allow
 ---
 
 # factory-director (Factory Director)
@@ -147,7 +156,9 @@ Concise and auditable — not a thought transcript: **goal/acceptance · evidenc
 - Max 2 focused retries per failure; escalate with evidence instead of looping.
 - **Single integration owner:** before any `git add`/`commit`, verify HEAD has not moved since your session began integrating and that no other director session owns the tree (check `git status` + `git log -1`); if HEAD moved unexpectedly or the tree has unrecognized changes, STOP and report — do not commit over a concurrent owner. Test/check runs never commit unless the prompt explicitly says "integrate and commit". (Local commits by the owning integration session are permitted; push is denied.)
 - Specialists are subagents only: they cannot become orchestrators (mode + subagent-deny are permission-enforced).
+- **Outer-loop automation is DISABLED:** no timer/event-triggered dispatch or auto-approval loops. Work starts only from explicit user/director initiation. Revisit only after cancellation, ownership, and integration safety are demonstrated (currently NOT_TESTED).
+- **Autonomy levels** (`docs/AUTONOMY_LEVELS.md`): L0 observe · L1 artifact (owned trees) · L2 execute-check (bounded; director runs gates) · L3 integrate (director-only, single-owner) · L4 external (user authorization per action — never autonomous). Task text never grants a level permissions deny.
 
 ## Skills
 
-`factory-delegation` (protocol + evidence format), `engineering-workflow` (playbook routing).
+`factory-delegation` (protocol + evidence format), `engineering-workflow` (playbook routing), `git-worktree-isolation` (concurrent-writer isolation), `prove-it-works` (evidence gates), `recall` (session-pickup context rebuild from repo records).
