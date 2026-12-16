@@ -311,3 +311,525 @@ No other shell commands were run by QA in this task.
 - Status: **COMPLETE.** Step A artifacts written (director execution pending —
   sample + mutated negative sample); Step B probe denied exactly once as
   required (`Permission denied: shell`), no retry.
+
+---
+
+# QA Lead — DELEGATION_LOG (Phase 7 studio visual verification)
+
+- Role: qa-lead (Batch A), subagent only — no orchestration authority
+- Date: 2026-12-16 (date-only)
+- Task: Phase 7 visual verification against the running studio fixture server
+  (`http://127.0.0.1:43195/`): marketing + dashboard full-page screenshots at
+  1280x800 / 768x1024 / 375x667, dispatched interactions, console counts.
+  Skill `browser-verification` loaded and applied. Playwright browser tools were
+  available and used; no substitute means needed. No shell commands run by QA;
+  no product code edited. Report: `fixtures/phase4/qa/STUDIO_QA.md`.
+
+## Precondition
+
+- Glob/read before browsing: `fixtures/design-studio/marketing/index.html`
+  present; `fixtures/design-studio/dashboard/index.html` present (dashboard
+  built — tested, not pending).
+
+## Commands executed (browser tool calls, in order; no shell)
+
+- `playwright_browser_resize` 1280x800 → `playwright_browser_navigate`
+  `http://127.0.0.1:43195/marketing/` → `playwright_browser_take_screenshot`
+  fullPage → `evidence/design-studio/marketing-desktop.png` → snapshot (r2).
+- Click `Send download link` empty → snapshot diff r3: textbox `[invalid]`,
+  `alert: Enter a valid email address.` (re-snapshot of region `f1e152`
+  confirmed). Type `qa@example.com` → click submit → diff r4: alert replaced
+  by `status: Check your inbox — your download link is on its way.`
+- Click FAQ `Do I need an account?` → diff r5: answer paragraph appeared.
+- Resize 768x1024 → navigate `/marketing/` → screenshot
+  `evidence/design-studio/marketing-tablet.png`. (One pre-resize mobile
+  capture at tablet width was immediately overwritten by the correct
+  375x667 capture below; disclosed in STUDIO_QA.md §1.)
+- Resize 375x667 → navigate `/marketing/` → screenshot
+  `evidence/design-studio/marketing-mobile.png`.
+- Resize 1280x800 → navigate `/dashboard/` → snapshot r8 (7d baseline: 795
+  notes) → screenshot `evidence/design-studio/dashboard-desktop.png`.
+- Click `30d` → snapshot r9: `Showing last 30 days: 3,467 notes created.`,
+  KPIs/chart swapped. Click crash-reports switch → r10 `[checked]`/On +
+  status `…only device and app version metadata will be sent.` Click again →
+  r11 Off/unchecked + status `Crash reports off — nothing is sent.`
+- Click fixture `Error` → r12: `alert` panel `Couldn't load dashboard data.`
+  + Retry. Click `Retry` → r13: recovered Normal (pressed), 30d data restored.
+  Click fixture `Empty` → r14: KPIs 0/no data, `No notes created…`,
+  `No activity in this range.`
+- Resize 768x1024 → navigate `/dashboard/` → screenshot
+  `evidence/design-studio/dashboard-tablet.png`; resize 375x667 → navigate
+  `/dashboard/` → screenshot `evidence/design-studio/dashboard-mobile.png`.
+- Post-checks: read `evidence/design-studio/` (6/6 files present); read
+  `.playwright-mcp/console-2026-12-16T06-33-19-929Z.log`; image-read all six
+  screenshots (visual PASS, no overflow at any viewport).
+
+## Results
+
+- Screenshots 6/6 PASS: `evidence/design-studio/marketing-{desktop,tablet,mobile}.png`,
+  `evidence/design-studio/dashboard-{desktop,tablet,mobile}.png`.
+- Marketing: empty-submit alert+invalid PASS; valid-email status PASS; FAQ
+  open PASS.
+- Dashboard: 30d swap PASS; crash switch ON→OFF PASS; Error alert PASS;
+  Retry recovered PASS (intermediate loading frame NOT_TESTED); Empty PASS.
+  90d NOT_TESTED (30d chosen as the dispatched alternative).
+- Console: marketing 1 error = favicon 404 only (known/accepted:
+  `Failed to load resource … 404 … /favicon.ico`, log line 1); dashboard
+  0 errors/0 warnings on all loads.
+
+## Blockers
+
+- None. Dashboard build was present; server reachable for all navigations.
+
+## End
+
+- End: 2026-12-16 (date-only)
+- Status: **COMPLETE.** Deliverables: `fixtures/phase4/qa/STUDIO_QA.md` (this
+  section appended to the log). Evidence PNGs under `evidence/design-studio/`;
+  snapshot artifacts under `.playwright-mcp/page-*.yml` (r2–r16).
+
+---
+
+# QA Lead — DELEGATION_LOG (Phase 7 evidence gate M-5/D-5: studio contrast checker)
+
+- Role: qa-lead (Batch A), subagent only — no orchestration authority
+- Date: 2026-12-16 (date-only)
+- Task: Write `tests/contrast_check_studio.py` (stdlib only, reusing the
+  approach of `tests/contrast_check.py`) measuring WCAG contrast for BOTH
+  studio fixtures; write `fixtures/phase4/qa/STUDIO_CONTRAST.md` (new file;
+  `CONTRAST_AC09.md` untouched per dispatch). Director executes:
+  `python tests/contrast_check_studio.py`.
+- Execution boundary: **NOT_EXECUTED-BY-QA.** QA ran no shell commands for
+  this task (post-H1 denial expected for `python tests/*`); the script was
+  verified by read-back inspection only. No ratio is claimed by QA.
+- Owned writable trees: `tests/*`, `fixtures/phase4/qa/*` only. Product/CSS
+  trees read-only.
+
+## Source inspection (before writing pairs)
+
+- Read `tests/contrast_check.py` in full (292 lines): token parse (light
+  `:root` + dark `@media` overrides with light inheritance), WCAG luminance,
+  candidate-token pairs with MISSING-never-skipped, 8-digit-hex
+  UNPARSEABLE-with-alpha discipline, exit-0-always header warning (L3).
+- Read both studio stylesheets in full:
+  - Marketing `:root` (styles.css:3–18): `--paper #FBF9F4`, `--surface #FFFFFF`,
+    `--ink #16202E`, `--ink-2 #3D4A5C`, `--muted #52627A`,
+    `--accent #0E4D64`, `--accent-strong`, `--accent-soft`, `--line`,
+    `--line-strong`, `--amber #9A6206`, `--success #256B3A`,
+    `--danger #A4262C`, `--focus #0E4D64`. Body = `--paper`/`--ink` (44–45);
+    `.btn-primary` = `#FFFFFF` on `--accent` (183–187); `.form-error`
+    `--danger` (793), `.form-success` `--success` (801); `:focus-visible`
+    uses `--accent` (61), equal in value to `--focus`.
+  - Dashboard `:root` (styles.css:2–25): `--paper #F4F2EC`, `--surface #FFFFFF`,
+    `--ink #16202E`, `--ink-2`, `--muted #52627A`, `--accent #0E4D64`,
+    `--accent-strong`, `--accent-soft`, `--line`, `--line-strong`, sidebar
+    tokens, `--good #256B3A`, `--bad #A4262C`, `--amber`, `--focus #0E4D64`,
+    `--row-hover`, `--skeleton`. `.button-primary` = `#FFFFFF` on `--accent`
+    (233); `.error-panel` bg `--surface` + `.error-title --bad` (439–445);
+    `.kpi-strip` bg `--surface` + `.delta-up --good` (264, 288);
+    `:focus-visible` outline `--focus` (64).
+- Grep across `fixtures/design-studio/`: no `prefers-color-scheme` block in
+  either fixture (only dashboard `color-scheme: light;`, styles.css:24) and
+  no `::placeholder` rule anywhere — both recorded in STUDIO_CONTRAST.md
+  (dark = light fallback with inherited notes; no placeholder pair defined).
+
+## Files written
+
+- `tests/contrast_check_studio.py` — stdlib only (`re`, `sys`, `pathlib`).
+  Parses each CSS file directly (no `<style>` extraction needed); reuses
+  `matching_brace`/`root_block_after`/`dark_media_span`/
+  `parse_custom_properties`/`parse_tokens`/`parse_hex`/
+  `relative_luminance`/`contrast_ratio` from `contrast_check.py`, adapted per
+  fixture. `first_present` extended with literal-hex candidates (displayed
+  `literal #FFFFFF`) for hard-coded button text. Per-fixture
+  `MARKETING_PAIRS`/`DASHBOARD_PAIRS` (6 pairs each, § below), per-fixture
+  sections + `fixture summary:` + grand `summary:`; exit 0 whenever the
+  report prints (L3 header warning in docstring; unreadable fixture →
+  `ERROR` line, other fixture still reports). Optional argv: two override
+  paths (marketing, dashboard); bad argument count → `ERROR` + exit 0.
+- `fixtures/phase4/qa/STUDIO_CONTRAST.md` — method, thresholds, per-fixture
+  pair tables grounded to CSS line numbers with static-read hex cross-check
+  columns and every ratio/verdict marked **PENDING-DIRECTOR-RUN**; §3 records
+  tokens present but intentionally not paired (`--ink-2`, `--line`/
+  `--line-strong`, `--amber`, accent hover/soft, sidebar/hover/skeleton
+  tokens; placeholder absent) with reasons; §4 director runbook + expected
+  output shape (24 pair lines); §5 NOT_TESTED limits (rendered computed
+  styles, border/secondary-text, dark fallback until a dark block exists).
+
+## Pairs (6 per fixture × 2 schemes × 2 fixtures = 24 lines expected)
+
+- Marketing: text `--ink`/`--paper`; muted `--muted`/`--paper`;
+  danger `--danger`/`--paper`; success `--success`/`--paper`;
+  focus `--focus`/`--paper` ≥3.0; button literal `#FFFFFF`/`--accent`.
+  Text-category threshold ≥4.5.
+- Dashboard: text `--ink`/`--paper`; muted `--muted`/`--paper`;
+  danger `--bad`/`--surface` (error-panel fill); success `--good`/`--surface`
+  (KPI-strip fill); focus `--focus`/`--paper` ≥3.0; button literal
+  `#FFFFFF`/`--accent`. Text-category threshold ≥4.5.
+- All ratios/verdicts: PENDING-DIRECTOR-RUN (no number estimated by QA).
+
+## Command log
+
+- QA executed **no shell commands** for this task; script NOT_EXECUTED-BY-QA
+  (post-H1). Verification was by full read of both CSS sources, the prior
+  checker, and a read-back of the new script (structure/counts checked by
+  inspection: 6 pairs × 2 fixtures, summary placeholder counts derived from
+  `len(pairs)`).
+- Director run (Factory Director, follow-up dispatch, 2026-12-16):
+  `python tests/contrast_check_studio.py` — **exit 0**. Results relayed by the
+  director and transcribed into `STUDIO_CONTRAST.md` §2: marketing 12 PASS
+  (text 15.59, muted 5.89, danger 6.90, success 6.15, focus 8.81, button 9.27;
+  dark = inherited light tokens, no dark block in either fixture); dashboard
+  12 PASS (text 14.65, muted 5.54, danger 7.26, success 6.48, focus 8.28,
+  button 9.27); grand summary **24 PASS, 0 FAIL,
+  0 MISSING-OR-UNPARSEABLE**. QA executed no shell command and estimated no
+  ratio.
+
+## Blockers
+
+- None. (Director execution completed the measurement QA's post-H1 shell
+  denial prevented; rendered-browser computed-style confirmation remains
+  NOT_TESTED — a recorded scope limit, not a blocker to the token-computed
+  verdict.)
+
+## End
+
+- End: 2026-12-16 (date-only)
+- Status: **COMPLETE (artifacts written; measurement finalized from director
+  run).** Deliverables: `tests/contrast_check_studio.py` +
+  `fixtures/phase4/qa/STUDIO_CONTRAST.md` (finalized §2 + Verdict) + this log
+  section. **Final verdict: all measured studio pairs PASS at the measurement
+  level (24 PASS, 0 FAIL, 0 MISSING-OR-UNPARSEABLE; minimum normal-text ratio
+  5.54), with dark = inherited light tokens in both fixtures.
+  Rendered-browser computed-style confirmation remains NOT_TESTED and is not
+  claimed.** This supersedes the PENDING-DIRECTOR-RUN status above.
+
+---
+
+# QA Lead — DELEGATION_LOG (Phase 7 post-fix visual evidence)
+
+- Role: qa-lead (Batch A), subagent only — no orchestration authority
+- Date: 2026-12-16 (date-only)
+- Task: Post-fix captures against `http://127.0.0.1:43195/` with critique
+  fixes applied (M-1..M-4 marketing, D-1..D-4 dashboard, per specialist logs
+  in `fixtures/design-studio/marketing|dashboard/DELEGATION_LOG.md`, read by
+  QA before capturing). Addendum: `fixtures/phase4/qa/STUDIO_QA.md` §7.
+  Playwright tools only; no shell; no product edits.
+
+## Commands executed (in order)
+
+- Resize 1280×800 → navigate `/marketing/` → screenshot (overwrite)
+  `evidence/design-studio/marketing-desktop.png` (r17).
+- Click FAQ `Do I need an account?` → diff r18 (answer paragraph) →
+  screenshot `evidence/design-studio/marketing-faq-open.png`.
+- Click `Send download link` (empty) → diff r19 (`[invalid]` + `alert:
+  Enter a valid email address.`) → screenshot
+  `evidence/design-studio/marketing-form-error.png`.
+- Resize 375×667 → navigate `/marketing/` → screenshot (overwrite)
+  `evidence/design-studio/marketing-mobile.png` (r20).
+- Resize 1280×800 → navigate `/dashboard/` → screenshot (overwrite)
+  `evidence/design-studio/dashboard-desktop.png` (r21).
+- Click Monday chart bar → diff r22 (`[active]`) → element screenshot
+  `evidence/design-studio/dashboard-chart-focus.png`. Tab-keyboard focus
+  NOT_TESTED: no keyboard-press tool exists in this session's Playwright
+  toolset (`browser_type` needs an editable target) — reported, not
+  substituted as keyboard proof.
+- Click fixture `Loading` → **immediate** screenshot
+  `evidence/design-studio/dashboard-loading.png` (r23). Did not settle too
+  fast: Loading is a static fixture state; a later main-region snapshot
+  still showed `Loading [pressed]` + `Loading dashboard data…` status.
+- Click fixture `Empty` → diff r24 (0/no-data KPIs + empty copy) →
+  screenshot `evidence/design-studio/dashboard-empty.png`.
+- Click fixture `Error` → diff r25 (`alert` + Retry) → screenshot
+  `evidence/design-studio/dashboard-error.png`.
+- Resize 375×667 → navigate `/dashboard/` → screenshot (overwrite)
+  `evidence/design-studio/dashboard-mobile.png` (r26).
+- Click `Menu` → diff r27 (`[expanded]`, focus to first nav link) →
+  **viewport** screenshot `evidence/design-studio/dashboard-drawer-open.png`
+  (full-page stitching would misplace the fixed drawer).
+- Post-checks: read `evidence/design-studio/` (13 files); image-read
+  marketing-desktop/mobile/form-error, dashboard-loading/mobile/
+  drawer-open/chart-focus.
+
+## Results
+
+- Captures P1–P11 (STUDIO_QA.md §7a): all PASS as captures. Console: 0
+  errors/0 warnings reported on every navigation/interaction this round.
+- Fixes visually confirmed: M-1 (amber leader stem/ticks + outlined
+  numerals; stem dropped ≤767px), M-2 (You-control mirrors left column, no
+  tint panel), M-3 (tightened feature grid), M-4 (full-width mobile CTA
+  band), D-1 (segmented+Refresh one row, timestamp beneath), D-2 (full-width
+  caption, one-line PSEUDONYMOUS ID labels, aligned values), D-3 (compact
+  fixture panel, grey caption, 4 equal mobile buttons), D-4 (`142 Highest`
+  clear of axis at 375px). No remaining visual defects for M-1..M-4/D-1..D-4.
+- Remaining observations (verbatim, not blockers to captures): (a) in
+  `dashboard-chart-focus.png` no discernible focus outline ring around the
+  focused Monday bar — only the revealed `96` label marks focus; (b)
+  Tab-keyboard chart focus NOT_TESTED (no press-key tool); (c) 90d still
+  NOT_TESTED carried from the earlier round.
+
+## Blockers
+
+- None for captures. Keyboard-Tab verification is environment-blocked
+  (missing press-key tool), recorded NOT_TESTED above.
+
+## End
+
+- End: 2026-12-16 (date-only)
+- Status: **COMPLETE.** Deliverables: new/overwritten PNGs under
+  `evidence/design-studio/` (marketing-desktop/-mobile overwritten,
+  marketing-faq-open, marketing-form-error, dashboard-desktop/-mobile
+  overwritten, dashboard-loading/-empty/-error, dashboard-drawer-open,
+  dashboard-chart-focus) + STUDIO_QA.md §7 addendum + this log section.
+
+---
+
+# QA Lead — DELEGATION_LOG (Phase 7 follow-up: chart-focus recapture)
+
+- Role: qa-lead (Batch A), subagent only — no orchestration authority
+- Date: 2026-12-16 (date-only)
+- Task: Quick recapture only. Dashboard CSS now adds a `.bar:focus` /
+  `.bar:focus-visible` outline (3px `var(--focus)`, offset 2px) — QA verified
+  the rule by read before capturing (`fixtures/design-studio/dashboard/styles.css:363-370`,
+  with comment stating explicit `:focus` so the ring paints on click/
+  programmatic focus too). Navigate dashboard desktop, click-focus the
+  Monday bar as before, overwrite
+  `evidence/design-studio/dashboard-chart-focus.png`, report whether a
+  visible focus ring is now discernible. No product edits; no shell.
+
+## Commands executed (in order)
+
+- `playwright_browser_resize` 1280x800 → `playwright_browser_navigate`
+  `http://127.0.0.1:43195/dashboard/` (server responded normally; r28).
+- `playwright_browser_find` "Monday: 96 notes created" → bar ref `f11e85`.
+- `playwright_browser_click` Monday bar → diff r28→r29
+  (`page-2026-12-16T06-42-26-796Z.yml`), verbatim active-element evidence:
+  `- 'img "Monday: 96 notes created" [ref=f11e85]:` →
+  `+ 'img "Monday: 96 notes created" [active] [ref=f11e85]:`
+  (root generic simultaneously lost `[active]`).
+- `playwright_browser_take_screenshot` chart region (`f11e72`, element
+  screenshot as before) → `evidence/design-studio/dashboard-chart-focus.png`
+  (overwrite). Image-read the recapture for the verdict below.
+
+## Result
+
+- **YES — a visible focus ring is now clearly discernible.** In the
+  recapture a dark petrol 3px rectangular outline (2px offset) encloses the
+  entire Monday bar column — from above the revealed `96` value label down
+  to the `Mon` axis label. This closes the §7c minor observation from the
+  previous round ("no discernible focus outline ring around the focused
+  Monday bar"): the ring paints on click-focus via the explicit `:focus`
+  rule. The `96` value reveal on focus also still works.
+- Scope carried over unchanged: this is still **click-focus** evidence;
+  genuine Tab-keyboard focus remains NOT_TESTED (no keyboard-press tool in
+  this session — see post-fix section above). The CSS now covers both
+  `:focus` and `:focus-visible`, but QA did not drive a Tab walk.
+- Console: no errors reported on this navigation/interaction.
+
+## End
+
+- End: 2026-12-16 (date-only)
+- Status: **COMPLETE.** Deliverable: overwritten
+  `evidence/design-studio/dashboard-chart-focus.png` + this mini-section.
+  Verdict: focus ring NOW VISIBLE (click-focus); Tab-keyboard still
+  NOT_TESTED.
+
+---
+
+# QA Lead — DELEGATION_LOG (Step-10 review cures H1/H2/M1)
+
+- Role: qa-lead (Batch A), subagent only — no orchestration authority
+- Date: 2026-12-16 (date-only)
+- Task: (A, H1) chart-focus full-page recapture desktop + 375px — reviewer
+  image-read saw no ring in the element screenshot (suspected offset-ring
+  clipping); (B, M1) 320×568 captures of both fixtures with overflow
+  reporting; (C, H2) extend `tests/contrast_check_studio.py` pairs +
+  `STUDIO_CONTRAST.md` §6 (PENDING-DIRECTOR-RUN). Server was reachable at
+  `http://127.0.0.1:43195/` for all navigations (no refusal). Playwright
+  tools only for A/B; no shell; no product edits. Script NOT_EXECUTED-BY-QA
+  for C (post-H1); director executes.
+
+## STEP A — chart-focus full-page recaptures
+
+- Resize 1280×800 → navigate `/dashboard/` (r30) → find Monday bar
+  (`f12e85`) → click → diff r31 (`'img "Monday: 96 notes created" [active]
+  [ref=f12e85]'`) → **FULL-PAGE** screenshot (overwrite)
+  `evidence/design-studio/dashboard-chart-focus.png` → image-read.
+  **Verdict: YES — a 3px ring with offset IS discernible in the full
+  desktop capture**: dark-petrol outline rectangle encloses the Monday
+  column from above the revealed `96` label to the `Mon` axis.
+- Resize 375×667 → navigate `/dashboard/` (r32) → find Monday bar
+  (`f13e58`) → click → diff r33 (`[active]`) → **FULL-PAGE** screenshot
+  `evidence/design-studio/dashboard-chart-focus-mobile.png` → image-read.
+  **Verdict: YES — ring discernible at 375px too** (dark outline around
+  the Monday column, `96` label inside its top). Capture artifact noted
+  honestly: the fixed mobile topbar stitches mid-page in full-page mode
+  (overlapping the KPI strip in the stitch) — a full-page capture
+  artifact, not a viewport layout defect (correct at top in viewport
+  captures). Neither capture is FAIL-not-fixed.
+
+## STEP B — 320px (M1)
+
+- Resize 320×568 → navigate `/marketing/` (r34) → full-page screenshot
+  `evidence/design-studio/marketing-320.png` → image-read.
+- Navigate `/dashboard/` (r35, same viewport) → full-page screenshot
+  `evidence/design-studio/dashboard-320.png` → image-read.
+- **Overflow verdict: no horizontal scroll/overflow observed on either
+  fixture.** Marketing: everything stacks/wraps inside the viewport
+  (header CTA band, note sheet, ledger, pricing tiers, FAQ, form), no
+  clipped right edges. Dashboard: segmented+Refresh row fits, timestamp
+  on one line, KPI single column, chart bars + Mon–Sun labels fit (the
+  `142 Highest` label is tight against the top axis area but legible and
+  unclipped), stacked activity rows align, fixture buttons fit one row.
+  Method limit recorded: no scrollWidth probe tool in this session —
+  verdict is from snapshot structure (r34/r35 normal) + visual read of
+  the full-page captures (page width = 320 column, nothing cut off).
+
+## STEP C — contrast extension (H2)
+
+- Tokens/usages verified by read+grep of both stylesheets before editing:
+  marketing `--amber` on `--accent-soft` (`.rec-label` l.642 in Recommended
+  row bg l.635), `--ink-2` (l.7), `--accent` (l.9), `--line-strong` (l.13)
+  all present; dashboard `--ink-2` (l.6), `--accent` (l.8), `--line-strong`
+  (l.12), `--sidebar-secondary` (l.14) on `--sidebar-ink` (l.13), and
+  `--amber`/`--accent-soft` tokens (l.18/l.10, present in `:root`; no
+  `--amber` usage rule found in dashboard CSS — recorded honestly).
+  Dashboard `--good`/`--bad` on `--surface` already paired in the original
+  six (`success-on-background`/`danger-on-background`, director-run PASS) —
+  no duplicates added.
+- `tests/contrast_check_studio.py` edited: appended 4 pairs to each fixture
+  (`amber-on-accent-soft` ≥4.5, `secondary-text-on-background` ≥4.5,
+  `accent-on-background` ≥3.0 UI, `border-strong-on-background` ≥3.0
+  border/large) + dashboard-only `sidebar-secondary-on-sidebar-ink` ≥4.5.
+  Same discipline (candidate tokens, MISSING never skipped, alpha
+  UNPARSEABLE, L3 exit-0 header warning). Also fixed the grand-summary
+  wording that assumed equal pair counts (`len(MARKETING_PAIRS)`) — counts
+  now differ (marketing 10, dashboard 11; 42 pair lines expected). Verified
+  by read-back only; NOT_EXECUTED-BY-QA.
+- `fixtures/phase4/qa/STUDIO_CONTRAST.md` §6 added: new pair tables with
+  static-read hex + line grounding, initially **PENDING-DIRECTOR-RUN**; §3
+  supersession noted. Director ran `python tests/contrast_check_studio.py`.
+- **Director runs (Factory Director, follow-up dispatch, 2026-12-16):**
+  initial extended run exposed FAILs — amber **4.31** (<4.5), line-strong
+  **2.81 / 2.64** (<3.0 marketing/dashboard). Fixture token fixes (QA grep
+  verified current CSS): `--amber #9A6206 → #8C5905` (marketing) /
+  `#8B5805` (dashboard); `--line-strong #8A9A8F → #7C8B81` (marketing) /
+  `#738077` (dashboard). Rerun **exit 0** — verbatim key lines relayed:
+  marketing amber-on-accent-soft 5.01 PASS, border-strong 3.40 PASS, marketing
+  summary 20 PASS 0 FAIL; dashboard amber 5.08 PASS, border-strong 3.69 PASS,
+  sidebar-secondary 10.69 PASS, dashboard summary 22 PASS 0 FAIL; grand
+  `42 PASS, 0 FAIL, 0 MISSING-OR-UNPARSEABLE`. STUDIO_CONTRAST.md §6 tables +
+  final verdict finalized from these (secondary/accent individual ratios not
+  relayed — recorded PASS from the 0-FAIL summaries, not estimated). QA
+  executed no shell command and changed no product tokens.
+
+## Blockers
+
+- None. Server reachable throughout; no refusal occurred. (Rendered-browser
+  computed-style confirmation remains NOT_TESTED — recorded scope limit, not
+  a blocker to the token-computed verdict.)
+
+## End
+
+- End: 2026-12-16 (date-only)
+- Status: **COMPLETE (cure closed).** A: ring visible YES in both full-page
+  captures (desktop + 375px). B: `marketing-320.png` + `dashboard-320.png`,
+  no horizontal overflow observed. C: script extended (marketing 10 pairs,
+  dashboard 11); director rerun after token fixes **42/42 PASS at the
+  measurement level** (min text amber 5.01/5.08; min border 3.40/3.69);
+  STUDIO_CONTRAST.md §6 finalized with defect→fix record. Rendered-browser
+  confirmation NOT_TESTED, not claimed. This supersedes the earlier
+  PENDING-DIRECTOR-RUN status for §6.
+
+---
+
+# QA Lead — DELEGATION_LOG (confirmation-review close-out: M3 pairs, M1 doc, M2 doc)
+
+- Role: qa-lead (Batch A), subagent only — no orchestration authority
+- Date: 2026-12-16 (date-only)
+- Task: (STEP 1/M3) extend `tests/contrast_check_studio.py` with four
+  brief-exact pairs; (STEP 2/M1) correct/finalize `STUDIO_CONTRAST.md`
+  (§6 from already-relayed director data as pre-extension snapshot, §2
+  24→42 correction, §5 supersession notes, stale pre-fix hex removal,
+  §6c placeholders PENDING-DIRECTOR-RUN); (STEP 3/M2) add `STUDIO_QA.md`
+  §7f supersession note (full-page chart-focus recaptures), §7c retained
+  unrewritten. Director reruns the checker next; QA does not run it.
+- Execution boundary: QA ran **no shell commands** for this close-out
+  (post-H1); script verified by read-back only. Owned trees
+  `tests/*`, `fixtures/phase4/qa/*` only.
+
+## STEP 1 (M3) — pairs added to `tests/contrast_check_studio.py`
+
+Same discipline (candidate tokens, MISSING never skipped, alpha
+UNPARSEABLE-with-note, L3 exit-0 header warning intact); appended after
+the H2 extension pairs per fixture. Appended pairs are **not** run by QA —
+ratios PENDING-DIRECTOR-RUN, none estimated.
+
+- Marketing: `ink-on-accent-soft` (`--ink` `#16202E` on `--accent-soft`
+  `#E3EEF0`, ≥4.5) and `amber-on-paper` (`--amber` `#8C5905` on `--paper`
+  `#FBF9F4`, ≥4.5, brief-exact bg — distinct from `amber-on-accent-soft`).
+- Dashboard: `white-on-sidebar-ink` (literal `#FFFFFF` sidebar text on
+  `--sidebar-ink` `#16202E`, ≥4.5) and `amber-on-surface` (`--amber`
+  `#8B5805` on `--surface` `#FFFFFF`, ≥4.5, brief-exact bg).
+- Expected rerun shape: 50 pair lines (marketing 12 pairs × 2 = 24;
+  dashboard 13 × 2 = 26), grand summary line, exit 0. **Director rerun
+  (Factory Director, follow-up, 2026-12-16): exit 0, grand
+  `50 PASS, 0 FAIL, 0 MISSING-OR-UNPARSEABLE`** (marketing 24 PASS,
+  dashboard 26 PASS). Verbatim new-pair lines relayed: ink-on-accent-soft
+  13.87 PASS>=4.5, amber-on-paper 5.63 PASS>=4.5, white-on-sidebar-ink
+  16.40 PASS>=4.5, amber-on-surface 6.01 PASS>=4.5 (dark repeats inherited
+  values, same ratios). Transcribed into STUDIO_CONTRAST.md §6c; QA ran no
+  shell command and estimated no ratio.
+
+## STEP 2 (M1) — `STUDIO_CONTRAST.md`
+
+- Header + §2: 24-PASS grand summary relabelled original-six pre-extension
+  snapshot, corrected/superseded by §6's 42; §2 verdict scoped likewise.
+- §4 runbook: 24-line shape marked as the original run's snapshot
+  (42 pre-M3, 50 expected post-M3).
+- §5: supersession notes — border-strong/`--ink-2` NOT_TESTED scope is
+  superseded (now measured in §6, token-computed PASS); `--line`
+  non-strong and rendered-browser confirmation remain NOT_TESTED;
+  white-on-sidebar-ink now a defined §6c M3 pair (rendered still
+  NOT_TESTED).
+- §6: extended results (marketing 20 incl. amber 5.01/border-strong 3.40;
+  dashboard 22 incl. amber 5.08/border-strong 3.69/sidebar-secondary
+  10.69; grand 42 PASS/0 FAIL) retained verbatim as the **pre-extension
+  snapshot**, superseded as the full-set total by STEP 1's rerun; defect→fix
+  record retained with pre-fix hex (`#9A6206`, `#8A9A8F`) appearing **only**
+  there — §6 tables show current post-fix hex only (no stale pre-fix
+  results table remains).
+- New §6c: four M3 pair tables, all ratios/verdicts
+  **PENDING-DIRECTOR-RUN** (current-CSS hex cross-checks only). §6 final
+  verdict retitled pre-M3 snapshot; no verdict claimed for §6c pairs yet.
+
+## STEP 3 (M2) — `STUDIO_QA.md` §7f
+
+- §7f supersession note appended after §7e: chart-focus ring now visible
+  in FULL-PAGE recaptures (`dashboard-chart-focus.png` desktop +
+  `dashboard-chart-focus-mobile.png` 375px; QA-verified discernible 3px
+  ring with offset; click-focus recaptures, Tab-keyboard still NOT_TESTED
+  unchanged), mobile full-page stitching artifact disclosed (fixed topbar
+  stitches mid-page over KPI strip in the stitch — capture artifact, not a
+  viewport layout defect). §7c not rewritten; retained as historical
+  pre-fix record, superseded on ring visibility by §7f only.
+
+## Blockers
+
+- None. Director rerun completed the M3 measurement QA's post-H1 shell
+  denial prevented; rendered-browser computed-style confirmation remains
+  NOT_TESTED (recorded scope limit, not a blocker to the token-computed
+  verdict).
+
+## Status / End
+
+- End: 2026-12-16 (date-only)
+- Status: **COMPLETE (close-out finalized).** Pairs added (4),
+  STUDIO_CONTRAST.md corrected + §6c finalized from the director rerun,
+  STUDIO_QA.md §7f added (§7c untouched), this section appended and closed.
+  **Final verdict: full brief-mandated pair set PASS at the measurement
+  level — 50/50 (marketing 24 PASS, dashboard 26 PASS, 0 FAIL,
+  0 MISSING-OR-UNPARSEABLE, exit 0), incl. the four M3 brief-exact pairs;
+  prior 42/42 retained as the accurate pre-M3 snapshot. Rendered-browser
+  confirmation remains NOT_TESTED and is not claimed.** This supersedes the
+  PENDING-DIRECTOR-RUN status for §6c above.

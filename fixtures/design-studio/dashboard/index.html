@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Northlight Ops — Overview</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<div class="shell">
+  <!-- Mobile top bar (<768px only) -->
+  <div class="mobile-topbar">
+    <span class="mobile-wordmark">Northlight</span>
+    <button type="button" id="menuButton" class="menu-button" aria-expanded="false" aria-controls="sidebarNav">Menu</button>
+  </div>
+  <div class="scrim" id="drawerScrim" aria-hidden="true"></div>
+
+  <!-- Sidebar -->
+  <nav class="sidebar" id="sidebarNav" aria-label="Ops">
+    <div class="sidebar-brand">
+      <span class="brand-mark" aria-hidden="true">N</span>
+      <span class="brand-full">
+        <span class="brand-name">Northlight</span>
+        <span class="workspace-label">Northlight Ops</span>
+      </span>
+    </div>
+    <ul class="nav-list">
+      <li>
+        <a href="#overview" class="nav-link is-active" aria-current="page" aria-label="Overview">
+          <svg class="nav-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+          <span class="nav-label">Overview</span>
+        </a>
+      </li>
+      <li>
+        <a href="#activity" class="nav-link" aria-label="Activity">
+          <svg class="nav-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20"><path d="M3 12h4l2.5-6 4 12L16 12h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>
+          <span class="nav-label">Activity</span>
+        </a>
+      </li>
+      <li>
+        <a href="#chart" class="nav-link" aria-label="Notes volume">
+          <svg class="nav-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20"><path d="M5 20V10M12 20V4M19 20v-8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          <span class="nav-label">Notes volume</span>
+        </a>
+      </li>
+      <li>
+        <a href="#settings" class="nav-link" aria-label="Settings">
+          <svg class="nav-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20"><path d="M4 7h16M4 17h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="9" cy="7" r="2.4" fill="currentColor"/><circle cx="15" cy="17" r="2.4" fill="currentColor"/></svg>
+          <span class="nav-label">Settings</span>
+        </a>
+      </li>
+    </ul>
+    <p class="sidebar-foot">Metadata only — note content is never shown.</p>
+  </nav>
+
+  <!-- Main -->
+  <main class="main" id="main" tabindex="-1">
+    <div class="main-inner">
+      <header class="topbar">
+        <h1 class="page-title">Overview</h1>
+        <div class="topbar-controls">
+          <div class="segmented" role="group" aria-label="Date range">
+            <button type="button" class="segmented-button" data-range="7d" aria-pressed="true">7d</button>
+            <button type="button" class="segmented-button" data-range="30d" aria-pressed="false">30d</button>
+            <button type="button" class="segmented-button" data-range="90d" aria-pressed="false">90d</button>
+          </div>
+          <p class="last-updated">Last updated <time id="lastUpdated" datetime="2026-12-16T09:00">16 Dec 2026, 09:00</time></p>
+          <button type="button" id="refreshButton" class="button button-primary">Refresh</button>
+        </div>
+      </header>
+
+      <p class="range-status" id="rangeStatus" role="status">Showing last 7 days: 795 notes created.</p>
+
+      <div class="data-region" id="dataRegion" aria-busy="false">
+        <!-- Loading skeleton -->
+        <div id="loadingState" class="state-block" hidden>
+          <p class="state-status" id="loadingStatus" role="status">Loading dashboard data…</p>
+          <div class="skeleton-wrap" aria-hidden="true">
+            <div class="skeleton skeleton-kpis"></div>
+            <div class="skeleton skeleton-chart"></div>
+            <div class="skeleton skeleton-table"></div>
+          </div>
+        </div>
+
+        <!-- Error -->
+        <div id="errorState" class="error-panel state-block" role="alert" hidden>
+          <h2 class="error-title">Couldn’t load dashboard data.</h2>
+          <p class="error-text">Your notes are safe — this only affects these statistics.</p>
+          <button type="button" id="retryButton" class="button button-primary">Retry</button>
+        </div>
+
+        <!-- Normal / Empty content -->
+        <div id="normalContent">
+          <section id="overview" aria-labelledby="kpiHeading">
+            <h2 id="kpiHeading" class="sr-only">Key indicators</h2>
+            <ul class="kpi-strip" id="kpiStrip"></ul>
+          </section>
+
+          <section class="panel chart-panel" id="chart" aria-labelledby="chartTitle">
+            <h2 class="panel-title" id="chartTitle">Notes created per day</h2>
+            <div id="chartNormal">
+              <p class="chart-summary" id="chartSummary"></p>
+              <div class="chart-body" id="chartFigure" role="img" aria-label="Bar chart of notes created per day.">
+                <div class="chart-yaxis" id="chartYAxis" aria-hidden="true"></div>
+                <div class="chart-main">
+                  <div class="chart-plot" id="chartPlot">
+                    <div class="chart-gridlines" id="chartGridlines" aria-hidden="true"></div>
+                    <div class="bars" id="chartBars"></div>
+                  </div>
+                  <div class="bar-labels" id="barLabels" aria-hidden="true"></div>
+                </div>
+              </div>
+              <details class="chart-data-details">
+                <summary>Data table</summary>
+                <table class="data-table">
+                  <thead>
+                    <tr><th scope="col">Period</th><th scope="col">Notes created</th></tr>
+                  </thead>
+                  <tbody id="chartDataBody"></tbody>
+                </table>
+              </details>
+            </div>
+            <div id="chartEmpty" class="empty-block" hidden>
+              <p class="empty-title">No notes created in this range yet.</p>
+              <p class="empty-sub">New notebooks will appear here once writers start syncing.</p>
+            </div>
+          </section>
+
+          <section class="panel table-panel" id="activity" aria-labelledby="activityTitle">
+            <h2 class="panel-title" id="activityTitle">Recent activity</h2>
+            <div id="tableNormal">
+              <div class="table-scroll">
+                <table class="activity-table">
+                  <caption>Recent activity events. Metadata only — note content is never shown. Identifiers are pseudonymous and truncated.</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Time</th>
+                      <th scope="col">Event</th>
+                      <th scope="col">Pseudonymous ID</th>
+                      <th scope="col">Device</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td data-label="Time" class="mono">09:12</td><td data-label="Event" class="event-cell">note.created</td><td data-label="Pseudonymous ID" class="mono">u_8f3c…</td><td data-label="Device">macOS</td></tr>
+                    <tr><td data-label="Time" class="mono">09:08</td><td data-label="Event" class="event-cell">sync.completed</td><td data-label="Pseudonymous ID" class="mono">u_21ab…</td><td data-label="Device">Windows</td></tr>
+                    <tr><td data-label="Time" class="mono">08:57</td><td data-label="Event" class="event-cell">note.created</td><td data-label="Pseudonymous ID" class="mono">u_77d0…</td><td data-label="Device">iOS</td></tr>
+                    <tr><td data-label="Time" class="mono">08:44</td><td data-label="Event" class="event-cell">note.exported</td><td data-label="Pseudonymous ID" class="mono">u_5e19…</td><td data-label="Device">Android</td></tr>
+                    <tr><td data-label="Time" class="mono">08:31</td><td data-label="Event" class="event-cell">note.created</td><td data-label="Pseudonymous ID" class="mono">u_c204…</td><td data-label="Device">macOS</td></tr>
+                    <tr><td data-label="Time" class="mono">08:19</td><td data-label="Event" class="event-cell">sync.completed</td><td data-label="Pseudonymous ID" class="mono">u_9b7a…</td><td data-label="Device">Windows</td></tr>
+                    <tr><td data-label="Time" class="mono">08:02</td><td data-label="Event" class="event-cell">app.crash_reported</td><td data-label="Pseudonymous ID" class="mono">u_3f88…</td><td data-label="Device">Android</td></tr>
+                    <tr><td data-label="Time" class="mono">07:48</td><td data-label="Event" class="event-cell">note.created</td><td data-label="Pseudonymous ID" class="mono">u_61e2…</td><td data-label="Device">iOS</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div id="tableEmpty" class="empty-block" hidden>
+              <p class="empty-title">No activity in this range.</p>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <section class="panel settings-panel" id="settings" aria-labelledby="settingsTitle">
+        <h2 class="panel-title" id="settingsTitle">Settings</h2>
+        <ul class="settings-list">
+          <li class="setting-row">
+            <div class="setting-text">
+              <span class="setting-label" id="label-notifications">Email notifications</span>
+              <span class="setting-desc" id="desc-notifications">Alert emails for service health changes.</span>
+            </div>
+            <button type="button" class="switch-control" id="switch-notifications" role="switch" aria-checked="true" aria-labelledby="label-notifications state-notifications" aria-describedby="desc-notifications">
+              <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+              <span class="switch-state" id="state-notifications">On</span>
+            </button>
+          </li>
+          <li class="setting-row">
+            <div class="setting-text">
+              <span class="setting-label" id="label-digest">Weekly digest email</span>
+              <span class="setting-desc" id="desc-digest">A Monday summary of writers, notebooks and syncs.</span>
+            </div>
+            <button type="button" class="switch-control" id="switch-digest" role="switch" aria-checked="true" aria-labelledby="label-digest state-digest" aria-describedby="desc-digest">
+              <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+              <span class="switch-state" id="state-digest">On</span>
+            </button>
+          </li>
+          <li class="setting-row">
+            <div class="setting-text">
+              <span class="setting-label" id="label-crashReports">Share crash reports</span>
+              <span class="setting-desc" id="desc-crashReports">Optional. Sends only app version and device class — never note content.</span>
+            </div>
+            <button type="button" class="switch-control" id="switch-crashReports" role="switch" aria-checked="false" aria-labelledby="label-crashReports state-crashReports" aria-describedby="desc-crashReports">
+              <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+              <span class="switch-state" id="state-crashReports">Off</span>
+            </button>
+          </li>
+        </ul>
+        <p class="settings-status" id="settingsStatus" role="status">Crash reports off — nothing is sent.</p>
+      </section>
+
+      <section class="fixture-panel" aria-labelledby="fixtureTitle" aria-label="Fixture state demo (test control)">
+        <h2 class="fixture-title" id="fixtureTitle">Fixture states <span class="fixture-caption">— not product UI</span></h2>
+        <p class="fixture-text">Test control for QA: switch the data region between states. This panel does not ship in a real build.</p>
+        <div class="fixture-buttons" role="group" aria-label="Fixture state">
+          <button type="button" class="fixture-button" data-fixture-state="normal" aria-pressed="true">Normal</button>
+          <button type="button" class="fixture-button" data-fixture-state="loading" aria-pressed="false">Loading</button>
+          <button type="button" class="fixture-button" data-fixture-state="empty" aria-pressed="false">Empty</button>
+          <button type="button" class="fixture-button" data-fixture-state="error" aria-pressed="false">Error</button>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

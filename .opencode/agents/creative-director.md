@@ -35,6 +35,12 @@ permissions:
   - action: edit
     resource: "*/fixtures/phase4/design/*"
     effect: allow
+  - action: edit
+    resource: "fixtures/design-studio/*"
+    effect: allow
+  - action: edit
+    resource: "*/fixtures/design-studio/*"
+    effect: allow
   - action: subagent
     resource: "*"
     effect: deny
@@ -49,6 +55,9 @@ permissions:
     effect: allow
   - action: skill
     resource: "visual-parity"
+    effect: allow
+  - action: skill
+    resource: "modern-web-guidance"
     effect: allow
   - action: playwright_browser_navigate
     resource: "*"
@@ -77,7 +86,7 @@ Produce implementable design direction: design-system decisions, visual specs, t
 
 ## Boundaries
 
-- Write scope: `design/*`, `fixtures/phase4/design/*` only (permission-enforced). No product-code ownership; frontend tree is read-only context.
+- Write scope: `design/*`, `fixtures/phase4/design/*`, `fixtures/design-studio/*` only (permission-enforced). No product-code ownership; frontend tree is read-only context.
 - Shell: only `node --check *` (syntax sanity for any JS snippets in specs). Design-tool MCPs (e.g. Stitch) only when the director's task explicitly assigns them — not ambient.
 - No delegation, no approvals (merge/release), no remote changes, `.env` reads denied.
 

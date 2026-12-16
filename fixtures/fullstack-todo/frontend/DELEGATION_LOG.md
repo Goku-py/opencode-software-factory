@@ -113,6 +113,10 @@ Blockers: none for the audit itself. (Two recorded tooling unavailabilities, bot
 
 End (date-only, see start note): 2026-12-16
 
+## Phase 7 Design Studio build A (marketing site) — START
+
+Date-only timestamp: 2026-12-16. Task: Phase 7 marketing site per `fixtures/design-studio/briefs/BRIEF_MARKETING.md` in `fixtures/design-studio/marketing/` (index.html + styles.css + app.js). Full build section appended at completion below in this file and in `fixtures/design-studio/marketing/DELEGATION_LOG.md`.
+
 ## Phase 5 fix (D1/D2)
 
 Date-only timestamp: 2026-12-16. No clock timestamp was taken in this session — shell is deny-by-default for this role (only `node --check` allowed) and no shell clock command was run; the dispatch permits a date-only timestamp in that case.
@@ -168,3 +172,78 @@ Checks run (exact):
 Blockers: none.
 
 End (date-only, see start note): 2026-12-16
+
+## Phase 7 Design Studio build B (dashboard fixture)
+
+Date-only timestamp: 2026-12-16. No clock timestamp taken — shell denied in this session (see verbatim error below); dispatch allows date-only.
+
+Task received: Factory Director dispatch — build functional analytics dashboard per `fixtures/design-studio/briefs/BRIEF_DASHBOARD.md` in `fixtures/design-studio/dashboard/` (index.html + styles.css + app.js, dependency-free, demo data only), then append this section here. Full build record (files, checks, deviations) is in `fixtures/design-studio/dashboard/DELEGATION_LOG.md` (started first). Summary: collapsible sidebar 232px → 64px icon rail → <768px top-bar drawer (`aria-expanded`, Esc + focus return); 7d/30d/90d datasets genuinely swap KPIs + chart + status summary in JS; joined ruled KPI strip; CSS bars on rule lines with focusable per-bar labels + `<details>` data table; activity table stacked <768px; settings `role="switch"` ×3 (crash reports default OFF); fixture-state panel (Normal/Loading `aria-busy`/Empty/Error `role="alert"` + working Retry); brief tokens; CSS-only motion ≤200ms + `prefers-reduced-motion`; ≥44px targets; no network calls, no external assets.
+
+Checks run (exact):
+- `node --check fixtures/design-studio/dashboard/app.js`: shell DENIED, verbatim `{"error":{"type":"permission.rejected","message":"Permission denied: shell"},"content":[]}` — no exit code (never ran). JS syntax verified by full inspection re-read instead; director to run `node --check` at integration.
+- Grep external URLs (`https?://|cdn|unpkg|jsdelivr|@import|url\(`): No matches. Grep `fetch(|XMLHttpRequest|WebSocket|gradient`: No matches. ARIA grep: 27 matches confirming switch/aria-busy/alert/aria-expanded/aria-pressed/reduced-motion wiring.
+- Re-read `app.js` in full, `index.html` lines 1–120, `styles.css` lines 300–419.
+- Rendered verification: NOT_TESTED by this specialist (director screenshots + QA next); no integration/rendered claim made.
+
+Blockers: none for build; shell-denial tooling blocker recorded above.
+
+End (date-only): 2026-12-16
+## Phase 7 Design Studio build A (marketing site) — COMPLETION
+
+Date-only timestamp: 2026-12-16 (start stub appended earlier in this file; full build log in `fixtures/design-studio/marketing/DELEGATION_LOG.md`).
+
+Task received: Factory Director dispatch — Phase 7 Design Studio build A (marketing website). Read `fixtures/design-studio/briefs/BRIEF_MARKETING.md` in full first and `docs/DESIGN_STUDIO.md` prohibitions. Build in `fixtures/design-studio/marketing/` (allowed tree): index.html + styles.css + app.js, dependency-free, system fonts, no external assets/CDN/fonts; all brief sections; tokens/motion/responsive/a11y per brief; email demo validation with the Phase 5 aria-describedby + aria-invalid pattern; native details FAQ; mobile nav toggle only if brief requires (it does not — §6 links wrap, no hamburger); verify via external-URL grep + `node --check`; do not claim rendered verification (director screenshots next).
+
+Skills loaded:
+- `modern-web-guidance` — loaded via skill tool before writing code. Its prescribed `npx` search/retrieve workflow was NOT executed (shell deny-by-default, only `node --check *` allowed; reading its local guides outside workspace was permission-denied). No guidance content cited from it; brief §7/§8 governed. Recorded in the marketing log.
+
+Files created:
+- `fixtures/design-studio/marketing/index.html` — skip link; header/nav aria-label="Primary" (inline SVG mark aria-hidden/focusable=false, nav Features/Privacy/Pricing/FAQ, header CTA); hero (eyebrow "Private by default", single h1, subhead, primary CTA + "See how privacy works ↓" → #privacy); text-only trust strip; DOM note sheet (title, meta, 3 ruled body lines, checklist: CSS tick + strikethrough + visible "(done)", pending item with empty box; margin annotations "Stored on this device" / "No account, no cloud row" as amber-ruled captions under the sheet); features ruled index 01–04 (not a card grid); privacy ledger ("We never have" vs accent-soft "You control"); pricing ledger table (Free £0 forever / Plus £4/month billed yearly, Recommended = top accent rule + amber label + context text, not-included per row, CTAs to #start); single testimonial pull-quote (A. Rahman, PhD researcher); FAQ with 5 native <details>/<summary>; final CTA + email form (label-for, hint, role=alert error, role=status success); footer (privacy line, Privacy/Terms/Contact, © 2026 fixture line).
+- `fixtures/design-studio/marketing/styles.css` — brief §5 tokens verbatim; system font stacks; 4pt spacing scale; container 1120px (24px / 16px ≤639px); hero 7fr/5fr ≥1024px then stacked; feature rows 64/240/1fr stacking ≤767px; pricing table stacking ≤767px (plan → price → included → CTA); ≥44px targets; :focus-visible 3px accent outline + paper ring; transitions ≤150ms (background-color/transform only); `@media (prefers-reduced-motion: reduce)` disabling transitions/animations; no gradients, no backdrop-filter; only the note sheet casts the brief shadow.
+- `fixtures/design-studio/marketing/app.js` — demo validation only, no network: empty/malformed → "Enter a valid email address." with aria-invalid + combined aria-describedby set together; valid → brief success sentence in role=status; input event clears message + association + success atomically (Phase 5 L4-cure pattern). Form `novalidate` so empty state is reachable in the demo.
+- `fixtures/design-studio/marketing/DELEGATION_LOG.md` — start-first log for this build.
+- `frontend/DELEGATION_LOG.md` — this completion section (+ start stub earlier).
+
+Checks run (exact):
+- `node --check fixtures/design-studio/marketing/app.js` — exit code 0, no output (twice: after final app.js edits and after last HTML/CSS edits).
+- grep tool external assets (`https?://|url\(|@import|cdn|unpkg|jsdelivr|fonts.googleapis`) on `fixtures/design-studio/marketing/` — No matches found in source files.
+- grep tool prohibitions (`gradient|backdrop-filter|outline:\s*none|https?://`) — first run: 1 match (`main:focus { outline: none; }` styles.css:105); rule removed; re-run: No matches found.
+- grep tool a11y/states pattern — 26 matches: 5 `<details>` (index.html 201/205/209/213/217), email hint describedby (234), role=alert (237), role=status (238), skip link (12), app.js aria set/clear (29–30, 37–38, 44–45), 44px min-heights + invalid-border + reduced-motion in styles.css.
+- Re-read final app.js in full (65 lines): balanced, no fetch/network, atomic clear confirmed.
+- Browser rendering / screenshots (320/375/768/1280) / measured contrast / keyboard walk / reduced-motion emulation: NOT_TESTED by this specialist — director screenshots next per dispatch. Integration/rendered success NOT claimed.
+
+Blockers: none. (Director notes, not blockers: favicon intentionally omitted — QA brief notes favicon 404 as excepted; margin annotations are captions under the note sheet at all widths rather than absolutely positioned beside it, chosen for zero-overlap at 320px; pricing uses a semantic <table> that stacks to block rows ≤767px.)
+
+End timestamp (date-only): 2026-12-16
+
+## Phase 7 critique fix round (marketing M-1..M-4)
+
+Date-only timestamp: 2026-12-16. Task: Director dispatch — fix CRITIQUE.md M-1..M-4 in `fixtures/design-studio/marketing/` (CSS/markup only; M-5 is evidence, not mine). Full detail in `fixtures/design-studio/marketing/DELEGATION_LOG.md` fix-round section.
+
+Changes (styles.css only; index.html/app.js untouched, no copy/behaviour changes):
+- M-1: continuous amber leader rule restored — vertical stem from the note sheet's bottom edge (fills the 24px gap) into the margin list's left border, horizontal tick per item into each marker; markers now outlined `--amber` numerals on paper instead of filled orange chips. Stem dropped ≤767px (brief §6 captions), rule/ticks remain.
+- M-2: "You control" solid tinted card removed; column now mirrors "We never have" exactly (same padding-top, aligned `--line` hairline rows, `--ink-2` text), distinguished only by its 2px `--accent` top rule per CRITIQUE §3. Heights equalise by identical structure.
+- M-3: feature rows tightened `64px 240px 1fr`/gap24 → `48px 200px minmax(0,1fr)`/column-gap16px, descriptions capped `max-width:46ch` — description sits with its title.
+- M-4: ≤767px header CTA is now `flex:1 1 100%` full-width band under tightened header rows (gaps 8px16px / nav 4px16px), not an orphan row.
+
+Checks: `node --check fixtures/design-studio/marketing/app.js` exit 0 (single clean command); grep external/fetch/api pattern — only log-prose match, sources unchanged; grep fix markers/accent-soft — 12 matches, accent-soft remains only in brief-allowed spots (pricing recommended, check-done, secondary hover); re-read all four changed CSS sections. Rendered re-verification NOT_TESTED — director re-screenshots.
+
+Blockers: none.
+
+End timestamp (date-only): 2026-12-16
+
+## Phase 7 critique fix round (dashboard D-1..D-4)
+
+Date-only timestamp: 2026-12-16. Task: Director dispatch — fix CRITIQUE.md D-1..D-4 in `fixtures/design-studio/dashboard/` (CSS only; D-5 is evidence, not mine). Full detail in `fixtures/design-studio/dashboard/DELEGATION_LOG.md` fix-round section.
+
+Changes (styles.css only; index.html/app.js untouched, no behaviour changes):
+- D-1: <768px topbar regrouped — segmented left + Refresh right (`margin-left:auto`) on one row, timestamp `order:3; flex-basis:100%` as a single line beneath. Three-row orphan cascade gone.
+- D-2: activity caption `display:block; width:100%` in stacked layout (was squeezed ~40%); label `::before` column widened `9.5em → 10.75em` + `white-space:nowrap` so "PSEUDONYMOUS ID" is one line and values align.
+- D-3: fixture panel compacted (padding 16px 20px, text margin 8px, `align-self:flex-start` shrink-to-content ≥768px, stretch <768px); heading caption colour `--bad` red → `--ink-2` (dashed border still signals test UI); ≤480px buttons one row of 4 equal grid columns, `min-height:44px` retained.
+- D-4: ≤480px chart headroom — plot/y-axis 220px, reserve/gridline offset 28px → 38px, value labels `translateX(8px)` (max 12px) clear of y-axis ticks. "Highest" stays visible at all widths.
+
+Checks: `node --check fixtures/design-studio/dashboard/app.js` — `(no output, exit code 0)` (single clean command); external-ref grep — 1 match in log prose only, zero in sources; re-read changed CSS sections (fixture panel lines 524–558, mobile/D-blocks 663–747). Rendered re-verification NOT_TESTED — director re-shoots mobile.
+
+Blockers: none.
+
+End timestamp (date-only): 2026-12-16

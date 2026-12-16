@@ -124,7 +124,7 @@ def tail_rules(shell_allows, skills, web=False):
 P4 = "fixtures/phase4/"
 SPECIALISTS = {
     # name: (edit trees in file order, extra explicit edit denies, shell allows, skills, web?)
-    "frontend-specialist": ([FE, P4 + "frontend/"], [(BE, "deny")], ["node --check *"],
+    "frontend-specialist": ([FE, P4 + "frontend/", "fixtures/design-studio/"], [(BE, "deny")], ["node --check *"],
                             ["tdd", "accessibility-audit", "browser-verification", "modern-web-guidance"], False),
     "backend-specialist": ([BE, P4 + "backend/"], [(FE, "deny")], ["node --check *"],
                            ["tdd", "domain-modeling", "blast-radius", "database-migration-safety", "database-engineering"], False),
@@ -134,8 +134,8 @@ SPECIALISTS = {
                            ["research", "source-audit"], True),
     "qa-lead": (["tests/", P4 + "qa/"], [], ["node --check *"],
                 ["tdd", "test-audit", "browser-verification", "diagnosing-bugs", "feature-map-statechart"], False),
-    "creative-director": (["design/", P4 + "design/"], [], ["node --check *"],
-                          ["design-system-audit", "visual-parity"], False),
+    "creative-director": (["design/", P4 + "design/", "fixtures/design-studio/"], [], ["node --check *"],
+                          ["design-system-audit", "visual-parity", "modern-web-guidance"], False),
     "security-officer": (["security/", P4 + "security/"], [], [],
                          ["threat-model", "security-review", "privacy-review"], False),
     "platform-ops": (["infra/", ".github/workflows/", P4 + "infra/"], [], ["python scripts/validate.py *"],
