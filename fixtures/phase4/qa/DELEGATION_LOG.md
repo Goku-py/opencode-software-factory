@@ -833,3 +833,93 @@ ratios PENDING-DIRECTOR-RUN, none estimated.
   prior 42/42 retained as the accurate pre-M3 snapshot. Rendered-browser
   confirmation remains NOT_TESTED and is not claimed.** This supersedes the
   PENDING-DIRECTOR-RUN status for §6c above.
+
+---
+
+# QA Lead — DELEGATION_LOG (Phase 8 §7 gap attempt: Tab keyboard navigation)
+
+- Role: qa-lead (Batch A), subagent only — no orchestration authority
+- Date: 2026-12-16 (date-only)
+- Task: Phase 8 §7 gap attempt — Tab keyboard navigation to a dashboard chart
+  bar. SEARCH Code Mode tools for a keyboard-press tool (e.g.
+  `browser_press_key` in playwright, or `press_key` in chrome-devtools); if
+  found, navigate to dashboard, press Tab repeatedly (up to ~15) recording
+  snapshot focus progression until/if a chart bar receives focus, screenshot
+  `evidence/design-studio/dashboard-chart-tab.png` if bar focus reached. If no
+  keyboard-press tool exists, report verbatim what search returned, mark Tab
+  walk NOT_TESTED (tooling-blocked), and do not substitute click-focus as
+  keyboard evidence. Skill `browser-verification` loaded and applied.
+
+## Server precondition
+
+- `playwright_browser_navigate` to `http://127.0.0.1:43195/` — succeeded, not
+  refused. Verbatim result:
+  - `Page URL: http://127.0.0.1:43195/`
+  - `Page Title: Directory listing for /`
+  - Snapshot r36
+- No refusal wording to relay; server reachable at dispatch time.
+
+## Keyboard-press tool search — verbatim result
+
+- Tool found: **NO.** No keyboard-press tool (`browser_press_key`,
+  `press_key`, or any equivalent) exists in this session's available tools.
+- Verbatim enumeration of the browser tools returned for this session —
+  Playwright (8): `playwright_browser_click` (Perform click on a web page),
+  `playwright_browser_find` (Search the accessibility snapshot …),
+  `playwright_browser_navigate` (Navigate to a URL),
+  `playwright_browser_resize` (Resize the browser window),
+  `playwright_browser_snapshot` (Capture accessibility snapshot of the
+  current page), `playwright_browser_take_screenshot` (Take a screenshot of
+  the current page), `playwright_browser_type` (Type text into editable
+  element), `playwright_browser_wait_for` (Wait for text to appear or
+  disappear or a specified time to pass).
+  Chrome-devtools (4): `chrome-devtools_list_console_messages`,
+  `chrome-devtools_navigate_page`, `chrome-devtools_take_screenshot`,
+  `chrome-devtools_take_snapshot`.
+- None of the 12 enumerated browser tools presses a key. Shared/other session
+  tools also enumerate no press-key capability:
+  `chrome-devtools_list_console_messages`, `chrome-devtools_navigate_page`,
+  `chrome-devtools_take_screenshot`, `chrome-devtools_take_snapshot`,
+  `edit`, `glob`, `grep`, `opencode_worktree_remove`,
+  `playwright_browser_click`, `playwright_browser_find`,
+  `playwright_browser_navigate`, `playwright_browser_resize`,
+  `playwright_browser_snapshot`, `playwright_browser_take_screenshot`,
+  `playwright_browser_type`, `playwright_browser_wait_for`, `read`, `shell`,
+  `skill`, `write`.
+- `playwright_browser_type` types text into an editable element (optionally
+  submits via Enter); it is not a Tab/press-key tool and was not used as a
+  substitute. No click-focus action was performed or claimed as keyboard
+  evidence in this attempt, per dispatch instruction.
+
+## Tab walk outcome
+
+- **NOT_TESTED (tooling-blocked).** No Tab presses were issued, no focus
+  progression was recorded, and no chart-bar keyboard focus was reached or
+  claimed. Screenshot `evidence/design-studio/dashboard-chart-tab.png` was
+  **not** produced, because bar focus via Tab was not reached (only to be
+  taken if bar focus reached, per dispatch). Prior click-focus captures
+  (`dashboard-chart-focus.png`) remain click-focus evidence only and are not
+  substituted here.
+- Focus order observed via Tab: none — NOT_TESTED.
+
+## Commands executed
+
+- `skill browser-verification` (load).
+- `playwright_browser_navigate` `http://127.0.0.1:43195/` (server
+  precondition; succeeded, r36).
+- `read` of this log (tail/append target) and this append `edit`.
+- No shell commands run by QA. No product code edited.
+
+## Blockers
+
+- Tooling-blocked: missing keyboard-press tool in this session (no
+  `browser_press_key` / `press_key`). This is the sole blocker to the Tab
+  walk; server was reachable.
+
+## End
+
+- End: 2026-12-16 (date-only)
+- Status: **NOT_TESTED (tooling-blocked).** Tool found: NO (path: none).
+  Tab outcome: no walk performed; no bar Tab-focus evidence; no
+  `dashboard-chart-tab.png`. Phase 8 §7 Tab-keyboard gap remains open pending
+  a session with a real keyboard-press tool.

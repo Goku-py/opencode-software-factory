@@ -67,7 +67,8 @@ def exact_check(name, got, want):
 fm, R = rules("factory-director")
 check("factory-director: all rules canonical 3-line format (M6)", len(re.findall(r"(?m)^\s+-\s+action:", fm)) == len(R))
 check("factory-director mode primary", "mode: primary" in fm)
-check("factory-director: no model in agent file", not re.search(r"(?m)^model:", fm))
+check("factory-director: no model/variant in agent file", not re.search(r"(?m)^(model|variant):", fm))
+check("project config: no model/variant keys anywhere (text scan)", not re.search(r'"(model|variant)"\s*:', read(".opencode/opencode.jsonc")))
 exact_check("factory-director", R, [
     ("*", "*", "deny"), ("external_directory", "*", "ask"), ("read", "*", "allow"),
     ("glob", "*", "allow"), ("grep", "*", "allow"), ("edit", "*", "allow"),
@@ -84,11 +85,13 @@ exact_check("factory-director", R, [
     ("edit", FE + "*", "deny"), ("edit", "*/" + FE + "*", "deny"),
     ("edit", BE + "*", "deny"), ("edit", "*/" + BE + "*", "deny"),
     ("edit", "fixtures/phase4/*", "deny"), ("edit", "*/fixtures/phase4/*", "deny"),
+    ("edit", "*.env", "deny"), ("edit", "*.env.*", "deny"),
     ("shell", "git push *", "deny"), ("shell", "opencode run *", "deny"),
     ("shell", f"*{FES}*", "deny"), ("shell", f"*{BES}*", "deny"),
     ("shell", r"*fixtures\fullstack-todo\frontend*", "deny"), ("shell", r"*fixtures\fullstack-todo\backend*", "deny"),
     ("shell", "git -C * push *", "deny"),
     ("shell", "*fixtures/phase4*", "deny"), ("shell", r"*fixtures\phase4*", "deny"),
+    ("shell", "*.env*", "deny"),
     ("read", "*.env", "deny"), ("read", "*.env.*", "deny"),
     ("skill", "*", "deny"), ("skill", "factory-delegation", "allow"), ("skill", "engineering-workflow", "allow"),
     ("skill", "git-worktree-isolation", "allow"), ("skill", "prove-it-works", "allow"), ("skill", "recall", "allow"),
@@ -189,7 +192,7 @@ for name in SPECIALISTS:
     fm, R = rules(name)
     check(f"{name}: all rules canonical 3-line format (M6)", len(re.findall(r"(?m)^\s+-\s+action:", fm)) == len(R))
     check(f"{name}: mode subagent", "mode: subagent" in fm)
-    check(f"{name}: no model in agent file", not re.search(r"(?m)^model:", fm))
+    check(f"{name}: no model/variant in agent file", not re.search(r"(?m)^(model|variant):", fm))
     exact_check(name, R, expected_for(name))
 
 ROSTER = {"factory-director.md"} | {f"{n}.md" for n in SPECIALISTS}

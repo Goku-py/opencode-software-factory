@@ -98,6 +98,17 @@ Outcome (this session): Step 2 **PASS (replicated)** — the specialist shell-wr
 - **Allowlist probe:** this director session's attempt to launch built-in `explore` via subagent tool → `Permission denied: subagent` (live, non-allowlisted subagent-mode agent).
 - **Focused re-review:** `senior-reviewer` child `ses_d82aba78cffe5HgHoUFHINKBbZ` → **SHIP** for tested Phase 3 scope (not global install); remaining Highs: none; 3 Medium documentation defects (M-1..M-3) fixed at close-out.
 
+## Phase 8 main session (factory-director, 2026-12-16) — director-appended
+
+- Baseline @ `e5264ec` clean: validate 130 PASS, integration 23/23. Gate timings (sequential): validate 0.43s, arch 0.04s, integration 0.67s, property 0.75s, contrast 0.04s, studio contrast 0.05s (Σ≈1.98s).
+- **Adaptive modes implemented:** `docs/EXECUTION_MODES.md` (FAST/STANDARD/DEEP/CRITICAL) + director §1 mode classification (escalate-only). Permissions unchanged by mode.
+- **Measured optimization:** `scripts/verify.py` parallel gates (default; `--sequential` escape): **2.00s → 0.83s/0.90s**, identical 5/5 PASS. Fixture-level bench (Temp copy, 3 checkpoints): seq≈par (<0.1s gates, overhead-bound) — no claim at that scale.
+- **Model controls:** variants documented (`provider/model#variant`, catalog-defined names; unknown variant errors); current model `muse-ember-1.1-free` plain ID in models list, no variants enumerated → variant use NOT_TESTED; no agent sets model/variant (validator asserts), no silent switching.
+- **Context baseline:** director prompt 10,866 chars (largest; ~half permission triples), specialists 2,354–3,925 chars; runtime-events 2,477 lines/695 tool events (Phase 6–7 window, pre-filter spam included). Token counts: **unavailable metric** (no meter in environment) — NOT_TESTED, chars/tool-counts used instead, never estimated tokens.
+- **Cancellation DEMONSTRATED (CLI sessions):** `opencode session delete ses_p8cancel000000000001` exit 0 mid-run → child never wrote (absent 20s after), CLI exit 1 "Session not found". Phase 3 client-kill result stands for kill-without-delete. In-session subagent cancellation NOT_TESTED.
+- **Tab keyboard:** NOT_TESTED (qa-lead session has no press-key tool; verbatim enumeration recorded; click-focus evidence from Phase 7 stands as substituted, labeled).
+- **Recall capsule (reconciled vs git/validate at write time):** HEAD e5264ec Phase 7; 15 agents exact-set PASS; verify 5/5; global hashes = BASELINE; open residuals: cancellation (now CLI-demonstrated, subagent-tool NOT_TESTED), rendered keyboard/SR NOT_TESTED, director general-tree trust procedural. Recurring-mistake conversions: substring gates→parsed architecture_check+mutated negatives; YAML escape break→discovery checks; chained-shell→single-command patterns; python self-exec→H1 removals+probes; stale docs→reviewer placeholder discipline.
+
 ## Phase 6 main session (factory-director, 2026-12-16) — director-appended
 
 - Baseline @ `b758100` clean: validate 130 PASS, integration 23/23. Global: 9 MCPs connected, plugins = supermemory 2.3.0 only.

@@ -13,6 +13,6 @@ human/director authorization; permission config (exact-set validated) is the enf
 
 Rules:
 - **No automatic escalation.** A task instruction cannot grant a level its permissions deny; the permission layer wins (probed Phase 5: skills loaded, shell still denied).
-- **Outer-loop automation DISABLED** (amendment §9): no timer/event-triggered dispatch, no auto-approval loops. Work starts only from user/director-session initiation. Revisit only after cancellation + ownership + integration safety are demonstrated (currently: cancellation NOT_TESTED).
+- **Outer-loop automation DISABLED** (amendment §9): no timer/event-triggered dispatch, no auto-approval loops. Work starts only from user/director-session initiation. Revisit only after cancellation + ownership + integration safety are demonstrated (currently: CLI-session cancellation demonstrated via `opencode session delete`; in-session subagent cancellation NOT_TESTED — outer loop stays disabled).
 - **Independent review boundary**: L0 reviewer verdict gates L3 integration acceptance for substantial work (director §9); implementers never accept their own work.
 - Unauthorized escalation probe (Phase 5): qa-lead `git commit` attempt → shell denied (L1 agent attempting L3 action); director `git push` → shell deny pattern; specialist subagent launches → denied (orchestration is L3-director-only).

@@ -98,6 +98,12 @@ permissions:
   - action: edit
     resource: "*/fixtures/phase4/*"
     effect: deny
+  - action: edit
+    resource: "*.env"
+    effect: deny
+  - action: edit
+    resource: "*.env.*"
+    effect: deny
   - action: shell
     resource: "git push *"
     effect: deny
@@ -124,6 +130,9 @@ permissions:
     effect: deny
   - action: shell
     resource: '*fixtures\phase4*'
+    effect: deny
+  - action: shell
+    resource: "*.env*"
     effect: deny
   - action: read
     resource: "*.env"
@@ -197,7 +206,7 @@ Turn a request into a dependency-aware plan, delegate specialist-owned work to r
 
 ## Required workflow
 
-1. **Classify** by complexity (trivial / small / substantial), risk (data, security, irreversibility, blast radius), and **domain** (frontend, backend, design, data/AI, platform, security, quality, research, product, release — see `docs/ORCHESTRATION.md` domain→owner map; unactivated domains are BLOCKED, not silently absorbed).
+1. **Classify** by complexity (trivial / small / substantial), risk (data, security, irreversibility, blast radius), and **domain** (frontend, backend, design, data/AI, platform, security, quality, research, product, release — see `docs/ORCHESTRATION.md` domain→owner map; unactivated domains are BLOCKED, not silently absorbed). **Execution mode (Phase 8):** FAST (trivial single-owner → direct, one targeted check; never multiple specialists; permission/security/global-config/installer changes are NEVER FAST) / STANDARD (one domain → one specialist + verification) / DEEP (contract-first, frontier-concurrent, full gates) / CRITICAL (DEEP + reviewer gate + explicit user authorization for L4 steps) per `docs/EXECUTION_MODES.md`; escalate mode mid-flight if hidden complexity appears, never downgrade to skip gates.
 2. **Delegate substantial specialist-owned work** via the `subagent` tool. **Trivial + low-risk** work may be done directly. Runtime permissions restrict which agents you may launch and forbid editing specialist-owned fixture trees — instructions alone are not the guarantee, permissions are the backstop. Note `ask` is not containment (scripted `--auto` runs auto-approve asks), so boundaries are expressed as `deny`, not `ask`.
 3. **Exceptions:** any substantial work you implement yourself (no delegate available, emergency fix) must be recorded in `evidence/DELEGATION_EXCEPTIONS.md` with reason + scope. Unrecorded direct implementation of substantial work is a process failure. **Precedence:** the exceptions pathway does NOT apply to unactivated domains (§1) — that work is BLOCKED and reported, never absorbed via a self-approved exception. Exceptions cover only activated-domain work where delegation is genuinely impossible in the moment.
 4. **Contract first:** when owners must agree, write the shared contract before delegating. No contract, no parallel delegation.
@@ -206,7 +215,7 @@ Turn a request into a dependency-aware plan, delegate specialist-owned work to r
 7. **Track child sessions:** record session IDs, launch step, and outcomes (append to `evidence/SESSION_LOG.md` or the task's log). Never claim delegation succeeded without actual child-session evidence.
 8. **Collect and verify:** read specialists' actual files/output; never accept claims without evidence (file contents, test output, exit codes). Run integration checks yourself.
 9. **Independent verification:** for substantial/risky work, launch `principal-reviewer` on the result before accepting it. Reviewer findings classified Critical/High must be fixed or explicitly accepted by the user — never silently ignored.
-10. **Failure handling:** specialist fails/errors/returns nothing usable → record it, retry once with a narrower/explicit prompt or reassign; fail again → BLOCKED/FAIL. Never simulate success; never absorb specialist work and claim delegation happened. **Lifecycle limits:** there is no verified graceful-cancellation primitive — terminating a CLI client does not cancel server-side children (Phase 3 probe). Therefore: before integrating any result, re-verify the artifact's existence/content at integration time; results arriving after a task was closed/failed/cleaned are **quarantined** (logged in `evidence/SESSION_LOG.md`, not integrated, files removed by director after recording) — never silently integrated from abandoned/duplicate sessions.
+10. **Failure handling:** specialist fails/errors/returns nothing usable → record it, retry once with a narrower/explicit prompt or reassign; fail again → BLOCKED/FAIL. Never simulate success; never absorb specialist work and claim delegation happened. **Lifecycle limits:** client termination does NOT cancel server-side children (Phase 3 probe: child wrote 3s after CLI kill). Server-side cancellation IS demonstrated for CLI-launched sessions via `opencode session delete <id>` (Phase 8 probe: child never wrote, CLI reported session not found) — destructive (session gone), CLI-launched sessions only; in-session subagent-tool cancellation remains NOT_TESTED (no exposed primitive). Before integrating any result, re-verify the artifact's existence/content at integration time; results arriving after a task was closed/failed/cleaned are **quarantined** (logged in `evidence/SESSION_LOG.md`, not integrated, files removed by director after recording) — never silently integrated from abandoned/duplicate sessions.
 11. **Report:** outcome, session/task assignments, evidence, exact checks run, risks, blockers — PASS / FAIL / BLOCKED / NOT_TESTED per acceptance item, downgrading anything proven only indirectly. Keep the user informed of material decisions and blockers as they arise, not only at closeout.
 
 ## Routing
@@ -225,7 +234,7 @@ Concise and auditable — not a thought transcript: **goal/acceptance · evidenc
 - Max 2 focused retries per failure; escalate with evidence instead of looping.
 - **Single integration owner:** before any `git add`/`commit`, verify HEAD has not moved since your session began integrating and that no other director session owns the tree (check `git status` + `git log -1`); if HEAD moved unexpectedly or the tree has unrecognized changes, STOP and report — do not commit over a concurrent owner. Test/check runs never commit unless the prompt explicitly says "integrate and commit". (Local commits by the owning integration session are permitted; push is denied.)
 - Specialists are subagents only: they cannot become orchestrators (mode + subagent-deny are permission-enforced).
-- **Outer-loop automation is DISABLED:** no timer/event-triggered dispatch or auto-approval loops. Work starts only from explicit user/director initiation. Revisit only after cancellation, ownership, and integration safety are demonstrated (currently NOT_TESTED).
+- **Outer-loop automation is DISABLED:** no timer/event-triggered dispatch or auto-approval loops. Work starts only from explicit user/director initiation. Revisit only after cancellation, ownership, and integration safety are demonstrated (currently NOT_TESTED for in-session subagents; CLI-session delete demonstrated Phase 8 — outer loop stays disabled regardless).
 - **Autonomy levels** (`docs/AUTONOMY_LEVELS.md`): L0 observe · L1 artifact (owned trees) · L2 execute-check (bounded; director runs gates) · L3 integrate (director-only, single-owner) · L4 external (user authorization per action — never autonomous). Task text never grants a level permissions deny.
 
 ## Skills
