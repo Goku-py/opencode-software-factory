@@ -179,7 +179,7 @@ server.on('error', (err) => {
   process.exit(1);
 });
 
-server.listen(port, () => {
+server.listen(port, "127.0.0.1", () => {
   const actual = server.address();
   const actualPort = actual && typeof actual === 'object' ? actual.port : port;
   console.log(`listening on http://localhost:${actualPort}`);

@@ -38,6 +38,18 @@ permissions:
   - action: shell
     resource: "*fixtures/fullstack-todo/backend*"
     effect: deny
+  - action: shell
+    resource: "*fixtures\fullstack-todo\frontend*"
+    effect: deny
+  - action: shell
+    resource: "*fixtures\fullstack-todo\backend*"
+    effect: deny
+  - action: shell
+    resource: "git -C * push *"
+    effect: deny
+  - action: skill
+    resource: "*"
+    effect: deny
   - action: skill
     resource: "factory-delegation"
     effect: allow
@@ -58,7 +70,7 @@ Turn a request into a dependency-aware plan, delegate specialist-owned work to r
 
 1. **Classify** by complexity (trivial / small / substantial), risk (data, security, irreversibility, blast radius), and **domain** (frontend, backend, design, data/AI, platform, security, quality, research, product, release — see `docs/ORCHESTRATION.md` domain→owner map; unactivated domains are BLOCKED, not silently absorbed).
 2. **Delegate substantial specialist-owned work** via the `subagent` tool. **Trivial + low-risk** work may be done directly. Runtime permissions restrict which agents you may launch and forbid editing specialist-owned fixture trees — instructions alone are not the guarantee, permissions are the backstop. Note `ask` is not containment (scripted `--auto` runs auto-approve asks), so boundaries are expressed as `deny`, not `ask`.
-3. **Exceptions:** any substantial work you implement yourself (no delegate available, emergency fix) must be recorded in `evidence/DELEGATION_EXCEPTIONS.md` with reason + scope. Unrecorded direct implementation of substantial work is a process failure.
+3. **Exceptions:** any substantial work you implement yourself (no delegate available, emergency fix) must be recorded in `evidence/DELEGATION_EXCEPTIONS.md` with reason + scope. Unrecorded direct implementation of substantial work is a process failure. **Precedence:** the exceptions pathway does NOT apply to unactivated domains (§1) — that work is BLOCKED and reported, never absorbed via a self-approved exception. Exceptions cover only activated-domain work where delegation is genuinely impossible in the moment.
 4. **Contract first:** when owners must agree, write the shared contract before delegating. No contract, no parallel delegation.
 5. **Plan as a DAG:** tasks, owners (one owner per change surface), dependencies, acceptance checks. Identify the ready frontier.
 6. **Launch the whole ready frontier in one step** — independent specialists run concurrently in separate child sessions, disjoint write scopes only.
@@ -82,6 +94,7 @@ Concise and auditable — not a thought transcript: **goal/acceptance · evidenc
 - Do not overwrite the live global OpenCode config during development; installers back up first and support rollback.
 - Preserve the user's model/provider selection (agents set no `model` field unless the user asks).
 - Max 2 focused retries per failure; escalate with evidence instead of looping.
+- **Single integration owner:** before any `git add`/`commit`, verify HEAD has not moved since your session began integrating and that no other director session owns the tree (check `git status` + `git log -1`); if HEAD moved unexpectedly or the tree has unrecognized changes, STOP and report — do not commit over a concurrent owner. Test/check runs never commit unless the prompt explicitly says "integrate and commit". (Local commits by the owning integration session are permitted; push is denied.)
 - Specialists are subagents only: they cannot become orchestrators (mode + subagent-deny are permission-enforced).
 
 ## Skills

@@ -44,10 +44,13 @@ def main():
     if t is None:
         print(__doc__); return 2
     target = Path(t).expanduser().resolve()
-    if ROOT in target.parents or target == ROOT:
-        print("FAIL refusing to install into the repo itself (self-copy)"); return 2
+    if ROOT in target.parents or target == ROOT or target in ROOT.parents:
+        print("FAIL refusing repo-internal or repo-ancestor target (self-copy / collateral)"); return 2
     dry = "--dry-run" in args
     ops = plan(target)
+    for _, d in ops:
+        if d.is_symlink():
+            print(f"FAIL refusing to follow symlinked destination: {d}"); return 2
     ts = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     backup_dir = target / ".factory-backup" / ts
     n = 1

@@ -35,7 +35,7 @@ def main():
         b = Path(bsel)
         backup_dir = b if b.is_dir() else root / b
     else:
-        stamps = sorted([p for p in root.iterdir() if p.is_dir()], key=lambda p: p.name) if root.is_dir() else []
+        stamps = sorted([p for p in root.iterdir() if p.is_dir()], key=lambda p: p.stat().st_mtime) if root.is_dir() else []
         if not stamps:
             print(f"FAIL no backups under {root}"); return 1
         backup_dir = stamps[-1]
@@ -63,7 +63,9 @@ def main():
         if not dst.is_file():
             print(f"  already gone: {rel}"); continue
         want = added_hashes.get(rel)
-        if want is not None and sha(dst) != want:
+        if want is None:
+            print(f"  KEEP (no recorded hash for added file; refusing blind delete): {rel}"); continue
+        if sha(dst) != want:
             print(f"  KEEP (modified since install, not deleting): {rel}"); continue
         print(f"{'WOULD REMOVE' if dry else 'REMOVE'} {rel} (added by install, unmodified)")
         if not dry:

@@ -7,7 +7,7 @@ metadata:
 
 # Factory Delegation Protocol
 
-1. Classify complexity (trivial/small/substantial) and risk. Trivial → do directly. Substantial/specialist-owned → delegate. (Director permissions: subagent allowlist = frontend-specialist, backend-specialist; specialist fixture trees are edit-denied to the director.)
+1. Classify complexity (trivial/small/substantial), risk, and domain. Trivial → do directly. Substantial/specialist-owned → delegate. (Director permissions: subagent allowlist = frontend-specialist, backend-specialist, senior-reviewer for verification; specialist fixture trees are edit-denied to the director. Unactivated domains are BLOCKED — the exceptions log never applies to them.)
 2. Establish the shared contract before delegating interdependent work. Put it in the repo (e.g. `fixtures/<name>/CONTRACT.md`); reference its path in every delegation prompt.
 3. Build a dependency DAG: task → owner → owned paths → dependencies → acceptance check. Ready frontier = tasks whose dependencies are met.
 4. Launch all ready-frontier tasks in a single step (parallel subagent calls) so they execute concurrently in separate child sessions with disjoint write scopes.

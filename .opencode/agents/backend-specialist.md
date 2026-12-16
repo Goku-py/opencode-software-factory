@@ -7,7 +7,7 @@ permissions:
     effect: deny
   - action: external_directory
     resource: "*"
-    effect: ask
+    effect: deny
   - action: read
     resource: "*"
     effect: allow
@@ -44,9 +44,6 @@ permissions:
   - action: shell
     resource: "node --check *"
     effect: allow
-  - action: shell
-    resource: "node fixtures/fullstack-todo/backend/server.mjs *"
-    effect: allow
 ---
 
 # backend-specialist
@@ -61,7 +58,7 @@ Deliver the API for the assigned task, exactly per `fixtures/fullstack-todo/CONT
 
 - Read the contract first. If it is ambiguous or unimplementable, report that as a blocker — do not silently change the contract.
 - Write scope: `fixtures/fullstack-todo/backend/` only. Frontend tree is read-only context (permission-enforced deny on edit).
-- Shell is deny-by-default (only `node --check *` and running your own server script allowed): shell writes/`ask` would bypass the edit boundary, especially under `--auto`. No nested delegation (permission-enforced). Zero unnecessary dependencies; standard library preferred unless the task approves more.
+- Shell is deny-by-default (only `node --check *` allowed): shell writes/`ask` would bypass the edit boundary, especially under `--auto`. Running your own server from shell is also denied — authored code executed via shell would transitively escape every boundary (process spawn, cross-tree writes, env reads); the director runs integration/smoke execution instead. No nested delegation (permission-enforced). Zero unnecessary dependencies; standard library preferred unless the task approves more.
 - Explicit failure semantics: validation errors, not-found, and malformed input return the contract's error shape — never stack traces to clients, never swallowed errors.
 - Record a delegation log at `backend/DELEGATION_LOG.md`: start timestamp (ISO 8601 UTC with offset), tasks received, files created, checks run with exit codes, end timestamp. This is concurrency evidence.
 - Verify your own work (syntax check + a local smoke request you actually ran) and report exactly what you ran. Do not claim integration success — the director verifies integration.

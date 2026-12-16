@@ -7,7 +7,7 @@ permissions:
     effect: deny
   - action: external_directory
     resource: "*"
-    effect: ask
+    effect: deny
   - action: read
     resource: "*"
     effect: allow

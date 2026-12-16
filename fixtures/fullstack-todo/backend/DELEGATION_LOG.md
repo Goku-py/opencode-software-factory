@@ -52,3 +52,14 @@
      - Server stopped via `Stop-Process`; verified `still_running=false`.
 - Blockers verbatim: none
 - End (ISO-8601, UTC): 2026-12-16T04:30:14Z
+
+## Phase 3 review fix L2 (2026-12-16)
+
+- Scope: `fixtures/fullstack-todo/backend/` only. Director task: bind explicitly to loopback; change nothing else (no contract shapes/statuses/behavior changes).
+- Change: `backend/server.mjs` line 182: `server.listen(port, () => {` → `server.listen(port, "127.0.0.1", () => {` (previously no host, binding all interfaces; unauthenticated state-changing POSTs were LAN-reachable).
+- Checks run (exact, with exit codes):
+  1. `node --check fixtures/fullstack-todo/backend/server.mjs` → exit `0` (no output).
+  2. Grep `server\.listen` in `backend/server.mjs` → 1 match, line 182: `server.listen(port, "127.0.0.1", () => {`.
+  3. Server not run: shell deny-by-default except `node --check *` per task constraints; director re-verifies via integration test. Integration NOT_TESTED by this specialist.
+- Blockers verbatim: none. Note: a chained shell command (`node --check ...; echo EXIT:$LASTEXITCODE`) was permission-denied; the plain allowed `node --check` form succeeded with exit 0.
+- End (date): 2026-12-16 (precise time not obtained — only `node --check` shell permitted, no clock command allowed).
