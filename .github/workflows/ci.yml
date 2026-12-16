@@ -26,10 +26,10 @@ jobs:
         run: python scripts/property_checks.py
       - name: Contrast todo fixture (stdout is verdict; exit 0 by design)
         shell: bash
-        run: python tests/contrast_check.py | grep -E "summary: 14 PASS, 0 FAIL"
+        run: 'python tests/contrast_check.py | grep -E "summary: 14 PASS, 0 FAIL"'
       - name: Contrast studio fixtures (stdout-parsed)
         shell: bash
-        run: python tests/contrast_check_studio.py | grep -E "summary: 50 PASS, 0 FAIL"
+        run: 'python tests/contrast_check_studio.py | grep -E "summary: 50 PASS, 0 FAIL"'
       - name: Installer dry-run (sandbox target)
         shell: bash
         run: python scripts/install.py --target "$RUNNER_TEMP/v19-sandbox" --dry-run
