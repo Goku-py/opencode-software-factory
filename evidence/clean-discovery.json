@@ -1,0 +1,42 @@
+{
+  "environment": "isolated HOME/XDG_CONFIG_HOME/USERPROFILE under Temp v19-clean-home; cwd=clean home; --standalone private server",
+  "state": "post-install (V19 installed into clean .config/opencode via scripts/install.py)",
+  "exit_code": 0,
+  "agent_count": 22,
+  "agent_ids": [
+    "ai-systems-architect",
+    "backend-specialist",
+    "build",
+    "chief-architect",
+    "compaction",
+    "creative-director",
+    "data-pipeline-engineer",
+    "explore",
+    "factory-director",
+    "frontend-specialist",
+    "general",
+    "intelligence-analyst",
+    "ml-scientist",
+    "performance-engineer",
+    "plan",
+    "platform-ops",
+    "principal-reviewer",
+    "qa-lead",
+    "research-scientist",
+    "security-officer",
+    "summary",
+    "title"
+  ],
+  "primaries": [
+    "build",
+    "compaction",
+    "factory-director",
+    "plan",
+    "summary",
+    "title"
+  ],
+  "engineering_manager_present": false,
+  "factory_director_present": true,
+  "mcp_servers": [],
+  "note": "IDs/modes only; no config values, credentials, prompts, or file contents. Pre-install discovery (22 agents, no MCP/plugins) recorded in PHASE_9_REPORT."
+}

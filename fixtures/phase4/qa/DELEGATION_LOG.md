@@ -923,3 +923,130 @@ ratios PENDING-DIRECTOR-RUN, none estimated.
   Tab outcome: no walk performed; no bar Tab-focus evidence; no
   `dashboard-chart-tab.png`. Phase 8 §7 Tab-keyboard gap remains open pending
   a session with a real keyboard-press tool.
+
+---
+
+# QA Lead — DELEGATION_LOG (Phase 9 §8 accessibility closure attempt #2: Tab walk / Enter / Escape / computed styles)
+
+- Role: qa-lead (Batch A), subagent only — no orchestration authority
+- Date: 2026-12-16 (date-only)
+- Task: chrome-devtools session (new_page, press_key, resize_page,
+  get_css_styles available this phase) against server
+  `http://127.0.0.1:43195/` (RUNNING per dispatch): (1) new_page dashboard,
+  (2) Tab walk ≤20 to chart bar + screenshot, (3) Enter + Shift+Tab back,
+  (4) mobile drawer via resize 375 + Menu, then Escape, (5) computed styles
+  for h1 / body text / a button. No click tool exists in this session's
+  chrome-devtools set; no click evidence was substituted for the Tab walk
+  (drawer was opened by keyboard Enter after Tab-focusing Menu — see Step 4).
+- Tools used: `chrome-devtools_new_page`, `chrome-devtools_press_key`
+  (Tab/Enter/Shift+Tab/Escape, snapshots via includeSnapshot/take_snapshot),
+  `chrome-devtools_take_screenshot`, `chrome-devtools_resize_page`,
+  `chrome-devtools_navigate_page`, `chrome-devtools_get_css_styles`, `read`
+  (screenshot verification), `edit` (this log). No shell commands.
+
+## Step 1 — new_page
+
+- `chrome-devtools_new_page` `http://127.0.0.1:43195/dashboard/` — result
+  listed pages `1: about:blank`, `2: Todos (http://127.0.0.1:43197/)`,
+  `3: Northlight Ops — Overview (http://127.0.0.1:43195/dashboard/) [selected]`.
+  Dashboard **pageId = 3** used thereafter (an initial snapshot with pageId 2
+  returned the Todos page on 43197 and was discarded/corrected).
+- Console error during the call (verbatim): `msgid=1 [error] Failed to load
+  resource: the server responded with a status of 404 (File not found)`.
+  Page itself loaded normally (snapshot title/tree correct).
+
+## Step 2 — TAB WALK (result: bar reached YES at Tab 10)
+
+Focus sequence observed (snapshot `focusable focused` marker after each press;
+uids from the desktop snapshot (3_*)):
+
+1. Tab 1 — link "Skip to content" (uid 3_1)
+2. Tab 2 — link "Overview" (uid 3_6)
+3. Tab 3 — link "Activity" (uid 3_8)
+4. Tab 4 — link "Notes volume" (uid 3_10)
+5. Tab 5 — link "Settings" (uid 3_12)
+6. Tab 6 — button "7d" (uid 3_17, pressed)
+7. Tab 7 — button "30d" (uid 3_18)
+8. Tab 8 — button "90d" (uid 3_19)
+9. Tab 9 — button "Refresh" (uid 3_22)
+10. Tab 10 — **Monday chart bar focused**: no node carried the focused marker
+    in the a11y snapshot (bars are not exposed as separate a11y nodes; the
+    chart container is a single `image` uid 3_46, unmarked), so focus was
+    confirmed by screenshot (below).
+
+- Screenshot: `evidence/design-studio/dashboard-tab-focus.png` saved via
+  `chrome-devtools_take_screenshot` at Tab 10. QA image-read of the saved
+  file confirms: outline rectangle encloses the Monday (Mon) column and the
+  `96` value label is revealed above it — i.e. the Monday bar genuinely held
+  keyboard focus after Tab 10.
+- **Tab outcome: bar reached YES (Tab 10 of max 20).** Walk stopped there per
+  dispatch. (Earlier Phase 8 attempt recorded above was tooling-blocked; this
+  Phase 9 session had press_key and completed the walk.)
+
+## Step 3 — ENTER / SHIFT+TAB
+
+- Enter on the focused Monday bar: `press_key Enter` succeeded; following
+  snapshot **unchanged** (no expanded/activated node appeared; bar focus is
+  not exposed in the a11y tree, so no focused marker to compare). Recorded
+  honestly: Enter was delivered, no observable a11y change. Space was not
+  pressed (dispatch step text specifies Enter) — Space activation:
+  **NOT_TESTED**.
+- Shift+Tab once: focus returned to button "Refresh" (uid 3_22
+  `focusable focused`) — confirming the bar was exactly one stop past Refresh
+  in forward order.
+
+## Step 4 — ESCAPE (mobile drawer)
+
+- `resize_page 375×667`, then navigate `http://127.0.0.1:43195/dashboard/`.
+  Initial mobile snapshot: button "Menu" (uid 16_4) `expandable` (no
+  expanded flag), drawer navigation absent (closed).
+- Keyboard open (no click tool in this session): Tab 1 = Skip to content
+  (16_1); Tab 2 = Menu (16_4 `focusable focused`); Enter → drawer **open**:
+  Menu `expandable expanded`, `navigation "Ops"` appears (uid 19_0) with
+  Overview/Activity/Notes volume/Settings links, focus moved to "Overview"
+  link (uid 19_3 focused).
+- Escape: `press_key Escape` → drawer **closed** (navigation absent again),
+  Menu back to `expandable focusable focused` (expanded removed), focus
+  returned to the Menu button (uid 16_4).
+- **Escape outcome: PASS** — drawer closed on Escape, aria-expanded state
+  updated (expanded present → removed), focus restored to Menu.
+
+## Step 5 — COMPUTED STYLES (desktop 1280×800 after resize back + navigate; fresh uids 21_*)
+
+Requested properties verbatim (`color`, `background-color`, `font-size`):
+
+- **h1** (`h1.page-title`, uid 21_16): `color: rgb(22, 32, 46)`;
+  `background-color: rgba(0, 0, 0, 0)`; `font-size: 22px`. (Also returned:
+  `font-weight: 700`, `line-height: 27.5px`.)
+- **Body text**: body itself has no element uid in the snapshot
+  (RootWebArea uid 21_0 → verbatim error:
+  `{"error":{"type":"tool.execution","message":"Error: Element with uid \"21_0\" is not an element node and has no parent element."},"content":[]}`;
+  `body`-selector snapshot root is an unuid'd generic). Body-text proxy
+  `main#main` (uid 21_15), from which body text inherits: `color:
+  rgb(22, 32, 46)`; `background-color: rgba(0, 0, 0, 0)`; `font-size: 14px`.
+  (Transparent main background = effective background is the body/page
+  background behind it; director to compute ratios accordingly.)
+- **Button** (`button#refreshButton`, uid 21_22): `color: rgb(255, 255, 255)`;
+  `background-color: rgb(14, 77, 100)`; `font-size: 14px`. (Also returned:
+  `font-weight: 600`, `min-height: 44px`.)
+- Supplementary (same pattern): `section#overview` (uid 21_25): `color:
+  rgb(22, 32, 46)`; `background-color: rgba(0, 0, 0, 0)`; `font-size: 14px`.
+
+## Blockers
+
+- None blocking. Disclosed tooling limits (all worked around or recorded, not
+  substituted): chart bars are not separate a11y nodes (focus confirmed by
+  screenshot + Shift+Tab adjacency, not by a focused marker); body element
+  has no uid for get_css_styles (main proxy used, error recorded verbatim);
+  no click tool (drawer opened by Tab+Enter keyboard activation, disclosed);
+  Space activation NOT_TESTED (dispatch step specified Enter).
+
+## End
+
+- End: 2026-12-16 (date-only)
+- Status: **COMPLETE.** Tab outcome: bar reached YES at Tab 10 (screenshot
+  `evidence/design-studio/dashboard-tab-focus.png`). Enter outcome: delivered,
+  no observable a11y change; Shift+Tab returned to Refresh. Escape outcome:
+  PASS (drawer closed, expanded removed, focus to Menu). Computed values
+  recorded verbatim above for director ratio computation. This closes the
+  Phase 8 §7 Tab-keyboard tooling gap at the keyboard-focus level.

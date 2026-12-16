@@ -1,7 +1,9 @@
-name: v19-phase0-2-ci
+name: v19-factory-ci
 on: [push, pull_request]
+permissions:
+  contents: read
 jobs:
-  validate-and-integrate:
+  gates:
     strategy:
       matrix:
         os: [ubuntu-latest, windows-latest]
@@ -14,10 +16,42 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
-      - name: Validate repo, agents, permissions, hygiene
+      - name: Config + permission semantics (exact sets, canonical formats, lazy skills, secrets scan)
         run: python scripts/validate.py
-      - name: Full-stack fixture integration test
+      - name: Architecture enforcement (parsed policies A1-A7)
+        run: python scripts/architecture_check.py
+      - name: Integration suite (contract incl /api/stats, canonical IDs, 413)
         run: python tests/integration_test.py
+      - name: Property checks (seeded P1-P5)
+        run: python scripts/property_checks.py
+      - name: Contrast todo fixture (stdout is verdict; exit 0 by design)
+        shell: bash
+        run: python tests/contrast_check.py | grep -E "summary: 14 PASS, 0 FAIL"
+      - name: Contrast studio fixtures (stdout-parsed)
+        shell: bash
+        run: python tests/contrast_check_studio.py | grep -E "summary: 50 PASS, 0 FAIL"
       - name: Installer dry-run (sandbox target)
         shell: bash
         run: python scripts/install.py --target "$RUNNER_TEMP/v19-sandbox" --dry-run
+      - name: Installer sandbox install + plugin copy + rollback
+        shell: bash
+        run: |
+          python scripts/install.py --target "$RUNNER_TEMP/v19-sandbox2"
+          test -f "$RUNNER_TEMP/v19-sandbox2/plugins/factory-runtime/index.js"
+          python scripts/rollback.py --target "$RUNNER_TEMP/v19-sandbox2"
+      - name: Clean-environment discovery (no inherited V18) if opencode available
+        shell: bash
+        run: |
+          if command -v opencode >/dev/null 2>&1; then
+            mkdir -p "$RUNNER_TEMP/v19-clean/.config/opencode"
+            python scripts/install.py --target "$RUNNER_TEMP/v19-clean/.config/opencode"
+            cd "$RUNNER_TEMP/v19-clean"
+            HOME="$RUNNER_TEMP/v19-clean" XDG_CONFIG_HOME="$RUNNER_TEMP/v19-clean/.config" opencode --standalone debug agents > agents.json
+            for a in factory-director frontend-specialist backend-specialist principal-reviewer chief-architect research-scientist qa-lead creative-director security-officer platform-ops performance-engineer ml-scientist ai-systems-architect data-pipeline-engineer intelligence-analyst; do
+              grep -q "\"id\": \"$a\"" agents.json || { echo "FAIL: $a missing in clean discovery"; exit 1; }
+            done
+            if grep -q engineering-manager agents.json; then echo "FAIL: legacy manager inherited in clean env"; exit 1; fi
+            echo "clean-env discovery OK (15 V19 ids, manager absent, cwd=clean home)"
+          else
+            echo "::warning::opencode not installed in runner; clean discovery NOT_TESTED in CI (guarded step, not a passing gate)"
+          fi

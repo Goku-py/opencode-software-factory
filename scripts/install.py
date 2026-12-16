@@ -23,6 +23,34 @@ SRC_CFG = ROOT / ".opencode" / "opencode.jsonc"
 
 def sha(p): return hashlib.sha256(p.read_bytes()).hexdigest()
 
+def containment_problem(target, path):
+    """Return a problem string if `path` (under resolved `target`) traverses any symlink
+    component or resolves outside target; else None. Mirrors rollback.py containment."""
+    target = Path(target).resolve(); path = Path(path)
+    try:
+        rel = path.relative_to(target)
+    except ValueError:
+        return f"path escapes target: {path}"
+    cur = target
+    for part in rel.parts:
+        cur = cur / part
+        if cur.is_file():
+            try:
+                if cur.stat().st_nlink > 1:
+                    return f"hardlinked destination refused (st_nlink>1): {cur}"
+            except OSError:
+                pass
+        if cur.is_symlink():
+            return f"symlink component in write path: {cur} -> {cur.resolve()}"
+        if cur.exists() and cur.resolve() != cur.absolute():
+            return f"junction/reparse component in write path: {cur} -> {cur.resolve()}"
+        if not cur.exists():
+            break
+    resolved = path.resolve()
+    if resolved != target and target not in resolved.parents:
+        return f"resolved path escapes target: {path} -> {resolved}"
+    return None
+
 def opt(args, key):
     if key not in args: return None
     i = args.index(key)
@@ -43,6 +71,29 @@ def plan(target):
                 ops.append((p, target / "plugins" / p.relative_to(SRC_PLUGINS)))
     return ops
 
+def version_preflight(target):
+    """Supported range: OpenCode v2.x (tested v2.5.1). Warn-only for sandbox copies;
+    refuse only for global-config-looking targets on a detected major!=2."""
+    import shutil as _sh, subprocess as _sp
+    exe = _sh.which("opencode")
+    if not exe:
+        print("INFO opencode binary not found on PATH — file-copy install only; runtime compatibility NOT_TESTED here (supported: v2.x, tested v2.5.1)")
+        return 0
+    try:
+        r = _sp.run([exe, "--version"], capture_output=True, text=True, timeout=30)
+        ver = (r.stdout + r.stderr).strip().splitlines()[0] if (r.stdout + r.stderr).strip() else "unknown"
+    except Exception as e:
+        print(f"WARN could not determine opencode version ({e}); proceeding as file-copy install")
+        return 0
+    print(f"INFO opencode version: {ver} (supported range: v2.x; tested: v2.5.1)")
+    is_global = Path(target).name == "opencode"
+    import re as _re
+    m = _re.search(r"(\d+)\.(\d+)\.(\d+)", ver)
+    if is_global and m and int(m.group(1)) != 2:
+        print(f"FAIL unsupported opencode major version for global install: {ver} (V19 agent syntax targets v2)")
+        return 2
+    return 0
+
 def main():
     args = sys.argv[1:]
     t = opt(args, "--target")
@@ -52,10 +103,11 @@ def main():
     if ROOT in target.parents or target == ROOT or target in ROOT.parents:
         print("FAIL refusing repo-internal or repo-ancestor target (self-copy / collateral)"); return 2
     dry = "--dry-run" in args
+    if dry:
+        print("INFO dry-run: version preflight deferred")
+    elif version_preflight(target) != 0:
+        return 2
     ops = plan(target)
-    for _, d in ops:
-        if d.is_symlink():
-            print(f"FAIL refusing to follow symlinked destination: {d}"); return 2
     ts = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     backup_dir = target / ".factory-backup" / ts
     n = 1
@@ -64,6 +116,15 @@ def main():
     cfg_dst = target / "opencode.jsonc"
     cfg_exists = (target / "opencode.json").is_file() or cfg_dst.is_file()
     snippet = target / "factory-opencode.snippet.jsonc"
+    # Containment: every write path (ops, snippet/cfg, backup dir) must stay inside target with no symlink components.
+    for _, d in ops:
+        prob = containment_problem(target, d)
+        if prob:
+            print(f"FAIL refusing symlinked/escaping destination ({prob}): {d}"); return 2
+    for special in ([snippet] if cfg_exists else [cfg_dst]) + [backup_dir]:
+        prob = containment_problem(target, special)
+        if prob:
+            print(f"FAIL refusing symlinked/escaping path ({prob}): {special}"); return 2
     print(f"target: {target}  dry-run: {dry}")
     for s, d in ops:
         print(f"{'WOULD COPY' if dry else 'COPY'} {s.relative_to(ROOT)} -> {d} {'(overwrite, backed up first)' if d.is_file() else '(new)'}")
@@ -74,9 +135,15 @@ def main():
     backup_dir.mkdir(parents=True, exist_ok=True)
     mpath = backup_dir / "manifest.json"
     def write_manifest():
-        mpath.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+        tmp = mpath.with_suffix(".json.tmp")
+        tmp.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+        tmp.replace(mpath)  # atomic rename: crash mid-write never corrupts manifest.json
     write_manifest()  # manifest exists before any copy (crash-window safe)
     def install_one(src, dst):
+        prob = containment_problem(target, dst)  # TOCTOU re-check immediately before writing
+        if prob:
+            print(f"FAIL refusing symlinked/escaping destination ({prob}): {dst}")
+            raise SystemExit(2)
         rel = str(dst.relative_to(target))
         if dst.is_file():
             b = backup_dir / rel

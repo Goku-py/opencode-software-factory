@@ -18,9 +18,11 @@ function log(ctx, entry) {
 export default {
   id: "factory-runtime",
   async setup(ctx) {
+    let toolLogged = 0;
     try {
       await ctx.tool.hook("execute.after", (event) => {
         try {
+          if (++toolLogged > 10000) return; // cap tool-event volume (L5)
           log(ctx, {
             kind: "tool",
             tool: String(event.tool ?? "unknown").slice(0, 80),

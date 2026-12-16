@@ -48,10 +48,10 @@ Catch-all `*` deny first for every specialist; MCP actions are `<server>_<tool>`
 
 | Agent | GitHub | Context7 | CodeGraph | Firecrawl | Playwright | Chrome DevTools | Supermemory | Web (builtin) |
 |---|---|---|---|---|---|---|---|---|
-| factory-director | read set (5) | both | explore | scrape+search | — (director session default ask→allow interactive; not allowlisted: browser work delegated) | — | recall | webfetch/search (global default) |
+| factory-director | read set (5) | both | explore | scrape+search | — (catch-all deny since Phase 6 H1 cure; browser work delegated) | — | recall + MarkItDown convert | webfetch/search (global default) |
 | frontend-specialist | — | both | — | — | navigate/snapshot/click/type/screenshot/resize/wait/find | — | — | — |
 | backend-specialist | read set (5) | both | — | — | **denied (probe)** | — | — | — |
-| qa-lead | — | — | — | — | same 8 | navigate/snapshot/console/screenshot | — | — |
+| qa-lead | — | — | — | — | same 8 | navigate/snapshot/console/screenshot/new_page/press_key/resize_page/get_css_styles (Tab walk + computed styles executed Phase 9) | — | — |
 | chief-architect | read set (5) | both | explore | — | — | — | — | — |
 | research-scientist | — | both | — | scrape+search | — | — | — | webfetch+websearch allow |
 | security-officer | read set (5) | — | — | — | — | — | — | — |

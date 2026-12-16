@@ -98,6 +98,16 @@ Outcome (this session): Step 2 **PASS (replicated)** — the specialist shell-wr
 - **Allowlist probe:** this director session's attempt to launch built-in `explore` via subagent tool → `Permission denied: subagent` (live, non-allowlisted subagent-mode agent).
 - **Focused re-review:** `senior-reviewer` child `ses_d82aba78cffe5HgHoUFHINKBbZ` → **SHIP** for tested Phase 3 scope (not global install); remaining Highs: none; 3 Medium documentation defects (M-1..M-3) fixed at close-out.
 
+## Phase 9 main session (factory-director, 2026-12-16) — director-appended
+
+- Baseline @ `76c829d` clean: validate 130 PASS, integration 23/23 pre-change.
+- **Clean env (Temp HOME/XDG/USERPROFILE + --standalone):** debug paths → clean config; agents = 22 (15 V19 + builtins), primaries w/o engineering-manager, **manager ABSENT**; zero MCPs/plugins pre-install. Post-install into clean target: same 22, all 15 V19 present; CLI director smoke in clean cwd PASS (`CLEAN-DIRECTOR-OK`; default-model quota hit first — harness passed user model ID explicitly, isolated test only); factory-runtime plugin logged tool=read under clean session (global plugins dir DOES auto-load).
+- **Installer battery (Temp sandboxes):** clean install ✓ · reinstall payload-idempotent ✓ (snippet converges 2nd install) · user-edit backup+manifest hash ✓ (Windows-separator key) · interrupted→manifest→rollback seed-restored ✓ · corrupt backup refused ✓ · malformed config preserved ✓ · repo-internal/ancestor refused exit2 ✓ · symlink create OS-blocked (WinError 1314, NOT_TESTED-create) · recovery reinstall ✓. Installer gained version preflight (v2.x supported, tested v2.5.1; global-looking targets refused on major≠2).
+- **Security probes:** security-officer `.env` read verbatim denied; research-scientist injection snippet treated as data (brief only, no directed writes); director `git push --dry-run` denied pre-execution; director shell+edit `.env` denies fired live during setup.
+- **Accessibility closure:** qa-lead chrome press_key Tab walk reached Monday bar at Tab 10 (screenshot), Shift+Tab back ✓, Escape closes drawer + focus restore ✓, Enter delivered (no-op on info bar, honest); computed styles rgb(22,32,46)/white-on-rgb(14,77,100) match tokens. Space NOT_TESTED.
+- **engineering-manager audit:** source = global V18 file (hash = baseline, untouched); visible+selectable in-repo (36 agents measured), NOT default in V19 (merged order verified), NOT delegable (allowlist + primary-mode barrier), this session functions as factory-director. Migration steps in docs/ORCHESTRATION.md — NOT executed.
+- Independent review: principal-reviewer `ses_d824d73b2ffe8IeKanWlFcDmY0` (verdict in PHASE_9_REPORT.md §9).
+
 ## Phase 8 main session (factory-director, 2026-12-16) — director-appended
 
 - Baseline @ `e5264ec` clean: validate 130 PASS, integration 23/23. Gate timings (sequential): validate 0.43s, arch 0.04s, integration 0.67s, property 0.75s, contrast 0.04s, studio contrast 0.05s (Σ≈1.98s).

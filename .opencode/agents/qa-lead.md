@@ -95,6 +95,18 @@ permissions:
   - action: chrome-devtools_take_screenshot
     resource: "*"
     effect: allow
+  - action: chrome-devtools_new_page
+    resource: "*"
+    effect: allow
+  - action: chrome-devtools_press_key
+    resource: "*"
+    effect: allow
+  - action: chrome-devtools_resize_page
+    resource: "*"
+    effect: allow
+  - action: chrome-devtools_get_css_styles
+    resource: "*"
+    effect: allow
 ---
 
 # qa-lead
