@@ -19,7 +19,7 @@ INCLUDE_FILES = ["AGENTS.md", "README.md", "VERSION", "CHANGELOG.md",
                  "PHASE_0_2_REPORT.md",
                  "PHASE_3_REPORT.md", "PHASE_4_REPORT.md", "PHASE_5_REPORT.md",
                  "PHASE_6_REPORT.md", "PHASE_7_REPORT.md", "PHASE_8_REPORT.md", "PHASE_9_REPORT.md",
-                 "PHASE_10_REPORT.md",
+                 "PHASE_10_REPORT.md", "GITHUB_PUBLICATION_REPORT.md",
                  # Minimal fixture/evidence files so the shipped gates (validate/integration/contrast) run from an extracted tarball (review M2 self-verification).
                  "fixtures/fullstack-todo/CONTRACT.md", "fixtures/fullstack-todo/backend/server.mjs",
                  "fixtures/fullstack-todo/frontend/index.html",

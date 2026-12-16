@@ -3,9 +3,9 @@
 Generated after final package build (scripts/package_release.py). This file lives at repo root and is **not** inside the tarball (self-reference would change the hash it records).
 
 - Artifact: `dist/opencode-software-factory-0.9.0-rc.1.tar.gz`
-- SHA-256: `02861ca21752fa9281303abf65f20e14e9f850068daf0d78cc602c29b310209d`
-- Size bytes: 184654
-- Files in payload: 87
+- SHA-256: `0e6e819f2c16a81c191bef19cf9476b3c89485029d78727217e2d25aba1770f7`
+- Size bytes: 186870
+- Files in payload: 88
 - OpenCode tested: v2.5.1 (supported range v2.x; v1.x unsupported)
 - Dependencies: none in repo (Python stdlib only; Node stdlib only in fixtures/plugin). MCP/plugin versions are user-global-config assets, not bundled (see docs/MCP_PLUGIN_MANIFEST.md).
 
@@ -38,6 +38,7 @@ Generated after final package build (scripts/package_release.py). This file live
 - .opencode/skills/system-design/SKILL.md
 - AGENTS.md
 - CHANGELOG.md
+- GITHUB_PUBLICATION_REPORT.md
 - PHASE_0_2_REPORT.md
 - PHASE_10_REPORT.md
 - PHASE_3_REPORT.md
