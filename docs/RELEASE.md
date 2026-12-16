@@ -26,7 +26,7 @@ Source of truth: `docs/AGENT_CAPABILITY_MANIFEST.md` (15 agents), `docs/MCP_PLUG
 
 ## Upgrade
 1. Snapshot (above). 2. `git pull` / copy new version over a *sandbox clone first*; run `scripts/verify.py` there.
-3. Install with installer (backs up overwritten files to `.factory-backup/<ts>/` with SHA-256 manifest).
+3. Install with installer (backs up overwritten files to `.factory-backup/<ts>/` with SHA-256 manifest) — or one command: `python scripts/upgrade.py --target <config-dir>` (install + doctor; `--dry-run` supported).
 4. Re-merge snippet if global config changed; re-run validate + delegation smoke.
 
 ## Rollback
@@ -41,7 +41,7 @@ Source of truth: `docs/AGENT_CAPABILITY_MANIFEST.md` (15 agents), `docs/MCP_PLUG
 - Permission denied unexpectedly → exact-set validator lists the intended triples; check action/resource spelling (MCP actions are `<server>_<tool>`).
 
 ## Known limitations (carried, explicit)
-See `PHASE_9_REPORT.md` §Unresolved: graceful cancellation only via destructive session-delete (CLI sessions); in-session subagent cancellation NOT_TESTED · Tab-keyboard walk completed Phase 9 (bar at Tab 10; Space activation + full focus-trap cycle NOT_TESTED) · global skills (52) are user-environment assets, not bundled by the installer (clean env loads agents without them; skill-dependent capabilities degrade to NOT_TESTED until the user installs a skill library) · Unix/macOS installer paths untested locally (CI-defined, execution requires authorized push) · installer without Python/opencode = file-copy only (runtime compat NOT_TESTED) · symlink-creation test privilege-blocked on this Windows host (refusal code-verified + junction-tested).
+See `PHASE_9_REPORT.md` §Unresolved, summarized here self-contained: server-side termination only via destructive session-delete (CLI sessions; in-session subagent cancellation NOT_TESTED) · Tab-keyboard walk completed Phase 9 (bar at Tab 10; Space activation + full focus-trap cycle NOT_TESTED) · global skills (52) are user-environment assets, not bundled by the installer (clean env loads agents without them; skill-dependent capabilities degrade to NOT_TESTED until the user installs a skill library) · Unix/macOS installer paths untested locally (CI-defined, execution requires authorized push) · installer without Python/opencode = file-copy only (runtime compat NOT_TESTED) · symlink-creation test privilege-blocked on this Windows host (refusal code-verified + junction-tested) · CodeGraph repo indexing is a user decision (clean env works without it) · OpenCode Browse not found in this environment; Playwright Test Runner not adopted (dependency) · parent-worktree launch untested · CI clean-discovery step is warning-guarded when opencode is absent from the runner (NOT_TESTED there, not a passing gate).
 
 ## Security policy (local project)
 Report issues to the repo owner directly (no public tracker while unpublished). Never commit credentials; rotate immediately if a header value is ever pasted anywhere. Security boundaries are permission-config-enforced (exact sets), not prompt-only — changes to them require reviewer re-check (PHASE_9 §12 process).

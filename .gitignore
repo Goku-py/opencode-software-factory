@@ -1,4 +1,5 @@
 backups/
+dist/
 evidence/runtime-events.jsonl
 .install-backups/
 __pycache__/

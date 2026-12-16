@@ -108,6 +108,17 @@ Outcome (this session): Step 2 **PASS (replicated)** — the specialist shell-wr
 - **engineering-manager audit:** source = global V18 file (hash = baseline, untouched); visible+selectable in-repo (36 agents measured), NOT default in V19 (merged order verified), NOT delegable (allowlist + primary-mode barrier), this session functions as factory-director. Migration steps in docs/ORCHESTRATION.md — NOT executed.
 - Independent review: principal-reviewer `ses_d824d73b2ffe8IeKanWlFcDmY0` (verdict in PHASE_9_REPORT.md §9).
 
+## Phase 10 main session (factory-director, 2026-12-16) — director-appended
+
+- Baseline @ `9dba10d` clean: validate 130 PASS, integration 23/23 pre-change. VERSION bumped `0.1.0-phase0-2` → `0.9.0-rc.1` + CHANGELOG.md.
+- **Packager:** `scripts/package_release.py` deterministic tarball (sorted, mtime/uid/gid 0, gzip mtime 0): two builds bit-identical; final artifact 86+ files (post-cure rebuild hash in RELEASE_MANIFEST.md). Payload leak scan: no fixtures/evidence/backups/secrets (by construction + allowlist). Hardening after review H2: extension allowlist (+.mjs, extensionless VERSION), secret-name denylist, symlink/junction refusal incl. empty-junction dir scan (planted junction refused exit 2, outside untouched).
+- **Entry points:** INSTALL (install.py existing) · VERIFY (verify.py) · DOCTOR (new `scripts/doctor.py`, read-only after tempfile cure — DOCTOR OK on clean target) · UPGRADE (new `scripts/upgrade.py` = install→doctor) · ROLLBACK (existing). Installer version preflight (v2.x supported/tested 2.5.1; global-looking target refused on major≠2; deferred on dry-run).
+- **Clean install from packaged artifact:** extracted tarball → install from extracted scripts into fresh isolated HOME → discovery 22 agents manager-absent → CLI director smoke PASS (CLEAN-DIRECTOR-OK; default-model quota hit, harness passed user model ID in isolated env only) → parallel delegation smoke FE+BE marker files created in clean env → plugin logged (clean session). Extracted-tree verify gates all exit 0 (validate live check now --standalone: shared service is cwd-insensitive, Phase 9/10 lesson).
+- **Installer battery:** clean/reinstall-idempotent (payload; snippet converges 2nd install)/user-edit backup-hash/interrupted-manifest-rollback/corrupt-refused/malformed-preserved/repo-internal+ancestor refused/hardlink refused (victim untouched)/junctions×3 refused; symlink-create privilege-blocked on host (WinError 1314) NOT_TESTED-create.
+- **Security:** credential read verbatim denied (security-officer); prompt-injection resisted (research-scientist); director push denied pre-execution; director `.env` shell deny fired live during setup. MCP auth classes in docs/MCP_AUTH.md; clean env zero-MCP core proven.
+- **CI:** rewritten least-privilege (contents: read, no publish) + package job (deterministic rebuild diff + run artifact). Hosted execution NOT_TESTED (no remote authorized).
+- Independent review: initial NO-SHIP (H1 missing report/manifest in payload, H2 packager inclusion) → cures above → confirmation `ses_d823a6afeffeQVrs7dC6ZysTdZ` (verdict in PHASE_10_REPORT.md §9).
+
 ## Phase 8 main session (factory-director, 2026-12-16) — director-appended
 
 - Baseline @ `e5264ec` clean: validate 130 PASS, integration 23/23. Gate timings (sequential): validate 0.43s, arch 0.04s, integration 0.67s, property 0.75s, contrast 0.04s, studio contrast 0.05s (Σ≈1.98s).

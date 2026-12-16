@@ -46,7 +46,7 @@ jobs:
             mkdir -p "$RUNNER_TEMP/v19-clean/.config/opencode"
             python scripts/install.py --target "$RUNNER_TEMP/v19-clean/.config/opencode"
             cd "$RUNNER_TEMP/v19-clean"
-            HOME="$RUNNER_TEMP/v19-clean" XDG_CONFIG_HOME="$RUNNER_TEMP/v19-clean/.config" opencode --standalone debug agents > agents.json
+            HOME="$RUNNER_TEMP/v19-clean" USERPROFILE="$RUNNER_TEMP/v19-clean" XDG_CONFIG_HOME="$RUNNER_TEMP/v19-clean/.config" opencode --standalone debug agents > agents.json
             for a in factory-director frontend-specialist backend-specialist principal-reviewer chief-architect research-scientist qa-lead creative-director security-officer platform-ops performance-engineer ml-scientist ai-systems-architect data-pipeline-engineer intelligence-analyst; do
               grep -q "\"id\": \"$a\"" agents.json || { echo "FAIL: $a missing in clean discovery"; exit 1; }
             done
@@ -55,3 +55,24 @@ jobs:
           else
             echo "::warning::opencode not installed in runner; clean discovery NOT_TESTED in CI (guarded step, not a passing gate)"
           fi
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build deterministic release tarball
+        run: python scripts/package_release.py
+      - name: Verify rebuild determinism
+        shell: bash
+        run: |
+          sha256sum dist/*.tar.gz > /tmp/h1
+          python scripts/package_release.py >/dev/null
+          sha256sum dist/*.tar.gz > /tmp/h2
+          diff /tmp/h1 /tmp/h2 && echo "deterministic rebuild OK"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: opencode-software-factory-rc
+          path: dist/*.tar.gz
+          retention-days: 7

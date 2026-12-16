@@ -28,7 +28,7 @@ for p in ["AGENTS.md", "README.md", "VERSION", ".opencode/opencode.jsonc",
           ".opencode/skills/database-engineering/SKILL.md", ".opencode/skills/feature-map-statechart/SKILL.md",
           ".opencode/skills/recall/SKILL.md", "scripts/verify.py", "scripts/architecture_check.py",
           "scripts/property_checks.py", "docs/VERIFICATION_CONTRACT.md", "docs/AUTONOMY_LEVELS.md",
-          "docs/SKILL_CATALOG.md",
+          "docs/SKILL_CATALOG.md", "PHASE_10_REPORT.md", "CHANGELOG.md", "docs/MCP_AUTH.md",
           "fixtures/fullstack-todo/CONTRACT.md", "tests/integration_test.py",
           "scripts/install.py", "scripts/rollback.py", "scripts/backup-config.py",
           "docs/ARCHITECTURE.md", "docs/RECOVERY.md", "docs/BASELINE.md", "docs/ORCHESTRATION.md",
@@ -36,6 +36,13 @@ for p in ["AGENTS.md", "README.md", "VERSION", ".opencode/opencode.jsonc",
           "evidence/DELEGATION_EXCEPTIONS.md", "evidence/SESSION_LOG.md",
           ".github/workflows/ci.yml", "PHASE_0_2_REPORT.md"]:
     check(f"exists: {p}", (ROOT / p).is_file())
+
+# RELEASE_MANIFEST.md is a companion outside the tarball (self-hash avoidance): required in a repo
+# checkout (has .git), waived with explicit note in an extracted payload (no .git).
+if (ROOT / ".git").exists():
+    check("exists: RELEASE_MANIFEST.md (companion record)", (ROOT / "RELEASE_MANIFEST.md").is_file())
+else:
+    print("INFO  RELEASE_MANIFEST.md companion absent in extracted payload (by design — outside tarball)")
 
 cfg = None
 try:
@@ -232,9 +239,10 @@ if "--agents-live" in sys.argv:
     import shutil
     def run_opencode(args):
         exe = shutil.which("opencode") or "opencode"
+        # --standalone: private server honoring cwd project discovery (shared service is cwd-insensitive; Phase 9 lesson)
         if Path(exe).suffix.lower() in {".cmd", ".bat", ".ps1"}:  # Windows npm shim needs cmd
-            return subprocess.run(["cmd", "/c", exe, *args], cwd=ROOT, capture_output=True, text=True, timeout=60)
-        return subprocess.run([exe, *args], cwd=ROOT, capture_output=True, text=True, timeout=60)
+            return subprocess.run(["cmd", "/c", exe, "--standalone", *args], cwd=ROOT, capture_output=True, text=True, timeout=180)
+        return subprocess.run([exe, "--standalone", *args], cwd=ROOT, capture_output=True, text=True, timeout=180)
     try:
         out = run_opencode(["debug", "agents"])
         check("opencode debug agents exit 0", out.returncode == 0, f"exit={out.returncode}")

@@ -1,0 +1,99 @@
+# Release Manifest — OpenCode Software Factory V19 0.9.0-rc.1
+
+Generated after final package build (scripts/package_release.py). This file lives at repo root and is **not** inside the tarball (self-reference would change the hash it records).
+
+- Artifact: `dist/opencode-software-factory-0.9.0-rc.1.tar.gz`
+- SHA-256: `02861ca21752fa9281303abf65f20e14e9f850068daf0d78cc602c29b310209d`
+- Size bytes: 184654
+- Files in payload: 87
+- OpenCode tested: v2.5.1 (supported range v2.x; v1.x unsupported)
+- Dependencies: none in repo (Python stdlib only; Node stdlib only in fixtures/plugin). MCP/plugin versions are user-global-config assets, not bundled (see docs/MCP_PLUGIN_MANIFEST.md).
+
+## Payload file list
+- .github/workflows/ci.yml
+- .opencode/agents/ai-systems-architect.md
+- .opencode/agents/backend-specialist.md
+- .opencode/agents/chief-architect.md
+- .opencode/agents/creative-director.md
+- .opencode/agents/data-pipeline-engineer.md
+- .opencode/agents/factory-director.md
+- .opencode/agents/frontend-specialist.md
+- .opencode/agents/intelligence-analyst.md
+- .opencode/agents/ml-scientist.md
+- .opencode/agents/performance-engineer.md
+- .opencode/agents/platform-ops.md
+- .opencode/agents/principal-reviewer.md
+- .opencode/agents/qa-lead.md
+- .opencode/agents/research-scientist.md
+- .opencode/agents/security-officer.md
+- .opencode/opencode.jsonc
+- .opencode/plugins/factory-runtime/index.js
+- .opencode/skills/database-engineering/SKILL.md
+- .opencode/skills/database-migration-safety/SKILL.md
+- .opencode/skills/factory-delegation/SKILL.md
+- .opencode/skills/feature-map-statechart/SKILL.md
+- .opencode/skills/git-worktree-isolation/SKILL.md
+- .opencode/skills/recall/SKILL.md
+- .opencode/skills/reliability-engineering/SKILL.md
+- .opencode/skills/system-design/SKILL.md
+- AGENTS.md
+- CHANGELOG.md
+- PHASE_0_2_REPORT.md
+- PHASE_10_REPORT.md
+- PHASE_3_REPORT.md
+- PHASE_4_REPORT.md
+- PHASE_5_REPORT.md
+- PHASE_6_REPORT.md
+- PHASE_7_REPORT.md
+- PHASE_8_REPORT.md
+- PHASE_9_REPORT.md
+- README.md
+- VERSION
+- docs/AGENT_CAPABILITY_MANIFEST.md
+- docs/ARCHITECTURE.md
+- docs/AUTONOMY_LEVELS.md
+- docs/BASELINE.md
+- docs/DESIGN_STUDIO.md
+- docs/EXECUTION_MODES.md
+- docs/MCP_AUTH.md
+- docs/MCP_PLUGIN_MANIFEST.md
+- docs/ORCHESTRATION.md
+- docs/RECOVERY.md
+- docs/RELEASE.md
+- docs/SKILL_CATALOG.md
+- docs/VERIFICATION_CONTRACT.md
+- docs/architecture/ADR-0001-scale-todo.md
+- docs/architecture/DOMAIN.md
+- docs/architecture/FEATURE_MAP.md
+- docs/architecture/SCENARIOS.md
+- evidence/DELEGATION_EXCEPTIONS.md
+- evidence/SESSION_LOG.md
+- fixtures/design-studio/dashboard/app.js
+- fixtures/design-studio/dashboard/index.html
+- fixtures/design-studio/dashboard/styles.css
+- fixtures/design-studio/marketing/app.js
+- fixtures/design-studio/marketing/index.html
+- fixtures/design-studio/marketing/styles.css
+- fixtures/fullstack-todo/CONTRACT.md
+- fixtures/fullstack-todo/backend/server.mjs
+- fixtures/fullstack-todo/frontend/index.html
+- scripts/architecture_check.py
+- scripts/backup-config.py
+- scripts/doctor.py
+- scripts/install.ps1
+- scripts/install.py
+- scripts/install.sh
+- scripts/package_release.py
+- scripts/property_checks.py
+- scripts/rollback.ps1
+- scripts/rollback.py
+- scripts/rollback.sh
+- scripts/upgrade.py
+- scripts/validate.ps1
+- scripts/validate.py
+- scripts/verify.py
+- tests/contrast_check.py
+- tests/contrast_check_studio.py
+- tests/integration_test.py
+- tests/issue_dedupe.py
+- workflows/delegation-workflow.md
