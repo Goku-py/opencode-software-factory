@@ -81,6 +81,17 @@ def main():
         check("POST toggle unknown id -> 404 contract error json", s == 404 and ct == "application/json" and json.loads(b) == {"error": "todo not found"}, f"{s} {b.strip()}")
         s, ct, b = req("POST", "/api/todos", raw="{not json")
         check("malformed JSON -> 400 invalid json (json content-type)", s == 400 and ct == "application/json" and json.loads(b) == {"error": "invalid json"}, f"{s} {b.strip()}")
+        s, ct, b = req("GET", "/api/stats")
+        stats = json.loads(b) if s == 200 else {}
+        check("GET /api/stats live counts (seed+created, one toggled)", s == 200 and ct == "application/json"
+              and stats == {"total": 2, "done": 1, "pending": 1}, f"{s} {b.strip()}")
+        s, ct, b = req("POST", "/api/stats", {})
+        check("POST /api/stats -> 404 contract error json", s == 404 and ct == "application/json" and json.loads(b) == {"error": "not found"}, f"{s} {b.strip()}")
+        s, ct, b = req("POST", "/api/todos", raw="x" * 200000)
+        check("oversized body -> 413 payload too large (json)", s == 413 and ct == "application/json" and json.loads(b) == {"error": "payload too large"}, f"{s} {b.strip()}")
+        for bad_id in ["01", "1e0"]:
+            s, ct, b = req("POST", f"/api/todos/{bad_id}/toggle")
+            check(f"non-canonical toggle id '{bad_id}' -> 404 todo not found", s == 404 and json.loads(b) == {"error": "todo not found"}, f"{s} {b.strip()}")
         s, ct, b = req("GET", "/api/nope")
         check("unknown route -> 404 contract error json", s == 404 and ct == "application/json" and json.loads(b) == {"error": "not found"}, f"{s} {b.strip()}")
         s, ct, b = req("GET", "/")

@@ -10,6 +10,7 @@ Runtime: Node.js (v26 available), zero external dependencies, standard library o
 - `GET /api/todos` → 200 `[{"id":1,"title":"Buy milk","done":false}]` (in-memory seed data is fine; must contain at least one item)
 - `POST /api/todos` body `{"title":"..."}` → 201 created todo `{"id":<n>,"title":"...","done":false}`; empty/missing title → 400 `{"error":"title is required"}`
 - `POST /api/todos/:id/toggle` → 200 updated todo; unknown id → 404 `{"error":"todo not found"}`
+- `GET /api/stats` → 200 `{"total":<n>,"done":<n>,"pending":<n>}` live counts (added Phase 4 F1 via backend-specialist; other methods → 404 `{"error":"not found"}`)
 - All responses `Content-Type: application/json`. Unknown routes → 404 `{"error":"not found"}`.
 - Malformed JSON body → 400 `{"error":"invalid json"}` (never crash, never stack trace).
 

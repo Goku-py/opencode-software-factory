@@ -119,6 +119,12 @@ async function handleRequest(req, res) {
       return;
     }
 
+    if (method === 'GET' && pathname === '/api/stats') {
+      const done = todos.reduce((count, todo) => count + (todo.done ? 1 : 0), 0);
+      sendJson(res, 200, { total: todos.length, done, pending: todos.length - done });
+      return;
+    }
+
     if (method === 'POST' && pathname === '/api/todos') {
       await handlePostTodo(req, res);
       return;

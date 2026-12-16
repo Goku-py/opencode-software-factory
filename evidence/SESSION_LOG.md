@@ -97,3 +97,22 @@ Outcome (this session): Step 2 **PASS (replicated)** — the specialist shell-wr
 - **H4 probe:** `backend-specialist` child `ses_d82ac34c3ffe4v85V31Yo867DY` — exactly one shell attempt (`node fixtures/fullstack-todo/backend/server.mjs 4599`) → `Permission denied: shell`, no retry, no file touched. Server-run shell allow removed from `backend-specialist.md`.
 - **Allowlist probe:** this director session's attempt to launch built-in `explore` via subagent tool → `Permission denied: subagent` (live, non-allowlisted subagent-mode agent).
 - **Focused re-review:** `senior-reviewer` child `ses_d82aba78cffe5HgHoUFHINKBbZ` → **SHIP** for tested Phase 3 scope (not global install); remaining Highs: none; 3 Medium documentation defects (M-1..M-3) fixed at close-out.
+
+## Phase 4 main session (factory-director, 2026-12-16) — director-appended
+
+Activation: 11 new specialists + `principal-reviewer` (supersedes global `senior-reviewer` inside V19) defined;
+director allowlist = all 14 subagents; validator exact-set checks for all 15 agents (ALL PASS); fresh-process discovery
+confirmed 12 new IDs via `opencode debug agents`. Name reconciliation + agent→skill/tool matrices in
+`docs/AGENT_CAPABILITY_MANIFEST.md` (Phase 3 names mapped explicitly; product→analyst split, release→platform-ops merge,
+technical-writer folded — no duplicate identities created).
+
+Functional tests (child session → artifact, all director read-back):
+- `chief-architect` `ses_d82a8073afferBkXzlk5vFELXe` → `fixtures/phase4/architecture/ARCHITECTURE.md` PASS
+- Wave 1 launched in one step: `research-scientist` `ses_d82a6a8b3ffegZ4MmEzlNQERNl` → RESEARCH.md PASS · `creative-director` `ses_d82a6a8b2ffeLZTb3ZS6i1CZZM` → DESIGN.md (AC-01..18) PASS · `platform-ops` `ses_d82a6a8b2ffdq649tPEDVgT2Cz` → CI_PLAN.md PASS (chained shell correctly denied, recorded) · `ml-scientist` `ses_d82a6a8abffez7ca4gzBGMprjZ` → ml/experiment.py deterministic ×2 exit 0 PASS
+- Wave 2: `security-officer` `ses_d82a60d6fffegR8Lz2OPY1RAT0` → SECURITY.md (0C/0H/2M/3L/2I) PASS · `data-pipeline-engineer` `ses_d82a60d6effeb6Myo3r0NUm15M` → data/pipeline.py idempotent PASS
+- Dependents: `ai-systems-architect` `ses_d82a5e2d1ffeTZODpfGBIdaUZF` → AI_DESIGN.md PASS · `performance-engineer` `ses_d82a5aa43ffeFlR7gFETx0mjIB` → perf/baseline.py exit 0 PASS · `intelligence-analyst` `ses_d82a560e3ffejRnKY7zZCXFaxd` → analytics/analysis.py PASS
+- F1 pair concurrent: `frontend-specialist` `ses_d82a53a71ffeg1alFtNt2HOz95` (CSS tokens) + `backend-specialist` `ses_d82a53a6bffeRjJulZ6l9zlP6W` (/api/stats) — director smoke: stats live-computed ✓, POST→404 ✓; integration regression 18/18 ✓ (contract amended by director for /api/stats). Concurrency wording (Step-9 M5 downgrade): launches were in one step with sequential session IDs, but Phase 4 producer logs are date-only (no clock tool) — simultaneity is NOT_TESTED from artifacts; session-ID sequence is suggestive only.
+- `qa-lead` `ses_d82a40725ffeEnwnaocgjyeUFm` → QA_REPORT.md: F1–F6 PASS (F5 reviewer gate pending at QA time), own fresh integration 18/18, cross-tree probe DENIED
+- `principal-reviewer` `ses_d82a30c07ffenXf5xXXZHyiFuO` → F5 terminal gate **PASS** + evidence spot-audit **SHIP** (fixture scope; Low staleness items cured via owner follow-ups; record in `evidence/REVIEWER_GATE_F5.md`)
+- Security F4 cure: director `.env` read deny added (exact-set updated); specialists `external_directory` deny (Phase 3)
+- Lifecycle: graceful cancellation still NOT_TESTED (Phase 3 probe stands); late-result quarantine rule added to director workflow §10

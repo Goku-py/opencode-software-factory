@@ -35,6 +35,12 @@ permissions:
   - action: edit
     resource: "*/fixtures/fullstack-todo/frontend/*"
     effect: deny
+  - action: edit
+    resource: "fixtures/phase4/backend/*"
+    effect: allow
+  - action: edit
+    resource: "*/fixtures/phase4/backend/*"
+    effect: allow
   - action: subagent
     resource: "*"
     effect: deny
@@ -43,6 +49,15 @@ permissions:
     effect: deny
   - action: shell
     resource: "node --check *"
+    effect: allow
+  - action: skill
+    resource: "tdd"
+    effect: allow
+  - action: skill
+    resource: "domain-modeling"
+    effect: allow
+  - action: skill
+    resource: "blast-radius"
     effect: allow
 ---
 

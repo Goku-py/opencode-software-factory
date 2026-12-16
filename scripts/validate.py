@@ -46,7 +46,7 @@ RULE = re.compile(r'-\s+action:\s*(\S+)\s*\n\s+resource:\s*"?([^"\n]+?)"?\s*\n\s
 def rules(name):
     txt = read(f".opencode/agents/{name}.md")
     fm = txt.split("---")[1] if txt.startswith("---") else ""
-    norm = lambda s: s.strip().strip('"')
+    norm = lambda s: s.strip().strip('"').strip("'")
     return fm, [(norm(a), norm(r), norm(e)) for a, r, e in RULE.findall(fm)]
 
 FE, BE = "fixtures/fullstack-todo/frontend/", "fixtures/fullstack-todo/backend/"
@@ -59,35 +59,100 @@ def exact_check(name, got, want):
     check(f"{name}: EXACT permission set+order ({len(want)} rules)", ok, detail)
 
 fm, R = rules("factory-director")
+check("factory-director: all rules canonical 3-line format (M6)", len(re.findall(r"(?m)^\s+-\s+action:", fm)) == len(R))
 check("factory-director mode primary", "mode: primary" in fm)
 check("factory-director: no model in agent file", not re.search(r"(?m)^model:", fm))
 exact_check("factory-director", R, [
     ("subagent", "*", "deny"), ("subagent", "frontend-specialist", "allow"),
-    ("subagent", "backend-specialist", "allow"), ("subagent", "senior-reviewer", "allow"),
+    ("subagent", "backend-specialist", "allow"), ("subagent", "principal-reviewer", "allow"),
+    ("subagent", "chief-architect", "allow"), ("subagent", "research-scientist", "allow"),
+    ("subagent", "qa-lead", "allow"), ("subagent", "creative-director", "allow"),
+    ("subagent", "security-officer", "allow"), ("subagent", "platform-ops", "allow"),
+    ("subagent", "performance-engineer", "allow"), ("subagent", "ml-scientist", "allow"),
+    ("subagent", "ai-systems-architect", "allow"), ("subagent", "data-pipeline-engineer", "allow"),
+    ("subagent", "intelligence-analyst", "allow"),
     ("edit", FE + "*", "deny"), ("edit", "*/" + FE + "*", "deny"),
     ("edit", BE + "*", "deny"), ("edit", "*/" + BE + "*", "deny"),
+    ("edit", "fixtures/phase4/*", "deny"), ("edit", "*/fixtures/phase4/*", "deny"),
     ("shell", "git push *", "deny"), ("shell", "opencode run *", "deny"),
     ("shell", f"*{FES}*", "deny"), ("shell", f"*{BES}*", "deny"),
     ("shell", r"*fixtures\fullstack-todo\frontend*", "deny"), ("shell", r"*fixtures\fullstack-todo\backend*", "deny"),
     ("shell", "git -C * push *", "deny"),
+    ("shell", "*fixtures/phase4*", "deny"), ("shell", r"*fixtures\phase4*", "deny"),
+    ("read", "*.env", "deny"), ("read", "*.env.*", "deny"),
     ("skill", "*", "deny"), ("skill", "factory-delegation", "allow"), ("skill", "engineering-workflow", "allow"),
 ])
 director_body = read(".opencode/agents/factory-director.md")
 check("factory-director: domain classification + exceptions log + session tracking in body",
       "domain" in director_body and "DELEGATION_EXCEPTIONS.md" in director_body and "Track child sessions" in director_body)
 
-def specialist_expected(own, other):
+def base_rules():
     return [("*", "*", "deny"), ("external_directory", "*", "deny"), ("read", "*", "allow"),
-            ("read", "*.env", "deny"), ("read", "*.env.*", "deny"), ("glob", "*", "allow"), ("grep", "*", "allow"),
-            ("edit", own + "*", "allow"), ("edit", "*/" + own + "*", "allow"),
-            ("edit", other + "*", "deny"), ("edit", "*/" + other + "*", "deny"),
-            ("subagent", "*", "deny"), ("shell", "*", "deny"), ("shell", "node --check *", "allow")]
+            ("read", "*.env", "deny"), ("read", "*.env.*", "deny"), ("glob", "*", "allow"), ("grep", "*", "allow")]
 
-for name, own, other in [("frontend-specialist", FE, BE), ("backend-specialist", BE, FE)]:
+def edit_pairs(trees):
+    out = []
+    for t in trees:
+        out += [("edit", t + "*", "allow"), ("edit", "*/" + t + "*", "allow")]
+    return out
+
+def tail_rules(shell_allows, skills, web=False):
+    out = [("subagent", "*", "deny"), ("shell", "*", "deny")]
+    out += [("shell", s, "allow") for s in shell_allows]
+    if web:
+        out += [("webfetch", "*", "allow"), ("websearch", "*", "allow")]
+    out += [("skill", s, "allow") for s in skills]
+    return out
+
+P4 = "fixtures/phase4/"
+SPECIALISTS = {
+    # name: (edit trees in file order, extra explicit edit denies, shell allows, skills, web?)
+    "frontend-specialist": ([FE, P4 + "frontend/"], [(BE, "deny")], ["node --check *"],
+                            ["tdd", "accessibility-audit", "browser-verification"], False),
+    "backend-specialist": ([BE, P4 + "backend/"], [(FE, "deny")], ["node --check *"],
+                           ["tdd", "domain-modeling", "blast-radius"], False),
+    "chief-architect": (["docs/architecture/", P4 + "architecture/"], [], [],
+                        ["architecture-improvement", "codebase-design"], False),
+    "research-scientist": (["research/", P4 + "research/"], [], [],
+                           ["research", "source-audit"], True),
+    "qa-lead": (["tests/", P4 + "qa/"], [], ["node --check *"],
+                ["tdd", "test-audit", "browser-verification"], False),
+    "creative-director": (["design/", P4 + "design/"], [], ["node --check *"],
+                          ["design-system-audit", "visual-parity"], False),
+    "security-officer": (["security/", P4 + "security/"], [], [],
+                         ["threat-model", "security-review", "privacy-review"], False),
+    "platform-ops": (["infra/", ".github/workflows/", P4 + "infra/"], [], ["python scripts/validate.py *"],
+                     ["release-checklist", "blast-radius"], False),
+    "performance-engineer": (["perf/", P4 + "perf/"], [], ["node --check *"],
+                             ["benchmark-checklist", "diagnosing-bugs"], False),
+    "ml-scientist": (["ml/", P4 + "ml/"], [], [],
+                     ["domain-modeling", "tdd"], False),
+    "ai-systems-architect": (["ai/", P4 + "ai/"], [], ["node --check *"],
+                             ["codebase-design", "architecture-improvement"], False),
+    "data-pipeline-engineer": (["data/", P4 + "data/"], [], [],
+                               ["domain-modeling", "tdd"], False),
+    "intelligence-analyst": (["analytics/", P4 + "analytics/"], [], [],
+                             ["domain-modeling"], False),
+    "principal-reviewer": ([], [], [], ["code-review", "security-review"], False),
+}
+# frontend/backend keep explicit other-tree denies between allow pairs and subagent deny (Phase 2/3 shape)
+def expected_for(name):
+    trees, denies, shells, skills, web = SPECIALISTS[name]
+    # File order: first tree allow-pair, explicit other-tree denies (frontend/backend only), remaining allow-pairs.
+    r = base_rules() + edit_pairs(trees[:1])
+    for t, e in denies:
+        r += [("edit", t + "*", e), ("edit", "*/" + t + "*", e)]
+    r += edit_pairs(trees[1:])
+    return r + tail_rules(shells, skills, web)
+
+for name in SPECIALISTS:
     fm, R = rules(name)
+    check(f"{name}: all rules canonical 3-line format (M6)", len(re.findall(r"(?m)^\s+-\s+action:", fm)) == len(R))
     check(f"{name}: mode subagent", "mode: subagent" in fm)
     check(f"{name}: no model in agent file", not re.search(r"(?m)^model:", fm))
-    exact_check(name, R, specialist_expected(own, other))
+    exact_check(name, R, expected_for(name))
+
+ROSTER = {"factory-director.md"} | {f"{n}.md" for n in SPECIALISTS}
 
 # --- consolidation: exactly one primary in V19, no engineering-manager in repo ---
 agent_files = sorted((ROOT / ".opencode" / "agents").glob("*.md"))
@@ -99,6 +164,7 @@ for af in agent_files:
     if m and m.group(1) == "primary":
         primaries.append(af.name)
 check("exactly one primary agent in V19 repo (factory-director)", primaries == ["factory-director.md"], str(primaries))
+check("15-agent roster files exactly as manifest", {p.name for p in agent_files} == ROSTER, str(sorted(p.name for p in agent_files)))
 check("no engineering-manager agent in V19 repo", not (ROOT / ".opencode" / "agents" / "engineering-manager.md").exists())
 check("project default_agent resolves to sole primary", cfg is not None and cfg.get("default_agent") == "factory-director")
 
@@ -123,7 +189,10 @@ if "--agents-live" in sys.argv:
     try:
         out = run_opencode(["debug", "agents"])
         check("opencode debug agents exit 0", out.returncode == 0, f"exit={out.returncode}")
-        for aid in ["factory-director", "frontend-specialist", "backend-specialist"]:
+        for aid in ["factory-director", "frontend-specialist", "backend-specialist", "principal-reviewer",
+                    "chief-architect", "research-scientist", "qa-lead", "creative-director", "security-officer",
+                    "platform-ops", "performance-engineer", "ml-scientist", "ai-systems-architect",
+                    "data-pipeline-engineer", "intelligence-analyst"]:
             check(f"opencode discovers agent: {aid}", aid in out.stdout)
     except Exception as e:
         check("opencode debug agents runs", False, repr(e))

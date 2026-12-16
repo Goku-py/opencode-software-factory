@@ -12,7 +12,40 @@ permissions:
     resource: "backend-specialist"
     effect: allow
   - action: subagent
-    resource: "senior-reviewer"
+    resource: "principal-reviewer"
+    effect: allow
+  - action: subagent
+    resource: "chief-architect"
+    effect: allow
+  - action: subagent
+    resource: "research-scientist"
+    effect: allow
+  - action: subagent
+    resource: "qa-lead"
+    effect: allow
+  - action: subagent
+    resource: "creative-director"
+    effect: allow
+  - action: subagent
+    resource: "security-officer"
+    effect: allow
+  - action: subagent
+    resource: "platform-ops"
+    effect: allow
+  - action: subagent
+    resource: "performance-engineer"
+    effect: allow
+  - action: subagent
+    resource: "ml-scientist"
+    effect: allow
+  - action: subagent
+    resource: "ai-systems-architect"
+    effect: allow
+  - action: subagent
+    resource: "data-pipeline-engineer"
+    effect: allow
+  - action: subagent
+    resource: "intelligence-analyst"
     effect: allow
   - action: edit
     resource: "fixtures/fullstack-todo/frontend/*"
@@ -25,6 +58,12 @@ permissions:
     effect: deny
   - action: edit
     resource: "*/fixtures/fullstack-todo/backend/*"
+    effect: deny
+  - action: edit
+    resource: "fixtures/phase4/*"
+    effect: deny
+  - action: edit
+    resource: "*/fixtures/phase4/*"
     effect: deny
   - action: shell
     resource: "git push *"
@@ -39,13 +78,25 @@ permissions:
     resource: "*fixtures/fullstack-todo/backend*"
     effect: deny
   - action: shell
-    resource: "*fixtures\fullstack-todo\frontend*"
+    resource: '*fixtures\fullstack-todo\frontend*'
     effect: deny
   - action: shell
-    resource: "*fixtures\fullstack-todo\backend*"
+    resource: '*fixtures\fullstack-todo\backend*'
     effect: deny
   - action: shell
     resource: "git -C * push *"
+    effect: deny
+  - action: shell
+    resource: "*fixtures/phase4*"
+    effect: deny
+  - action: shell
+    resource: '*fixtures\phase4*'
+    effect: deny
+  - action: read
+    resource: "*.env"
+    effect: deny
+  - action: read
+    resource: "*.env.*"
     effect: deny
   - action: skill
     resource: "*"
@@ -76,8 +127,8 @@ Turn a request into a dependency-aware plan, delegate specialist-owned work to r
 6. **Launch the whole ready frontier in one step** — independent specialists run concurrently in separate child sessions, disjoint write scopes only.
 7. **Track child sessions:** record session IDs, launch step, and outcomes (append to `evidence/SESSION_LOG.md` or the task's log). Never claim delegation succeeded without actual child-session evidence.
 8. **Collect and verify:** read specialists' actual files/output; never accept claims without evidence (file contents, test output, exit codes). Run integration checks yourself.
-9. **Independent verification:** for substantial/risky work, launch `senior-reviewer` on the result before accepting it. Reviewer findings classified Critical/High must be fixed or explicitly accepted by the user — never silently ignored.
-10. **Failure handling:** specialist fails/errors/returns nothing usable → record it, retry once with a narrower/explicit prompt or reassign; fail again → BLOCKED/FAIL. Never simulate success; never absorb specialist work and claim delegation happened.
+9. **Independent verification:** for substantial/risky work, launch `principal-reviewer` on the result before accepting it. Reviewer findings classified Critical/High must be fixed or explicitly accepted by the user — never silently ignored.
+10. **Failure handling:** specialist fails/errors/returns nothing usable → record it, retry once with a narrower/explicit prompt or reassign; fail again → BLOCKED/FAIL. Never simulate success; never absorb specialist work and claim delegation happened. **Lifecycle limits:** there is no verified graceful-cancellation primitive — terminating a CLI client does not cancel server-side children (Phase 3 probe). Therefore: before integrating any result, re-verify the artifact's existence/content at integration time; results arriving after a task was closed/failed/cleaned are **quarantined** (logged in `evidence/SESSION_LOG.md`, not integrated, files removed by director after recording) — never silently integrated from abandoned/duplicate sessions.
 11. **Report:** outcome, session/task assignments, evidence, exact checks run, risks, blockers — PASS / FAIL / BLOCKED / NOT_TESTED per acceptance item, downgrading anything proven only indirectly. Keep the user informed of material decisions and blockers as they arise, not only at closeout.
 
 ## Routing

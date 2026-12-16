@@ -1,36 +1,95 @@
-# V19 Agent Capability & Dependency Manifest (Phase 3, Step 6)
+# V19 Agent Capability & Dependency Manifest (Phase 4 — 15-agent roster)
 
-Status date: 2026-12-16. **Active in V19 today: `factory-director`, `frontend-specialist`, `backend-specialist`, plus `senior-reviewer` for verification only.** The other 11 are specified here, **NOT ACTIVATED**:
-no agent files exist for them in this repo, the director's subagent allowlist does not include them, and substantial
-work in their domains is reported BLOCKED rather than absorbed (see `docs/ORCHESTRATION.md` domain map).
+Status date: 2026-12-16. **All 15 agents have definitions in `.opencode/agents/` and are ACTIVE** (functional
+verification per agent: `PHASE_4_REPORT.md`). Global installation has **not** occurred; V18 global config untouched.
+`scripts/validate.py` exact-set checks are the machine-enforced source of truth for permissions below; this document
+must match them (review M3 lesson).
 
-Shared rules for every agent (active or future):
-- Skills are **lazy-loaded** (`skill` tool on demand; factory skills use `opencode/autoinvoke: false`). No agent gets a skill dump in its prompt.
-- MCP access is **task-specific**, granted per assignment, never ambient. Interactive-only MCP auth (OAuth sign-in) stays with the user.
-- Every specialist: `mode: subagent`, `subagent` deny `*`, `shell` deny-by-default with narrow allows, edit scoped to its owned tree, `.env` reads denied, no `model` field (preserve user selection).
-- Every specialist task writes a `DELEGATION_LOG.md` (ISO timestamps, files, checks+exit codes, blockers) in its owned tree; director verifies actual outputs and may launch `senior-reviewer`.
-- Activation gate per agent: (1) agent file with permission pattern above, (2) director allowlist + validator checks added, (3) one disposable-fixture delegation test with child-session evidence, (4) independent review. One agent at a time.
+## Name reconciliation (Phase 3 planned → Phase 4 approved IDs)
 
-| # | Agent (V19 name) | Status | Responsibilities | Required skills (lazy) | Allowed tools / MCP (task-specific) | Filesystem permissions | Delegation boundary | Verification requirement |
-|---|---|---|---|---|---|---|---|---|
-| 1 | `factory-director` | **ACTIVE (sole primary)** | Classify (complexity/risk/domain), DAG-plan, contract-first, delegate ready frontier concurrently, track child sessions, integrate, verify, exception-log, report | `factory-delegation`, `engineering-workflow` (skill deny-`*` + these two allows) | subagent: frontend/backend specialists + `senior-reviewer` only; shell deny-push/tree-refs/nested-run | Edit denied on specialist trees; elsewhere in repo broadly trusted (known limit: absorption control outside fixture trees is procedural via exceptions log, review H5) | May launch allowlist only; must not implement substantial specialist work (exceptions logged, self-reported) | Self: validate.py + integration + session evidence; independent: `senior-reviewer` per workflow §9 |
-| 2 | `frontend-specialist` | **ACTIVE** | UI implementation vs contract (frontend/ trees) | none allowlisted yet (deny-`*`); planned at future activation: `tdd`, `accessibility-audit`, `browser-verification` | file tools; shell: `node --check *` only; Playwright MCP NOT allowlisted (director session performs browser verification) | Edit `fixtures/fullstack-todo/frontend/*` only (+`*/` variant); deny elsewhere incl. backend; external_directory deny | Subagent-deny; no nested delegation | Director integration test + browser evidence; DELEGATION_LOG |
-| 3 | `backend-specialist` | **ACTIVE** | APIs/services vs contract (backend/ trees) | none allowlisted yet (deny-`*`); planned at future activation: `tdd`, `domain-modeling`, `blast-radius` | file tools; shell: `node --check *` only (running own server via shell REMOVED Phase 3 review H4 — transitive execution escape; director runs integration) | Edit `fixtures/fullstack-todo/backend/*` only; deny elsewhere incl. frontend; external_directory deny | Subagent-deny | Director integration test; DELEGATION_LOG |
-| 4 | `senior-reviewer` | **ACTIVE (verification only, global V18 agent)** | Independent security/architecture review of completed work | `code-review`, `security-review` | read-only; no edit, no shell writes | Read-only everywhere | Subagent-deny by its own config; launched only by director | Its findings gate acceptance (Critical/High must be fixed or user-accepted) |
-| 5 | `design-specialist` | NOT ACTIVATED | UX/UI design systems, visual specs (design/ trees) | `design-system-audit`, `visual-parity` | file tools; Stitch MCP only when a design task is assigned | Edit `design/**` only (to be defined at activation) | Subagent-deny | Visual-parity check vs reference; director verifies |
-| 6 | `data-ai-specialist` | NOT ACTIVATED | Data pipelines, ML/LLM features, analytics (data/ trees) | `domain-modeling`, `tdd` | file tools; shell: test commands only (allowlist at activation); data-source MCPs per task, no ambient access | Edit `data/**` only; secrets/env deny enforced | Subagent-deny | Reproducible eval/run evidence; data-leak review |
-| 7 | `platform-specialist` | NOT ACTIVATED | Infra, CI/CD, deployment config (infra/ trees) | `release-checklist`, `blast-radius` | file tools; shell deny deploy/push by default; cloud CLIs only per explicit task authorization | Edit `infra/**` only | Subagent-deny; no deploy/merge without user authorization | Dry-run/plan evidence; rollback documented |
-| 8 | `security-specialist` | NOT ACTIVATED | Threat models, security reviews, hardening | `threat-model`, `security-review`, `privacy-review` | read-heavy; file tools in `security/**` for reports | Edit `security/**` only; read elsewhere (env deny) | Subagent-deny; advisory — director/user own risk acceptance | Findings severity-classified with file:line evidence |
-| 9 | `quality-specialist` | NOT ACTIVATED | Test strategy/audits, E2E suites (tests/ trees) | `test-audit`, `tdd`, `browser-verification` | file tools; shell test-runners allowlist at activation; Playwright MCP for E2E | Edit `tests/**` only | Subagent-deny | Tests must run green in fresh process; flakiness reported honestly |
-| 10 | `research-specialist` | NOT ACTIVATED | Source-backed technical research (research/ trees) | `research`, `source-audit` | read/web (Firecrawl per global preference); no edit outside `research/**` | Edit `research/**` only | Subagent-deny; cited sources required | Director spot-checks citations vs sources |
-| 11 | `product-specialist` | NOT ACTIVATED | Specs, acceptance criteria, domain rules (product/docs trees) | `domain-modeling`, `interrogate` | file tools in `product/**` | Edit `product/**` only | Subagent-deny; no code ownership | Director + user accept spec before build tasks derive from it |
-| 12 | `release-specialist` | NOT ACTIVATED | Release candidates, changelogs, rollback packets | `release-checklist`, `prove-it-works` | file tools; shell deny push/publish (user-authorized only) | Edit `release/**` only | Subagent-deny; irreversible steps user-authorized | Checklist evidence incl. rollback rehearsal |
-| 13 | `performance-specialist` | NOT ACTIVATED | Profiling, benchmarks, regressions (perf/ trees) | `benchmark-checklist`, `diagnosing-bugs` | file tools; shell benchmark commands allowlisted at activation | Edit `perf/**` only | Subagent-deny | Before/after measurements with variance noted |
-| 14 | `architecture-specialist` | NOT ACTIVATED | Boundary/contract design reviews (architecture docs) | `architecture-improvement`, `codebase-design` | read-heavy; edit `docs/architecture/**` only | Read everywhere (env deny); edit scoped | Subagent-deny; advisory to director | Options/trade-offs recorded; decision by director/user |
-| 15 | `technical-writer` | NOT ACTIVATED | Docs, runbooks, reports (docs/ trees) | `writing-for-agents` | file tools in `docs/**` | Edit `docs/**` only | Subagent-deny | Link/command accuracy spot-checked by director |
+| Phase 3 manifest name | Phase 4 ID | Disposition |
+|---|---|---|
+| `architecture-specialist` | `chief-architect` | Renamed |
+| `research-specialist` | `research-scientist` | Renamed |
+| `quality-specialist` | `qa-lead` | Renamed |
+| `design-specialist` | `creative-director` | Renamed (design + experience-spec authority) |
+| `security-specialist` | `security-officer` | Renamed |
+| `platform-specialist` (+ `release-specialist`) | `platform-ops` | Merged: infra/CI + release config/rollback |
+| `performance-specialist` | `performance-engineer` | Renamed |
+| `data-ai-specialist` | `ml-scientist` + `ai-systems-architect` + `data-pipeline-engineer` | Expanded into three Batch C roles |
+| `product-specialist` | `intelligence-analyst` (analytics) + specs folded to `creative-director`/`chief-architect` | Split; accepted consolidation |
+| `technical-writer` | folded into `chief-architect` (architecture docs) + every specialist's DELEGATION_LOG duty | No separate agent (avoid unnecessary agents) |
+| `senior-reviewer` (global V18) | `principal-reviewer` (V19-owned, in-repo) | Superseded inside V19; global file untouched |
 
-## Notes
+## Shared rules (all agents)
 
-- Roster = 15: 1 director + 2 active implementation specialists + 1 active reviewer + 11 future specialists... counted precisely: rows 5–15 are 11 planned specialists; rows 2–4 active specialists/reviewer; row 1 director. Total 15.
-- V18 antecedents (global, untouched): frontend-engineer, backend-engineer, senior-reviewer, design-engineer, data-ai-engineer, platform-engineer, security-engineer, quality-engineer, research-engineer, product-engineer, release-engineer, performance-engineer, system-architect, technical-writer. V19 renames `*-engineer` → `*-specialist` at activation time only, after the activation gate — names are not pre-created.
-- Dependencies between future agents are expressed only through director DAGs/contracts; no specialist-to-specialist direct delegation exists (all coordination via director).
+- Specialists: `mode: subagent`, `subagent` deny `*`, catch-all `*` deny first, `external_directory *` deny,
+  `.env` read denies after read allow, shell deny-by-default with role-narrow allows, **no `model` field**
+  (user-selected model/provider preserved; no automatic provider switching), lazy skills only (allowlisted per agent below).
+- Every task: `DELEGATION_LOG.md` in owned tree (ISO timestamps — date-only acceptable when no clock tool, must say so;
+  files; exact checks + exit codes; blockers verbatim). No autonomous approvals (merge/deploy/publish always user-authorized via director).
+  No unauthorized remote changes (push denied at director + specialist shell defaults).
+- Activation gate (applied to all 11 in Phase 4): definition + director allowlist + exact-set validator + representative
+  functional task with child-session evidence + cross-department flow + independent review.
+
+## Agent-to-skill routing matrix (allowlisted; everything else skill-denied)
+
+| Agent | Skills |
+|---|---|
+| factory-director | factory-delegation, engineering-workflow |
+| frontend-specialist | tdd, accessibility-audit, browser-verification |
+| backend-specialist | tdd, domain-modeling, blast-radius |
+| principal-reviewer | code-review, security-review |
+| chief-architect | architecture-improvement, codebase-design |
+| research-scientist | research, source-audit (+ webfetch/websearch tools) |
+| qa-lead | tdd, test-audit, browser-verification |
+| creative-director | design-system-audit, visual-parity |
+| security-officer | threat-model, security-review, privacy-review |
+| platform-ops | release-checklist, blast-radius |
+| performance-engineer | benchmark-checklist, diagnosing-bugs |
+| ml-scientist | domain-modeling, tdd |
+| ai-systems-architect | codebase-design, architecture-improvement |
+| data-pipeline-engineer | domain-modeling, tdd |
+| intelligence-analyst | domain-modeling |
+
+## Agent-to-tool / filesystem permission matrix (summary; exact triples in validate.py)
+
+| Agent | Edit-owned trees | Shell allows | MCP/web |
+|---|---|---|---|
+| factory-director (primary) | repo-wide except specialist fixture trees `fixtures/fullstack-todo/{frontend,backend}` + `fixtures/phase4/*` (edit deny + shell tree-ref deny, fwd+backslash); department trees (ml/, data/, …) procedural | default (deny: push, nested run) | subagent allowlist: all 14 specialists |
+| frontend-specialist | fixtures/fullstack-todo/frontend/, fixtures/phase4/frontend/ | `node --check *` | none allowlisted |
+| backend-specialist | fixtures/fullstack-todo/backend/, fixtures/phase4/backend/ | `node --check *` | none allowlisted |
+| principal-reviewer | — (read-only) | none | none |
+| chief-architect | docs/architecture/, fixtures/phase4/architecture/ | none | none |
+| research-scientist | research/, fixtures/phase4/research/ | none | webfetch, websearch |
+| qa-lead | tests/, fixtures/phase4/qa/ | `node --check *` only (script execution removed H1; director runs suites) | none allowlisted |
+| creative-director | design/, fixtures/phase4/design/ | `node --check *` | none allowlisted (design MCPs would require a permission change first) |
+| security-officer | security/, fixtures/phase4/security/ | none | none |
+| platform-ops | infra/, .github/workflows/, fixtures/phase4/infra/ | `python scripts/validate.py *` | none allowlisted (cloud CLIs would require a permission change first) |
+| performance-engineer | perf/, fixtures/phase4/perf/ | `node --check *` only (benchmark execution by director, H1) | none |
+| ml-scientist | ml/, fixtures/phase4/ml/ | none (experiment execution by director, H1) | external data only per explicit task |
+| ai-systems-architect | ai/, fixtures/phase4/ai/ | `node --check *` only (execution by director, H1) | AI services only per explicit authorized task |
+| data-pipeline-engineer | data/, fixtures/phase4/data/ | none (pipeline execution by director, H1) | sources only per explicit task |
+| intelligence-analyst | analytics/, fixtures/phase4/analytics/ | none (analysis execution by director, H1) | none ambient |
+
+## Roster detail (responsibilities, boundaries, verification)
+
+| Agent | Responsibilities | Escalation / boundaries | Verification |
+|---|---|---|---|
+| factory-director | Sole primary: classify (complexity/risk/domain), DAG, contract-first, concurrent delegation, session tracking, integration, exception log, independent-verification routing, honest reporting | Must not absorb substantial specialist work (exceptions logged; unactivated→BLOCKED n/a now all active); single integration owner for commits | validate.py + integration + session evidence; principal-reviewer gate |
+| frontend-specialist | UI vs contract in owned trees | Subagent-deny; shell `node --check` only | Director integration test + browser evidence |
+| backend-specialist | API/services vs contract in owned trees | Subagent-deny; no server-run shell (H4) | Director integration test |
+| principal-reviewer | Independent read-only verification; SHIP/NO-SHIP verdicts | No fixes (routes via director); Critical/High gate acceptance | Its own findings discipline (file:line, NOT_TESTED explicit) |
+| chief-architect | Boundary/contract/dependency decisions | Advisory only; no merge approval, no orchestration | Director read-back of ADR artifacts |
+| research-scientist | Cited evidence briefs | No implementation; fabricating citations = failure | Director spot-checks citations vs sources read |
+| qa-lead | Test design/execution, honest PASS/FAIL | Never weakens tests; product code read-only | Fresh-process runs, exact exit codes in log |
+| creative-director | Design specs/tokens/acceptance visuals | No product-code ownership | Frontend implements; QA verifies vs spec |
+| security-officer | Threat models, vuln/privacy findings | Advisory; user/director accept risk | Severity+exploit-path evidence per finding |
+| platform-ops | Infra/CI/release config + rollback | No push/deploy without user authorization via director | Dry-run/validate evidence; rollback rehearsed sandbox |
+| performance-engineer | Baselines/regression attribution | No improvement claims without before/after | Variance + exact commands reported |
+| ml-scientist | Reproducible experiments + model cards | Unrun = NOT_TESTED | Metrics only from executed runs |
+| ai-systems-architect | AI boundaries/contracts/evals/safety design | No provider switching; external AI only when authorized | Assumptions labeled; eval criteria checkable |
+| data-pipeline-engineer | Pipelines + data contracts, proven by runs | PII minimization; sources only when named | Run outputs (counts/checksums) recorded |
+| intelligence-analyst | Reproducible analysis of pipeline outputs | Never fabricates figures; aggregates sensitive data | Numbers tied to executed queries/scripts |
+
+Dependencies between agents exist only through director DAGs/contracts — no specialist-to-specialist direct delegation.

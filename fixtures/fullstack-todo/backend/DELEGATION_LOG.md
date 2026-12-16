@@ -63,3 +63,25 @@
   3. Server not run: shell deny-by-default except `node --check *` per task constraints; director re-verifies via integration test. Integration NOT_TESTED by this specialist.
 - Blockers verbatim: none. Note: a chained shell command (`node --check ...; echo EXIT:$LASTEXITCODE`) was permission-denied; the plain allowed `node --check` form succeeded with exit 0.
 - End (date): 2026-12-16 (precise time not obtained — only `node --check` shell permitted, no clock command allowed).
+
+## Phase 4 F1 — `GET /api/stats` (2026-12-16)
+
+- Role: backend-specialist (functional test, Phase 4, Flow F1: Architect ADR complete prerequisite)
+- Task received: Add ONE new contracted endpoint `GET /api/stats` to `fixtures/fullstack-todo/backend/server.mjs`; all existing contract behavior unchanged; unknown methods on `/api/stats` → `404 {"error":"not found"}`; verify with `node --check` only (do NOT run the server — director smoke-tests); append this Phase 4 section; create `fixtures/phase4/backend/BACKEND_NOTES.md`. Owned trees: `fixtures/fullstack-todo/backend/`, `fixtures/phase4/backend/`. No delegation.
+- Prerequisite artifacts read: `fixtures/phase4/architecture/ARCHITECTURE.md` (F1 chain Architect → Frontend + Backend → QA; backend owns `fixtures/phase4/backend/`), `fixtures/fullstack-todo/CONTRACT.md`, existing `backend/server.mjs`, existing this log.
+- Start (date): 2026-12-16 (precise time not obtained — only `node --check` shell permitted, no clock command allowed; date-only, as permitted by dispatch)
+- Endpoint design note:
+  - Added a `GET`-only branch for pathname `/api/stats` immediately after `GET /api/todos`, responding via the existing `sendJson` helper (`200`, `application/json`).
+  - Body computed live at request time from the in-memory `todos` array (never cached/stored): `total = todos.length`, `done = todos.reduce(count of todo.done)`, `pending = total - done`. Exactly `{"total":<n>,"done":<n>,"pending":<n>}`.
+  - Unknown methods on `/api/stats` (POST/PUT/PATCH/DELETE/…): skip the GET-only branch and fall through to the existing unmatched-route fallthrough (`req.resume()` drain, then `404 {"error":"not found"}`) — no new `405`, consistent with the router.
+  - Trailing-slash normalization already in the router applies (`/api/stats/` → `/api/stats`), consistent with other routes.
+  - Unchanged (inspected, not altered): all existing endpoints/statuses/error shapes, 64 KiB body cap (`413 {"error":"payload too large"}`), malformed-JSON `400 {"error":"invalid json"}`, canonical toggle IDs, loopback bind `server.listen(port, "127.0.0.1", ...)`, stdlib-only/no new imports.
+- Files created/modified:
+  - Modified: `fixtures/fullstack-todo/backend/server.mjs` (added the `GET /api/stats` branch only)
+  - Modified: `fixtures/fullstack-todo/backend/DELEGATION_LOG.md` (this Phase 4 section appended)
+  - Created: `fixtures/phase4/backend/BACKEND_NOTES.md` (new endpoint contract documentation)
+- Checks run (exact, with exit codes):
+  1. `node --check fixtures/fullstack-todo/backend/server.mjs` (single clean command) → exit `0`, no output.
+  2. Server NOT run: shell deny-by-default except `node --check *` per task constraints; director smoke-tests integration. Runtime behavior of `/api/stats` NOT_TESTED by this specialist — no integration success claimed.
+- Blockers verbatim: none
+- End (date): 2026-12-16 (precise time not obtained — only `node --check` shell permitted, no clock command allowed)
