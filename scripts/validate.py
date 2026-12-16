@@ -25,7 +25,8 @@ for p in ["AGENTS.md", "README.md", "VERSION", ".opencode/opencode.jsonc",
           ".opencode/agents/backend-specialist.md", ".opencode/skills/factory-delegation/SKILL.md",
           "fixtures/fullstack-todo/CONTRACT.md", "tests/integration_test.py",
           "scripts/install.py", "scripts/rollback.py", "scripts/backup-config.py",
-          "docs/ARCHITECTURE.md", "docs/RECOVERY.md", "docs/BASELINE.md",
+          "docs/ARCHITECTURE.md", "docs/RECOVERY.md", "docs/BASELINE.md", "docs/ORCHESTRATION.md",
+          "evidence/DELEGATION_EXCEPTIONS.md", "evidence/SESSION_LOG.md",
           ".github/workflows/ci.yml", "PHASE_0_2_REPORT.md"]:
     check(f"exists: {p}", (ROOT / p).is_file())
 
@@ -52,7 +53,10 @@ fm, R = rules("factory-director")
 check("factory-director parses >=1 permission rule", len(R) >= 1, f"{len(R)} rules")
 check("factory-director mode primary", "mode: primary" in fm)
 check("factory-director: subagent * deny", ("subagent", "*", "deny") in R)
-check("factory-director: subagent allowlist", ("subagent", "frontend-specialist", "allow") in R and ("subagent", "backend-specialist", "allow") in R)
+check("factory-director: subagent allowlist", ("subagent", "frontend-specialist", "allow") in R and ("subagent", "backend-specialist", "allow") in R and ("subagent", "senior-reviewer", "allow") in R)
+director_body = read(".opencode/agents/factory-director.md")
+check("factory-director: domain classification + exceptions log + session tracking in body",
+      "domain" in director_body and "DELEGATION_EXCEPTIONS.md" in director_body and "Track child sessions" in director_body)
 check("factory-director: edit deny both specialist trees (relative + prefixed)",
       all(x in R for x in [("edit", FE + "*", "deny"), ("edit", "*/" + FE + "*", "deny"),
                             ("edit", BE + "*", "deny"), ("edit", "*/" + BE + "*", "deny")]))
@@ -75,6 +79,19 @@ for name, own, other in [("frontend-specialist", FE, BE), ("backend-specialist",
     shell_allows = sorted(r for a, r, e in R if a == "shell" and e == "allow")
     check(f"{name}: shell allows are narrow", all(r.startswith("node --check") or "server.mjs" in r for r in shell_allows), str(shell_allows))
     check(f"{name}: no model in agent file", not re.search(r"(?m)^model:", fm))
+
+# --- consolidation: exactly one primary in V19, no engineering-manager in repo ---
+agent_files = sorted((ROOT / ".opencode" / "agents").glob("*.md"))
+primaries = []
+for af in agent_files:
+    txt = af.read_text(encoding="utf-8", errors="replace")
+    fm2 = txt.split("---")[1] if txt.startswith("---") else ""
+    m = re.search(r"(?m)^mode:\s*(\S+)", fm2)
+    if m and m.group(1) == "primary":
+        primaries.append(af.name)
+check("exactly one primary agent in V19 repo (factory-director)", primaries == ["factory-director.md"], str(primaries))
+check("no engineering-manager agent in V19 repo", not (ROOT / ".opencode" / "agents" / "engineering-manager.md").exists())
+check("project default_agent resolves to sole primary", cfg is not None and cfg.get("default_agent") == "factory-director")
 
 check("factory-delegation skill is lazy (autoinvoke false)", "opencode/autoinvoke: false" in read(".opencode/skills/factory-delegation/SKILL.md"))
 
