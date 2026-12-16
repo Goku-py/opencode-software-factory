@@ -1,0 +1,23 @@
+name: v19-phase0-2-ci
+on: [push, pull_request]
+jobs:
+  validate-and-integrate:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Validate repo, agents, permissions, hygiene
+        run: python scripts/validate.py
+      - name: Full-stack fixture integration test
+        run: python tests/integration_test.py
+      - name: Installer dry-run (sandbox target)
+        shell: bash
+        run: python scripts/install.py --target "$RUNNER_TEMP/v19-sandbox" --dry-run

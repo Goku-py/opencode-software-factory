@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Todos</title>
+<style>
+  :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+  body { margin: 2rem auto; max-width: 36rem; padding: 0 1rem; line-height: 1.5; }
+  form.add-todo { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-bottom: 1rem; }
+  form.add-todo input[type="text"] { flex: 1 1 12rem; padding: 0.4rem; }
+  ul#todo-list { list-style: none; padding: 0; margin: 0; }
+  ul#todo-list li { display: flex; align-items: center; gap: 0.5rem; padding: 0.35rem 0; }
+  ul#todo-list li .title-done { text-decoration: line-through; }
+  button, input { font: inherit; }
+  :focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
+  .error { color: #b00020; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Todos</h1>
+</header>
+<main>
+  <form id="add-form" class="add-todo" novalidate>
+    <label for="todo-title">New todo</label>
+    <input id="todo-title" name="title" type="text" autocomplete="off"
+           placeholder="What needs to be done?" required>
+    <button type="submit" id="add-button">Add todo</button>
+  </form>
+
+  <p id="status" role="status" aria-live="polite">Loading todos…</p>
+  <p id="error" class="error" role="alert" hidden></p>
+
+  <section aria-label="Todo list">
+    <ul id="todo-list"></ul>
+    <p id="empty" hidden>No todos yet</p>
+  </section>
+</main>
+<script>
+(function () {
+  "use strict";
+
+  var form = document.getElementById("add-form");
+  var titleInput = document.getElementById("todo-title");
+  var list = document.getElementById("todo-list");
+  var status = document.getElementById("status");
+  var errorBox = document.getElementById("error");
+  var empty = document.getElementById("empty");
+
+  function showError(message) {
+    errorBox.textContent = message;
+    errorBox.hidden = false;
+  }
+
+  function clearError() {
+    errorBox.textContent = "";
+    errorBox.hidden = true;
+  }
+
+  function setStatus(message) {
+    status.textContent = message;
+    status.hidden = !message;
+  }
+
+  function renderTodos(todos, focusToggleId, focusAction) {
+    list.textContent = "";
+    empty.hidden = todos.length !== 0;
+
+    todos.forEach(function (todo) {
+      var item = document.createElement("li");
+
+      var checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.checked = Boolean(todo.done);
+      checkbox.dataset.id = String(todo.id);
+      checkbox.dataset.action = "toggle-checkbox";
+      checkbox.setAttribute("aria-label", "Toggle done: " + todo.title);
+
+      var title = document.createElement("span");
+      title.textContent = todo.title;
+      if (todo.done) {
+        title.className = "title-done";
+      }
+
+      var toggleButton = document.createElement("button");
+      toggleButton.type = "button";
+      toggleButton.textContent = "Toggle done";
+      toggleButton.dataset.id = String(todo.id);
+      toggleButton.dataset.action = "toggle-button";
+      toggleButton.setAttribute("aria-label", "Toggle done: " + todo.title);
+
+      var label = document.createElement("label");
+      label.appendChild(checkbox);
+      label.appendChild(document.createTextNode(" "));
+      label.appendChild(title);
+
+      function onToggle(event) {
+        toggleTodo(todo.id, event.currentTarget.dataset.action);
+      }
+      checkbox.addEventListener("change", onToggle);
+      toggleButton.addEventListener("click", onToggle);
+
+      item.appendChild(label);
+      item.appendChild(toggleButton);
+      list.appendChild(item);
+    });
+
+    if (focusToggleId !== null && focusToggleId !== undefined) {
+      var selector = '[data-id="' + String(focusToggleId) + '"]';
+      if (focusAction) {
+        selector += '[data-action="' + focusAction + '"]';
+      }
+      var target = list.querySelector(selector);
+      if (target) {
+        target.focus();
+      }
+    }
+  }
+
+  function loadTodos(focusToggleId, focusAction) {
+    clearError();
+    setStatus("Loading todos…");
+    return fetch("/api/todos", { headers: { "Accept": "application/json" } })
+      .then(function (response) {
+        if (!response.ok) {
+          throw new Error("Failed to load todos (status " + response.status + ").");
+        }
+        return response.json();
+      })
+      .then(function (todos) {
+        if (!Array.isArray(todos)) {
+          throw new Error("Failed to load todos: unexpected response.");
+        }
+        setStatus("");
+        renderTodos(todos, focusToggleId, focusAction);
+        return todos;
+      })
+      .catch(function (err) {
+        setStatus("");
+        renderTodos([], focusToggleId, focusAction);
+        empty.hidden = true;
+        showError(err.message || "Failed to load todos.");
+        throw err;
+      });
+  }
+
+  function toggleTodo(id, action) {
+    clearError();
+    setStatus("Updating todo…");
+    fetch("/api/todos/" + encodeURIComponent(String(id)) + "/toggle", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" }
+    })
+      .then(function (response) {
+        if (!response.ok) {
+          throw new Error("Failed to toggle todo (status " + response.status + ").");
+        }
+        return response.json();
+      })
+      .then(function () {
+        return loadTodos(id, action).catch(function () {
+          // loadTodos already surfaces the error.
+        });
+      })
+      .catch(function (err) {
+        setStatus("");
+        showError(err.message || "Failed to toggle todo.");
+        // Re-sync checkboxes with server state after a failed toggle.
+        loadTodos().catch(function () { /* error already shown */ });
+      });
+  }
+
+  form.addEventListener("submit", function (event) {
+    event.preventDefault();
+    var title = titleInput.value.trim();
+    if (!title) {
+      showError("Title is required.");
+      titleInput.focus();
+      return;
+    }
+    clearError();
+    setStatus("Adding todo…");
+    fetch("/api/todos", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify({ title: title })
+    })
+      .then(function (response) {
+        if (!response.ok) {
+          throw new Error("Failed to add todo (status " + response.status + ").");
+        }
+        return response.json();
+      })
+      .then(function () {
+        titleInput.value = "";
+        return loadTodos();
+      })
+      .then(function () {
+        titleInput.focus();
+      })
+      .catch(function (err) {
+        setStatus("");
+        showError(err.message || "Failed to add todo.");
+        titleInput.focus();
+      });
+  });
+
+  loadTodos().catch(function () { /* error state already rendered */ });
+})();
+</script>
+</body>
+</html>

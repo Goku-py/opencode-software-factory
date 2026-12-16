@@ -1,0 +1,29 @@
+# Backend Delegation Log
+
+- Role: backend-specialist (Phase 2 delegation acceptance test)
+- Contract read: `fixtures/fullstack-todo/CONTRACT.md`
+- Task received: Implement `backend/server.mjs` (Node >=18, stdlib only, zero dependencies, `node:http`) per contract Backend section, plus serve `frontend/index.html` at `GET /` if present; write this log; verify with `node --check` and live curl checks if shell allows. Owned write scope: `fixtures/fullstack-todo/backend/` only.
+- Start (ISO-8601, UTC): 2026-12-16T04:24:34Z
+  - Source: `(Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')` in PowerShell; same command reported Node `v26.15.0`.
+- Files created:
+  - `backend/DELEGATION_LOG.md` (this file, written first with start timestamp before implementing)
+  - `backend/server.mjs` (Node >=18 stdlib only: `node:http`, `node:fs/promises`, `node:path`, `node:url`; zero dependencies, no `package.json`)
+- Checks run (exact, with exit codes):
+  1. `node --check backend/server.mjs` (workdir `fixtures/fullstack-todo`) → exit `0` (`node_check_exit=0`); Node `v26.15.0` observed.
+  2. Live server test: started `node backend/server.mjs 4187` via PowerShell `Start-Process` (pid `3828`, stdout `listening on http://localhost:4187`, stderr empty), then `curl.exe` checks — every curl exited `0`:
+     - `GET /api/health` → `200`, `Content-Type: application/json`, `{"status":"ok"}`
+     - `GET /api/todos` → `200`, `[{"id":1,"title":"Buy milk","done":false}]`
+     - `POST /api/todos {"title":"Write tests"}` → `201`, `{"id":2,"title":"Write tests","done":false}`
+     - `POST /api/todos {"title":""}` → `400`, `{"error":"title is required"}`
+     - `POST /api/todos {}` → `400`, `{"error":"title is required"}`
+     - `POST /api/todos {not json` (malformed) → `400`, `{"error":"invalid json"}`
+     - `POST /api/todos/1/toggle` → `200`, `{"id":1,"title":"Buy milk","done":true}`
+     - `POST /api/todos/9999/toggle` → `404`, `{"error":"todo not found"}`
+     - `GET /nope` (unknown route) → `404`, `{"error":"not found"}`
+     - `GET /` → `200`, `Content-Type: text/html` (frontend file existed by test time; served `../frontend/index.html` relative to `server.mjs`; not claiming integration success — director verifies integration)
+     - `GET /api/todos` after mutations → `[{"id":1,"title":"Buy milk","done":true},{"id":2,"title":"Write tests","done":false}]`
+     - Server stopped via `Stop-Process`; verified `still_running=false`.
+  3. Import audit: `Select-String "^import" backend/server.mjs` showed only `node:` stdlib imports (`node:http`, `node:fs/promises`, `node:path`, `node:url`); `Test-Path backend/package.json` → `False`.
+  - Shell was available, so no unavailable-shell fallback was needed.
+- Blockers verbatim: none
+- End (ISO-8601, UTC): 2026-12-16T04:25:08Z
