@@ -1,0 +1,1587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Northlight Projects</title>
+<!-- NOTE: CSS/JS are inlined here because the contracted backend serves only GET / (frontend/index.html) with no other static routes (PM_API_CONTRACT §1). styles.css and app.js in this directory are functional mirrors of the inline copies. -->
+<style>
+:root {
+  --paper: #F4F2EC;
+  --surface: #FFFFFF;
+  --ink: #16202E;
+  --ink-2: #3D4A5C;
+  --muted: #52627A;
+  --accent: #0E4D64;
+  --accent-strong: #0A3A4D;
+  --accent-soft: #E3EEF0;
+  --line: #D9DED3;
+  --line-strong: #738077;
+  --rail: #16202E;
+  --rail-secondary: #C7D2DC;
+  --rail-hover: #22344A;
+  --todo-soft: #EEF0EA;
+  --good: #256B3A;
+  --good-soft: #E6F0E8;
+  --bad: #A4262C;
+  --bad-soft: #F7E8E8;
+  --amber: #8B5805;
+  --disabled-bg: #52627A;
+  --focus: #0E4D64;
+  --radius-panel: 8px;
+  --radius-control: 6px;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+[hidden] { display: none !important; }
+
+html, body { max-width: 100%; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+h1 { font-size: 1.375rem; line-height: 1.25; margin: 0; overflow-wrap: anywhere; }
+h2 { font-size: 1rem; line-height: 1.35; margin: 0; }
+h3 { font-size: 0.875rem; line-height: 1.4; margin: 0; overflow-wrap: anywhere; }
+p { margin: 0; }
+
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap; border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  left: 16px; top: -56px;
+  z-index: 60;
+  min-height: 44px;
+  display: inline-flex; align-items: center;
+  padding: 8px 16px;
+  background: var(--surface); color: var(--accent);
+  border: 1px solid var(--line-strong); border-radius: var(--radius-control);
+  font-weight: 650;
+  transition: top 150ms ease-out;
+}
+.skip-link:focus { top: 16px; }
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.rail :focus-visible,
+.topbar :focus-visible { outline-color: #FFFFFF; }
+.main:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+h2[tabindex="-1"]:focus { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+.topbar {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 56px;
+  padding: 8px 16px;
+  background: var(--rail);
+  color: #FFFFFF;
+}
+.topbar .wordmark { color: #FFFFFF; }
+
+.app-layout {
+  display: grid;
+  grid-template-columns: 272px minmax(0, 1fr);
+  align-items: start;
+  min-height: 100dvh;
+}
+
+.rail {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--rail);
+  color: #FFFFFF;
+  padding: 24px 0 16px;
+  overflow: hidden;
+}
+.rail-head { padding: 0 24px; }
+.wordmark {
+  display: flex; align-items: center; gap: 8px;
+  margin: 0 0 16px;
+  font-size: 1rem; font-weight: 700; line-height: 1.3;
+  color: #FFFFFF;
+}
+.wordmark-mark {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 32px; height: 32px; flex: 0 0 32px;
+  border: 2px solid var(--accent-soft);
+  border-radius: var(--radius-control);
+  font-weight: 700;
+}
+.rail-field { padding: 0 24px; margin-bottom: 16px; }
+.rail-field label { display: block; margin-bottom: 8px; font-size: 0.8125rem; color: var(--rail-secondary); }
+.rail-field input {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  font: inherit; font-size: 1rem;
+  color: var(--ink); background: var(--surface);
+  border: 1px solid var(--line-strong); border-radius: var(--radius-control);
+}
+.rail-footer {
+  padding: 16px 24px 0;
+  margin-top: auto;
+  border-top: 1px solid var(--rail-hover);
+  color: var(--rail-secondary);
+  font-size: 0.8125rem; line-height: 1.45;
+}
+
+#projects-region { display: flex; flex-direction: column; min-height: 0; overflow-y: auto; padding: 0 24px; }
+#project-list {
+  list-style: none;
+  margin: 0; padding: 0;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.rail-item {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 12px 12px 12px 16px;
+  text-align: left;
+  font: inherit;
+  color: #FFFFFF;
+  background: transparent;
+  border: 1px solid transparent;
+  border-left: 3px solid transparent;
+  border-radius: var(--radius-control);
+  cursor: pointer;
+  transition: background-color 150ms ease-out;
+}
+.rail-item:hover { background: var(--rail-hover); }
+.rail-item[aria-current="true"] {
+  background: var(--rail-hover);
+  border-left-color: var(--accent-soft);
+  font-weight: 650;
+}
+.rail-item-name { display: block; font-weight: 650; overflow-wrap: anywhere; }
+.rail-item-meta { display: block; margin-top: 4px; color: var(--rail-secondary); font-size: 0.8125rem; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.progress-track {
+  display: block;
+  height: 6px;
+  margin-top: 8px;
+  background: var(--rail-hover);
+  border: 1px solid var(--rail-secondary);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.progress-fill { display: block; height: 100%; background: var(--accent-soft); border-radius: 2px; }
+
+.rail-state { color: var(--rail-secondary); font-size: 0.875rem; padding: 8px 0; }
+.rail-state strong { color: #FFFFFF; }
+
+.main {
+  min-width: 0;
+  padding: 24px;
+}
+.main-inner { max-width: 1200px; margin: 0 auto; }
+
+.main-header {
+  display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px;
+  padding-bottom: 16px;
+  border-bottom: 2px solid var(--line-strong);
+}
+.main-header-text { flex: 1 1 280px; min-width: 0; }
+.project-select-wrap { display: none; flex: 1 1 100%; }
+.project-select-wrap label { display: block; margin-bottom: 8px; font-weight: 650; }
+.project-description-text { margin-top: 8px; color: var(--ink-2); overflow-wrap: anywhere; }
+.project-meta {
+  margin-top: 8px;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.8125rem;
+}
+
+.meta { color: var(--muted); font-size: 0.8125rem; }
+.save-status { min-height: 1.5em; margin-top: 8px; color: var(--good); font-weight: 650; }
+
+button, input, select, textarea { font: inherit; }
+button { min-height: 44px; cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+
+.btn-primary {
+  padding: 8px 16px;
+  background: var(--accent); color: #FFFFFF;
+  border: 1px solid var(--accent); border-radius: var(--radius-control);
+  font-weight: 650;
+  transition: background-color 150ms ease-out;
+}
+.btn-primary:hover:not(:disabled) { background: var(--accent-strong); border-color: var(--accent-strong); }
+.btn-primary:disabled { background: var(--disabled-bg); border-color: var(--disabled-bg); color: #FFFFFF; }
+
+.btn-secondary {
+  padding: 8px 16px;
+  background: var(--surface); color: var(--ink);
+  border: 1px solid var(--line-strong); border-radius: var(--radius-control);
+  font-weight: 600;
+  transition: background-color 150ms ease-out;
+}
+.btn-secondary:hover:not(:disabled) { background: var(--accent-soft); }
+.btn-secondary:disabled { background: var(--todo-soft); color: var(--ink-2); border-color: var(--line-strong); border-style: dashed; opacity: 0.65; cursor: not-allowed; }
+
+.btn-danger { color: var(--bad); }
+.btn-danger:hover:not(:disabled) { background: var(--bad-soft); }
+.btn-danger-solid { background: var(--bad); border-color: var(--bad); color: #FFFFFF; }
+.btn-danger-solid:hover:not(:disabled) { background: var(--bad); border-color: var(--bad); filter: none; }
+
+.rail-new { width: 100%; margin-bottom: 16px; }
+
+input[type="text"], input[type="search"], select, textarea {
+  min-height: 44px;
+  padding: 8px 12px;
+  font-size: 1rem;
+  color: var(--ink); background: var(--surface);
+  border: 1px solid var(--line-strong); border-radius: var(--radius-control);
+}
+textarea { min-height: 96px; width: 100%; resize: vertical; }
+input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--bad); border-width: 2px; }
+input:disabled, select:disabled, textarea:disabled { background: var(--todo-soft); color: var(--muted); }
+
+.form-panel {
+  margin-top: 16px;
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong); border-radius: var(--radius-panel);
+}
+.form-panel h2 { margin-bottom: 16px; }
+.form-grid { display: flex; flex-direction: column; gap: 16px; }
+.field label { display: block; margin-bottom: 8px; font-weight: 650; }
+.field input, .field select { width: 100%; }
+.form-error {
+  padding: 12px 16px;
+  background: var(--bad-soft); color: var(--bad);
+  border: 1px solid var(--bad); border-radius: var(--radius-control);
+  font-weight: 650;
+}
+.form-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.state-panel {
+  margin-top: 16px;
+  padding: 24px 16px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong); border-radius: var(--radius-panel);
+  text-align: left;
+}
+.state-panel p + p { margin-top: 8px; }
+.state-panel .btn-primary, .state-panel .btn-secondary { margin-top: 16px; }
+.error-panel { background: var(--bad-soft); border-color: var(--bad); }
+.error-panel h2 { color: var(--bad); }
+
+.banner {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin-top: 16px;
+  padding: 12px 16px;
+  background: var(--bad-soft); color: var(--bad);
+  border: 1px solid var(--bad); border-radius: var(--radius-control);
+  font-weight: 650;
+}
+.banner .btn-secondary { min-height: 44px; }
+
+.loading-line { color: var(--ink-2); padding: 16px 0; font-weight: 600; }
+.rail .loading-line { color: var(--rail-secondary); }
+
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px;
+  margin-top: 24px;
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong); border-radius: var(--radius-panel);
+}
+.toolbar .field { flex: 1 1 200px; min-width: 0; }
+.toolbar .field-filter { flex: 0 1 220px; }
+.toolbar label { display: block; margin-bottom: 8px; font-weight: 650; }
+.toolbar select, .toolbar input { width: 100%; }
+.task-count { flex: 1 1 100%; color: var(--ink-2); font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 0.8125rem; }
+
+.summary-strip {
+  display: flex; flex-wrap: wrap;
+  margin-top: 16px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong); border-radius: var(--radius-panel);
+  overflow: hidden;
+}
+.summary-segment {
+  flex: 1 1 160px;
+  min-width: 0;
+  padding: 12px 16px;
+  border-left: 1px solid var(--line);
+}
+.summary-segment:first-child { border-left: 0; }
+.summary-label { display: block; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); }
+.summary-count { display: block; margin-top: 4px; font-size: 1.375rem; line-height: 1.1; font-weight: 700; font-variant-numeric: tabular-nums; font-family: var(--font-mono); }
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+  align-items: start;
+}
+.board-column {
+  background: var(--surface);
+  border: 1px solid var(--line-strong); border-radius: var(--radius-panel);
+  padding: 12px;
+  min-width: 0;
+}
+.column-heading {
+  display: flex; align-items: baseline; gap: 8px;
+  padding: 0 4px 12px;
+  border-bottom: 2px solid var(--line-strong);
+  font-size: 1rem;
+}
+.column-tick { display: inline-block; width: 12px; height: 3px; flex: 0 0 12px; align-self: center; background: var(--muted); }
+.column-todo .column-tick { background: var(--ink-2); }
+.column-in-progress .column-tick { background: var(--accent); }
+.column-done .column-tick { background: var(--good); }
+.column-list { list-style: none; margin: 0; padding: 0; }
+.column-empty { padding: 12px 4px; color: var(--muted); font-size: 0.8125rem; }
+
+.task-card {
+  margin: 0 -12px;
+  padding: 12px;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  box-shadow: none;
+}
+.column-list li:last-child .task-card { border-bottom: 0; }
+.task-title { margin-bottom: 4px; }
+.task-description { color: var(--ink-2); font-size: 0.8125rem; overflow-wrap: anywhere; }
+.task-controls {
+  display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px;
+  margin-top: 12px;
+}
+.task-controls label { flex: 1 1 100%; font-size: 0.8125rem; font-weight: 650; color: var(--ink-2); overflow-wrap: anywhere; }
+.task-controls select { flex: 1 1 120px; min-width: 0; }
+.task-controls .btn-secondary { flex: 0 0 auto; }
+.delete-confirm {
+  margin-top: 12px;
+  padding: 12px;
+  background: var(--bad-soft);
+  border: 1px solid var(--bad); border-radius: var(--radius-control);
+}
+.delete-confirm p { color: var(--bad); font-weight: 650; margin-bottom: 12px; overflow-wrap: anywhere; }
+
+.scrim {
+  position: fixed; inset: 0;
+  z-index: 40;
+  background: rgba(22, 32, 46, 0.48);
+  border: 0; padding: 0;
+}
+
+@media (max-width: 1023px) {
+  .app-layout { grid-template-columns: 64px minmax(0, 1fr); }
+  .rail { padding: 24px 0 16px; }
+  .rail-head { padding: 0 8px; display: flex; justify-content: center; }
+  .rail .rail-text { display: none; }
+  .rail-field, .rail-footer, #project-list { display: none; }
+  #projects-region { padding: 0 8px; overflow: visible; }
+  .wordmark { margin-bottom: 16px; }
+  .rail-new { width: 48px; height: 48px; min-height: 48px; padding: 0; font-size: 1.25rem; }
+  .project-select-wrap { display: block; }
+  .project-select-wrap select { width: 100%; }
+  .board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 767px) {
+  .topbar { display: flex; position: sticky; top: 0; z-index: 30; }
+  .app-layout { display: block; min-height: 0; }
+  .main { padding: 16px; }
+  .rail {
+    position: fixed;
+    left: 0; top: 0;
+    z-index: 50;
+    width: min(84vw, 272px);
+    height: 100dvh;
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition: transform 200ms ease-out;
+    box-shadow: 0 8px 24px rgba(22, 32, 46, 0.18);
+  }
+  .rail.drawer-open { transform: translateX(0); visibility: visible; }
+  .rail-head { padding: 0 24px; display: block; }
+  .rail .rail-text { display: block; }
+  .rail span.rail-text { display: block; }
+  .rail-field { display: block; padding: 0 24px; }
+  .rail-footer { display: block; padding: 16px 24px 0; }
+  #project-list { display: flex; }
+  #projects-region { padding: 0 24px; overflow-y: auto; }
+  .rail-new { width: 100%; height: auto; min-height: 44px; padding: 8px 16px; font-size: inherit; }
+  .project-select-wrap { display: block; }
+  .project-select-wrap select { width: 100%; }
+  .board { grid-template-columns: minmax(0, 1fr); }
+  .toolbar .field, .toolbar .field-filter { flex: 1 1 100%; }
+  .toolbar .btn-primary, .toolbar .btn-secondary { flex: 1 1 100%; }
+  .summary-segment { flex-basis: 40%; }
+  .task-controls select { flex: 1 1 100%; }
+  .task-controls .btn-secondary { flex: 1 1 auto; }
+}
+
+@media (max-width: 480px) {
+  .summary-segment { flex: 1 1 100%; border-left: 0; border-top: 1px solid var(--line); }
+  .summary-segment:first-child { border-top: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<div class="topbar">
+  <p class="wordmark"><span class="wordmark-mark" aria-hidden="true">N</span><span>Northlight Projects</span></p>
+  <button type="button" id="menu-button" class="btn-secondary" aria-expanded="false" aria-controls="project-rail">Menu</button>
+</div>
+
+<button type="button" id="drawer-scrim" class="scrim" aria-label="Close project menu" hidden></button>
+
+<div class="app-layout">
+  <nav id="project-rail" class="rail" aria-label="Projects">
+    <div class="rail-head">
+      <p class="wordmark"><span class="wordmark-mark" aria-hidden="true">N</span><span class="rail-text">Northlight Projects</span></p>
+      <button type="button" id="new-project-button" class="btn-primary rail-new" aria-label="New project"><span class="rail-text"><span aria-hidden="true">+&nbsp;</span>New project</span><span aria-hidden="true" class="rail-icon-only sr-only">New project</span></button>
+    </div>
+    <div class="rail-field">
+      <label for="project-search">Search projects</label>
+      <input type="search" id="project-search" name="q" autocomplete="off" placeholder="Search projects…">
+    </div>
+    <div id="projects-region" aria-busy="true">
+      <p id="projects-loading" class="loading-line" role="status">Loading projects…</p>
+      <div id="projects-banner" class="banner" role="alert" hidden>
+        <span id="projects-banner-message"></span>
+        <button type="button" id="projects-banner-retry" class="btn-secondary">Retry</button>
+      </div>
+      <div id="projects-initial-error" class="state-panel error-panel" role="alert" hidden>
+        <h2>Couldn’t load projects</h2>
+        <p id="projects-initial-error-message"></p>
+        <button type="button" id="projects-retry" class="btn-primary">Retry</button>
+      </div>
+      <ul id="project-list" hidden></ul>
+      <p id="projects-empty" class="rail-state" hidden><strong>No projects yet.</strong> Create your first project to start tracking tasks.</p>
+      <p id="projects-noresults" class="rail-state" hidden><strong>No projects match your search.</strong> Try a different search.</p>
+    </div>
+    <p class="rail-footer rail-text">Fixture — project data is stored by the local server.</p>
+  </nav>
+
+  <main id="main" class="main" tabindex="-1">
+    <div class="main-inner">
+      <header class="main-header">
+        <div class="project-select-wrap">
+          <label for="project-select">Project</label>
+          <select id="project-select"></select>
+        </div>
+        <div class="main-header-text">
+          <h1 id="project-title">Northlight Projects</h1>
+          <p id="project-description-text" class="project-description-text"></p>
+          <p id="project-meta" class="project-meta"></p>
+        </div>
+        <button type="button" id="edit-project-button" class="btn-secondary" disabled>Edit project</button>
+      </header>
+
+      <p id="save-status" class="save-status" role="status" aria-live="polite"></p>
+
+      <section id="project-form-panel" class="form-panel" aria-labelledby="project-form-heading" hidden>
+        <h2 id="project-form-heading" tabindex="-1">Create project</h2>
+        <form id="project-form" novalidate>
+          <p id="project-form-error" class="form-error" role="alert" hidden></p>
+          <div class="form-grid">
+            <div class="field">
+              <label for="project-name">Name (required)</label>
+              <input type="text" id="project-name" name="name" maxlength="200" autocomplete="off" required>
+            </div>
+            <div class="field">
+              <label for="project-description">Description (optional)</label>
+              <textarea id="project-description" name="description" maxlength="2000"></textarea>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn-primary">Save project</button>
+              <button type="button" id="project-cancel" class="btn-secondary">Cancel</button>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <section id="task-form-panel" class="form-panel" aria-labelledby="task-form-heading" hidden>
+        <h2 id="task-form-heading" tabindex="-1">Create task</h2>
+        <form id="task-form" novalidate>
+          <p id="task-form-error" class="form-error" role="alert" hidden></p>
+          <div class="form-grid">
+            <div class="field">
+              <label for="task-title">Title (required)</label>
+              <input type="text" id="task-title" name="title" maxlength="200" autocomplete="off" required>
+            </div>
+            <div class="field">
+              <label for="task-description">Description (optional)</label>
+              <textarea id="task-description" name="description" maxlength="2000"></textarea>
+            </div>
+            <div class="field">
+              <label for="task-status">Status</label>
+              <select id="task-status" name="status">
+                <option value="todo" selected>To do</option>
+                <option value="in-progress">In progress</option>
+                <option value="done">Done</option>
+              </select>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn-primary">Save task</button>
+              <button type="button" id="task-cancel" class="btn-secondary">Cancel</button>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <section id="no-project-panel" class="state-panel" aria-labelledby="no-project-heading" hidden>
+        <h2 id="no-project-heading">No project selected</h2>
+        <p>Create your first project to start tracking tasks.</p>
+        <button type="button" id="no-project-create" class="btn-primary">New project</button>
+      </section>
+
+      <div id="board-area" hidden>
+        <div class="toolbar" id="task-toolbar">
+          <div class="field">
+            <label for="task-search">Search tasks</label>
+            <input type="search" id="task-search" name="q" autocomplete="off" placeholder="Search tasks…">
+          </div>
+          <div class="field field-filter">
+            <label for="task-status-filter">Status filter</label>
+            <select id="task-status-filter" name="status">
+              <option value="" selected>All statuses</option>
+              <option value="todo">To do</option>
+              <option value="in-progress">In progress</option>
+              <option value="done">Done</option>
+            </select>
+          </div>
+          <button type="button" id="clear-filters" class="btn-secondary" disabled hidden>Clear filters</button>
+          <button type="button" id="new-task-button" class="btn-primary">New task</button>
+          <p id="task-count" class="task-count" role="status"></p>
+        </div>
+
+        <div id="tasks-banner" class="banner" role="alert" hidden>
+          <span id="tasks-banner-message"></span>
+          <button type="button" id="tasks-banner-retry" class="btn-secondary">Retry</button>
+        </div>
+
+        <section aria-labelledby="summary-heading">
+          <h2 id="summary-heading" class="sr-only">Task summary for selected project</h2>
+          <div class="summary-strip">
+            <div class="summary-segment"><span class="summary-label">To do</span><span class="summary-count" id="summary-todo">0</span></div>
+            <div class="summary-segment"><span class="summary-label">In progress</span><span class="summary-count" id="summary-in-progress">0</span></div>
+            <div class="summary-segment"><span class="summary-label">Done</span><span class="summary-count" id="summary-done">0</span></div>
+          </div>
+        </section>
+
+        <div id="tasks-region" aria-busy="true">
+          <p id="tasks-loading" class="loading-line" role="status" hidden>Loading tasks…</p>
+          <div id="tasks-initial-error" class="state-panel error-panel" role="alert" hidden>
+            <h2>Couldn’t load tasks</h2>
+            <p id="tasks-initial-error-message"></p>
+            <button type="button" id="tasks-retry" class="btn-primary">Retry</button>
+          </div>
+          <p id="tasks-empty" class="state-panel" hidden><strong>No tasks yet.</strong> Add your first task with the New task button.</p>
+          <div id="tasks-noresults" class="state-panel" hidden>
+            <h2>No tasks match your filters</h2>
+            <p>No tasks match your search or status filter.</p>
+            <button type="button" id="noresults-clear" class="btn-secondary">Clear filters</button>
+          </div>
+
+          <div id="board" class="board" hidden>
+            <section class="board-column column-todo" aria-labelledby="heading-todo">
+              <h2 id="heading-todo" class="column-heading"><span class="column-tick" aria-hidden="true"></span><span id="heading-text-todo">To do (0)</span></h2>
+              <ul id="list-todo" class="column-list"></ul>
+              <p id="column-empty-todo" class="column-empty">No to do tasks.</p>
+            </section>
+            <section class="board-column column-in-progress" aria-labelledby="heading-in-progress">
+              <h2 id="heading-in-progress" class="column-heading"><span class="column-tick" aria-hidden="true"></span><span id="heading-text-in-progress">In progress (0)</span></h2>
+              <ul id="list-in-progress" class="column-list"></ul>
+              <p id="column-empty-in-progress" class="column-empty">No in progress tasks.</p>
+            </section>
+            <section class="board-column column-done" aria-labelledby="heading-done">
+              <h2 id="heading-done" class="column-heading"><span class="column-tick" aria-hidden="true"></span><span id="heading-text-done">Done (0)</span></h2>
+              <ul id="list-done" class="column-list"></ul>
+              <p id="column-empty-done" class="column-empty">No done tasks.</p>
+            </section>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var STATUS_VALUES = ["todo", "in-progress", "done"];
+  var STATUS_LABELS = { "todo": "To do", "in-progress": "In progress", "done": "Done" };
+
+  function $(id) { return document.getElementById(id); }
+
+  var projectList = $("project-list");
+  var projectsRegion = $("projects-region");
+  var projectsLoading = $("projects-loading");
+  var projectsBanner = $("projects-banner");
+  var projectsBannerMessage = $("projects-banner-message");
+  var projectsInitialError = $("projects-initial-error");
+  var projectsInitialErrorMessage = $("projects-initial-error-message");
+  var projectsEmpty = $("projects-empty");
+  var projectsNoResults = $("projects-noresults");
+  var projectSearchInput = $("project-search");
+  var projectSelect = $("project-select");
+  var projectTitle = $("project-title");
+  var projectMeta = $("project-meta");
+  var projectDescriptionText = $("project-description-text");
+  var editProjectButton = $("edit-project-button");
+  var saveStatus = $("save-status");
+  var noProjectPanel = $("no-project-panel");
+  var boardArea = $("board-area");
+  var taskSearchInput = $("task-search");
+  var taskStatusFilter = $("task-status-filter");
+  var taskCountLine = $("task-count");
+  var clearFiltersButton = $("clear-filters");
+  var newTaskButton = $("new-task-button");
+  var tasksRegion = $("tasks-region");
+  var tasksLoading = $("tasks-loading");
+  var tasksBanner = $("tasks-banner");
+  var tasksBannerMessage = $("tasks-banner-message");
+  var tasksInitialError = $("tasks-initial-error");
+  var tasksInitialErrorMessage = $("tasks-initial-error-message");
+  var tasksEmpty = $("tasks-empty");
+  var tasksNoResults = $("tasks-noresults");
+  var noResultsClearButton = $("noresults-clear");
+  var board = $("board");
+
+  var projectFormPanel = $("project-form-panel");
+  var projectFormHeading = $("project-form-heading");
+  var projectForm = $("project-form");
+  var projectNameInput = $("project-name");
+  var projectDescriptionInput = $("project-description");
+  var projectFormError = $("project-form-error");
+
+  var taskFormPanel = $("task-form-panel");
+  var taskFormHeading = $("task-form-heading");
+  var taskForm = $("task-form");
+  var taskTitleInput = $("task-title");
+  var taskDescriptionInput = $("task-description");
+  var taskStatusInput = $("task-status");
+  var taskFormError = $("task-form-error");
+
+  var menuButton = $("menu-button");
+  var rail = $("project-rail");
+  var scrim = $("drawer-scrim");
+
+  var projects = [];
+  var selectedProjectId = null;
+  var selectedProject = null;
+  var tasks = [];
+  var projectSearch = "";
+  var taskSearch = "";
+  var statusFilter = "";
+
+  var projectsLoadedOnce = false;
+  var tasksLoadedOnce = false;
+  var projectsLoadingFlag = false;
+  var tasksLoadingFlag = false;
+  var projectsErrorMessage = null;
+  var tasksErrorMessage = null;
+
+  var projectsSeq = 0;
+  var tasksSeq = 0;
+  var projectSearchTimer = null;
+  var taskSearchTimer = null;
+
+  var projectFormMode = "create";
+  var projectFormInvoker = null;
+  var taskFormMode = "create";
+  var taskFormInvoker = null;
+  var editingTaskId = null;
+  var pendingDeleteTaskId = null;
+
+  function announce(message) {
+    saveStatus.textContent = "";
+    window.setTimeout(function () { saveStatus.textContent = message; }, 30);
+  }
+
+  function apiError(prefix, err) {
+    var message = (err && err.message) ? err.message : (prefix + ".");
+    return new Error(prefix + ": " + message);
+  }
+
+  function fetchJson(path, options) {
+    var opts = options || {};
+    opts.headers = Object.assign({ "Accept": "application/json" }, opts.headers || {});
+    return fetch(path, opts).then(function (response) {
+      return response.json().then(function (data) {
+        if (!response.ok) {
+          var serverMessage = (data && typeof data.error === "string" && data.error) ? data.error : ("status " + response.status);
+          var err = new Error(serverMessage);
+          err.status = response.status;
+          throw err;
+        }
+        return data;
+      }, function () {
+        throw new Error("unexpected (non-JSON) response, status " + response.status);
+      });
+    }, function () {
+      throw new Error("network failure — the server could not be reached");
+    });
+  }
+
+  function projectsPath() {
+    var q = projectSearch.trim();
+    return q ? "/api/projects?q=" + encodeURIComponent(q) : "/api/projects";
+  }
+
+  function tasksPath() {
+    var params = [];
+    var q = taskSearch.trim();
+    if (q) params.push("q=" + encodeURIComponent(q));
+    if (statusFilter) params.push("status=" + encodeURIComponent(statusFilter));
+    var base = "/api/projects/" + encodeURIComponent(String(selectedProjectId)) + "/tasks";
+    return params.length ? base + "?" + params.join("&") : base;
+  }
+
+  function taskFilterActive() {
+    return Boolean(taskSearch.trim() || statusFilter);
+  }
+
+  function countsOf(project) {
+    var c = project && project.taskCounts ? project.taskCounts : {};
+    return {
+      total: typeof c.total === "number" ? c.total : 0,
+      todo: typeof c.todo === "number" ? c.todo : 0,
+      "in-progress": typeof c["in-progress"] === "number" ? c["in-progress"] : 0,
+      done: typeof c.done === "number" ? c.done : 0
+    };
+  }
+
+  function taskWord(count) { return count === 1 ? "task" : "tasks"; }
+
+  function progressText(project) {
+    var c = countsOf(project);
+    if (c.total === 0) return "No tasks yet";
+    var pct = Math.round((c.done / c.total) * 100);
+    return c.done + " of " + c.total + " " + taskWord(c.total) + " done (" + pct + "%)";
+  }
+
+  function setHidden(el, hidden) { el.hidden = hidden; }
+
+  function renderProjects() {
+    var initialLoading = projectsLoadingFlag && !projectsLoadedOnce;
+    var initialError = !projectsLoadingFlag && projectsErrorMessage && !projectsLoadedOnce;
+    projectsRegion.setAttribute("aria-busy", projectsLoadingFlag ? "true" : "false");
+    setHidden(projectsLoading, !initialLoading);
+    setHidden(projectsInitialError, !initialError);
+    if (initialError) projectsInitialErrorMessage.textContent = "Couldn't load projects. " + projectsErrorMessage;
+    var refreshError = !initialLoading && !initialError && projectsErrorMessage && projectsLoadedOnce;
+    setHidden(projectsBanner, !refreshError);
+    if (refreshError) projectsBannerMessage.textContent = projectsErrorMessage;
+
+    var hasProjects = projects.length > 0;
+    var showEmpty = !initialLoading && !initialError && projectsLoadedOnce && !hasProjects && !projectSearch.trim();
+    var showNoResults = !initialLoading && !initialError && projectsLoadedOnce && !hasProjects && Boolean(projectSearch.trim());
+    setHidden(projectsEmpty, !showEmpty);
+    setHidden(projectsNoResults, !showNoResults);
+    projectList.textContent = "";
+    setHidden(projectList, initialLoading || initialError || !hasProjects);
+
+    projects.forEach(function (project) {
+      var li = document.createElement("li");
+      var button = document.createElement("button");
+      button.type = "button";
+      button.className = "rail-item";
+      var isSelected = selectedProjectId !== null && Number(project.id) === Number(selectedProjectId);
+      if (isSelected) button.setAttribute("aria-current", "true");
+      button.dataset.projectId = String(project.id);
+      button.setAttribute("aria-label", project.name + ". " + progressText(project) + (isSelected ? ". Selected project" : ""));
+
+      var nameSpan = document.createElement("span");
+      nameSpan.className = "rail-item-name";
+      nameSpan.textContent = project.name;
+      var metaSpan = document.createElement("span");
+      metaSpan.className = "rail-item-meta rail-text";
+      metaSpan.textContent = progressText(project);
+      var track = document.createElement("span");
+      track.className = "progress-track rail-text";
+      track.setAttribute("aria-hidden", "true");
+      var fill = document.createElement("span");
+      fill.className = "progress-fill";
+      var c = countsOf(project);
+      var pct = c.total === 0 ? 0 : Math.round((c.done / c.total) * 100);
+      fill.style.width = pct + "%";
+      track.appendChild(fill);
+
+      button.appendChild(nameSpan);
+      button.appendChild(document.createTextNode(" "));
+      button.appendChild(metaSpan);
+      button.appendChild(track);
+      button.addEventListener("click", function () {
+        selectProject(Number(project.id), true);
+        closeDrawer(true);
+      });
+      li.appendChild(button);
+      projectList.appendChild(li);
+    });
+
+    renderProjectSelect();
+  }
+
+  function renderProjectSelect() {
+    var previous = projectSelect.value;
+    projectSelect.textContent = "";
+    if (projects.length === 0) {
+      var placeholder = document.createElement("option");
+      placeholder.value = "";
+      placeholder.textContent = "No projects";
+      projectSelect.appendChild(placeholder);
+      projectSelect.disabled = true;
+    } else {
+      projects.forEach(function (project) {
+        var option = document.createElement("option");
+        option.value = String(project.id);
+        option.textContent = project.name;
+        projectSelect.appendChild(option);
+      });
+      projectSelect.disabled = projectsLoadingFlag && !projectsLoadedOnce;
+    }
+    if (selectedProjectId !== null) {
+      projectSelect.value = String(selectedProjectId);
+    } else if (previous) {
+      projectSelect.value = previous;
+    }
+  }
+
+  function renderHeader() {
+    var hasSelection = Boolean(selectedProject);
+    editProjectButton.disabled = !hasSelection;
+    if (!hasSelection) {
+      projectTitle.textContent = "Northlight Projects";
+      projectMeta.textContent = "";
+      projectDescriptionText.textContent = "";
+      $("summary-todo").textContent = "0";
+      $("summary-in-progress").textContent = "0";
+      $("summary-done").textContent = "0";
+    } else {
+      var c = countsOf(selectedProject);
+      projectTitle.textContent = selectedProject.name;
+      projectMeta.textContent = c.total + " " + taskWord(c.total) + ": " + c.todo + " to do, " + c["in-progress"] + " in progress, " + c.done + " done";
+      projectDescriptionText.textContent = selectedProject.description || "";
+      $("summary-todo").textContent = String(c.todo);
+      $("summary-in-progress").textContent = String(c["in-progress"]);
+      $("summary-done").textContent = String(c.done);
+    }
+    setHidden(noProjectPanel, hasSelection || !projectsLoadedOnce || projectsLoadingFlag);
+    setHidden(boardArea, !hasSelection);
+    newTaskButton.disabled = !hasSelection;
+  }
+
+  function columnEmptyText(status) {
+    if (taskFilterActive()) return "No matching tasks in this column.";
+    if (status === "todo") return "No to do tasks.";
+    if (status === "in-progress") return "No in progress tasks.";
+    return "No done tasks.";
+  }
+
+  function renderTasks() {
+    var hasSelection = Boolean(selectedProject);
+    var initialLoading = tasksLoadingFlag && !tasksLoadedOnce;
+    var initialError = !tasksLoadingFlag && tasksErrorMessage && !tasksLoadedOnce && hasSelection;
+    tasksRegion.setAttribute("aria-busy", tasksLoadingFlag ? "true" : "false");
+    setHidden(tasksLoading, !initialLoading);
+    setHidden(tasksInitialError, !initialError);
+    if (initialError) tasksInitialErrorMessage.textContent = "Couldn't load tasks. " + tasksErrorMessage;
+    var refreshError = !initialLoading && !initialError && tasksErrorMessage && tasksLoadedOnce;
+    setHidden(tasksBanner, !refreshError);
+    if (refreshError) tasksBannerMessage.textContent = tasksErrorMessage;
+
+    var showEmpty = hasSelection && !initialLoading && !initialError && tasksLoadedOnce && tasks.length === 0 && !taskFilterActive();
+    var showNoResults = hasSelection && !initialLoading && !initialError && tasksLoadedOnce && tasks.length === 0 && taskFilterActive();
+    setHidden(tasksEmpty, !showEmpty);
+    setHidden(tasksNoResults, !showNoResults);
+    var showBoard = hasSelection && !initialLoading && !initialError && tasksLoadedOnce && tasks.length > 0;
+    setHidden(board, !showBoard);
+
+    var visibleCount = tasks.length;
+    STATUS_VALUES.forEach(function (status) {
+      var listEl = $("list-" + status);
+      var emptyEl = $("column-empty-" + status);
+      var headingEl = $("heading-text-" + status);
+      var inColumn = tasks.filter(function (t) { return t.status === status; });
+      headingEl.textContent = STATUS_LABELS[status] + " (" + inColumn.length + ")";
+      listEl.textContent = "";
+      inColumn.forEach(function (task) { listEl.appendChild(buildTaskCard(task)); });
+      setHidden(emptyEl, inColumn.length !== 0);
+      if (inColumn.length === 0) emptyEl.textContent = columnEmptyText(status);
+    });
+
+    var totalForCount = selectedProject ? countsOf(selectedProject).total : visibleCount;
+    if (hasSelection && tasksLoadedOnce && !tasksLoadingFlag) {
+      taskCountLine.textContent = taskFilterActive()
+        ? "Showing " + visibleCount + " of " + totalForCount + " " + taskWord(totalForCount)
+        : "Showing " + visibleCount + " " + taskWord(visibleCount);
+    } else if (tasksLoadingFlag) {
+      taskCountLine.textContent = "Loading tasks…";
+    } else {
+      taskCountLine.textContent = "";
+    }
+
+    var filtersActive = taskFilterActive();
+    clearFiltersButton.disabled = !filtersActive;
+    setHidden(clearFiltersButton, !filtersActive);
+    var controlsDisabled = !hasSelection || initialLoading;
+    taskSearchInput.disabled = controlsDisabled;
+    taskStatusFilter.disabled = controlsDisabled;
+
+    renderHeaderSelectionOnly();
+  }
+
+  function renderHeaderSelectionOnly() {
+    if (selectedProject) {
+      var c = countsOf(selectedProject);
+      $("summary-todo").textContent = String(c.todo);
+      $("summary-in-progress").textContent = String(c["in-progress"]);
+      $("summary-done").textContent = String(c.done);
+    }
+  }
+
+  function buildTaskCard(task) {
+    var li = document.createElement("li");
+    var article = document.createElement("article");
+    article.className = "task-card";
+    var headingId = "task-title-" + task.id;
+    article.setAttribute("aria-labelledby", headingId);
+
+    var heading = document.createElement("h3");
+    heading.className = "task-title";
+    heading.id = headingId;
+    heading.textContent = task.title;
+    article.appendChild(heading);
+
+    if (task.description) {
+      var desc = document.createElement("p");
+      desc.className = "task-description";
+      desc.textContent = task.description;
+      article.appendChild(desc);
+    }
+
+    var controls = document.createElement("div");
+    controls.className = "task-controls";
+
+    var label = document.createElement("label");
+    label.htmlFor = "task-status-" + task.id;
+    label.appendChild(document.createTextNode("Status for "));
+    var srTitle = document.createElement("span");
+    srTitle.className = "sr-only";
+    srTitle.textContent = task.title;
+    label.appendChild(srTitle);
+
+    var select = document.createElement("select");
+    select.id = "task-status-" + task.id;
+    select.dataset.taskId = String(task.id);
+    select.dataset.action = "status";
+    select.setAttribute("aria-label", "Status for " + task.title);
+    STATUS_VALUES.forEach(function (value) {
+      var option = document.createElement("option");
+      option.value = value;
+      option.textContent = STATUS_LABELS[value];
+      if (value === task.status) option.selected = true;
+      select.appendChild(option);
+    });
+
+    var editButton = document.createElement("button");
+    editButton.type = "button";
+    editButton.className = "btn-secondary";
+    editButton.textContent = "Edit";
+    editButton.dataset.taskId = String(task.id);
+    editButton.dataset.action = "edit";
+    editButton.setAttribute("aria-label", "Edit task: " + task.title);
+
+    var deleteButton = document.createElement("button");
+    deleteButton.type = "button";
+    deleteButton.className = "btn-secondary btn-danger";
+    deleteButton.textContent = "Delete";
+    deleteButton.dataset.taskId = String(task.id);
+    deleteButton.dataset.action = "delete";
+    deleteButton.setAttribute("aria-label", "Delete task: " + task.title);
+
+    controls.appendChild(label);
+    controls.appendChild(select);
+    controls.appendChild(editButton);
+    controls.appendChild(deleteButton);
+    article.appendChild(controls);
+
+    var confirmBox = document.createElement("div");
+    confirmBox.className = "delete-confirm";
+    confirmBox.hidden = pendingDeleteTaskId !== Number(task.id);
+    var confirmText = document.createElement("p");
+    confirmText.textContent = "Delete \u201C" + task.title + "\u201D? This cannot be undone.";
+    var confirmButton = document.createElement("button");
+    confirmButton.type = "button";
+    confirmButton.className = "btn-primary btn-danger-solid";
+    confirmButton.textContent = "Confirm delete";
+    confirmButton.dataset.taskId = String(task.id);
+    confirmButton.dataset.action = "confirm-delete";
+    confirmButton.setAttribute("aria-label", "Confirm delete task: " + task.title);
+    var cancelButton = document.createElement("button");
+    cancelButton.type = "button";
+    cancelButton.className = "btn-secondary";
+    cancelButton.textContent = "Cancel";
+    cancelButton.dataset.taskId = String(task.id);
+    cancelButton.dataset.action = "cancel-delete";
+    cancelButton.setAttribute("aria-label", "Cancel deleting task: " + task.title);
+    confirmBox.appendChild(confirmText);
+    confirmBox.appendChild(confirmButton);
+    confirmBox.appendChild(document.createTextNode(" "));
+    confirmBox.appendChild(cancelButton);
+    article.appendChild(confirmBox);
+
+    li.appendChild(article);
+    return li;
+  }
+
+  function focusTaskControl(taskId, action) {
+    var selector = '[data-task-id="' + String(taskId) + '"][data-action="' + action + '"]';
+    var target = board.querySelector(selector);
+    if (target) target.focus();
+  }
+
+  function loadProjects(options) {
+    var opts = options || {};
+    var seq = ++projectsSeq;
+    projectsLoadingFlag = true;
+    renderProjects();
+    return fetchJson(projectsPath())
+      .then(function (data) {
+        if (seq !== projectsSeq) return data;
+        if (!Array.isArray(data)) throw new Error("unexpected response");
+        projects = data;
+        projectsLoadedOnce = true;
+        projectsLoadingFlag = false;
+        if (!opts.preserveError) projectsErrorMessage = null;
+        renderProjects();
+        if (!opts.skipAutoSelect && selectedProjectId === null && projects.length > 0) {
+          selectProject(Number(projects[0].id), false);
+        } else if (selectedProjectId !== null) {
+          var match = projects.filter(function (p) { return Number(p.id) === Number(selectedProjectId); })[0];
+          if (match) {
+            selectedProject = match;
+            renderHeader();
+          }
+        } else {
+          renderHeader();
+        }
+        return data;
+      })
+      .catch(function (err) {
+        if (seq !== projectsSeq) return null;
+        projectsLoadingFlag = false;
+        projectsErrorMessage = err.message || "Failed to load projects.";
+        renderProjects();
+        renderHeader();
+        return null;
+      });
+  }
+
+  function loadTasks(options) {
+    var opts = options || {};
+    if (!selectedProjectId) return Promise.resolve(null);
+    var seq = ++tasksSeq;
+    var forProjectId = selectedProjectId;
+    tasksLoadingFlag = true;
+    renderTasks();
+    return fetchJson(tasksPath())
+      .then(function (data) {
+        if (seq !== tasksSeq || Number(forProjectId) !== Number(selectedProjectId)) return data;
+        if (!Array.isArray(data)) throw new Error("unexpected response");
+        tasks = data;
+        tasksLoadedOnce = true;
+        tasksLoadingFlag = false;
+        if (!opts.preserveError) tasksErrorMessage = null;
+        renderTasks();
+        if (opts.focusTaskId) focusTaskControl(opts.focusTaskId, opts.focusAction || "status");
+        return data;
+      })
+      .catch(function (err) {
+        if (seq !== tasksSeq) return null;
+        tasksLoadingFlag = false;
+        tasksErrorMessage = err.message || "Failed to load tasks.";
+        tasksLoadedOnce = tasksLoadedOnce;
+        renderTasks();
+        if (opts.focusTaskId) focusTaskControl(opts.focusTaskId, opts.focusAction || "status");
+        return null;
+      });
+  }
+
+  function refreshSelectedProject(focusTaskId) {
+    if (!selectedProjectId) return Promise.resolve(null);
+    return fetchJson("/api/projects/" + encodeURIComponent(String(selectedProjectId)))
+      .then(function (project) {
+        selectedProject = project;
+        var idx = -1;
+        projects.forEach(function (p, i) { if (Number(p.id) === Number(project.id)) idx = i; });
+        if (idx >= 0) projects[idx] = project;
+        renderProjects();
+        renderHeader();
+        return project;
+      })
+      .catch(function () { return null; })
+      .then(function () { return loadTasks({ focusTaskId: focusTaskId || null }); });
+  }
+
+  function selectProject(id, announceSelection) {
+    selectedProjectId = id;
+    selectedProject = null;
+    tasks = [];
+    tasksLoadedOnce = false;
+    tasksErrorMessage = null;
+    tasksLoadingFlag = false;
+    pendingDeleteTaskId = null;
+    closeTaskForm(false);
+    renderProjects();
+    renderHeader();
+    renderTasks();
+    var projectPromise = fetchJson("/api/projects/" + encodeURIComponent(String(id)))
+      .then(function (project) {
+        if (Number(selectedProjectId) !== Number(id)) return project;
+        selectedProject = project;
+        var idx = -1;
+        projects.forEach(function (p, i) { if (Number(p.id) === Number(project.id)) idx = i; });
+        if (idx >= 0) projects[idx] = project;
+        renderProjects();
+        renderHeader();
+        if (announceSelection) announce("Selected project: " + project.name);
+        return project;
+      })
+      .catch(function (err) {
+        if (Number(selectedProjectId) !== Number(id)) return null;
+        tasksErrorMessage = err.message || "Failed to load project.";
+        var known = null;
+        projects.forEach(function (p) { if (Number(p.id) === Number(id)) known = p; });
+        if (known) { selectedProject = known; renderHeader(); }
+        renderTasks();
+        return null;
+      });
+    var tasksPromise = loadTasks();
+    return Promise.all([projectPromise, tasksPromise]);
+  }
+
+  function clearProjectFormError() {
+    projectFormError.textContent = "";
+    projectFormError.hidden = true;
+    projectNameInput.removeAttribute("aria-invalid");
+    projectNameInput.removeAttribute("aria-describedby");
+    projectDescriptionInput.removeAttribute("aria-invalid");
+    projectDescriptionInput.removeAttribute("aria-describedby");
+  }
+
+  function showProjectFormError(message, field) {
+    projectFormError.textContent = message;
+    projectFormError.hidden = false;
+    if (field) {
+      field.setAttribute("aria-invalid", "true");
+      field.setAttribute("aria-describedby", "project-form-error");
+      field.focus();
+    }
+  }
+
+  function clearTaskFormError() {
+    taskFormError.textContent = "";
+    taskFormError.hidden = true;
+    taskTitleInput.removeAttribute("aria-invalid");
+    taskTitleInput.removeAttribute("aria-describedby");
+    taskDescriptionInput.removeAttribute("aria-invalid");
+    taskDescriptionInput.removeAttribute("aria-describedby");
+    taskStatusInput.removeAttribute("aria-invalid");
+    taskStatusInput.removeAttribute("aria-describedby");
+  }
+
+  function showTaskFormError(message, field) {
+    taskFormError.textContent = message;
+    taskFormError.hidden = false;
+    if (field) {
+      field.setAttribute("aria-invalid", "true");
+      field.setAttribute("aria-describedby", "task-form-error");
+      field.focus();
+    }
+  }
+
+  function validateProjectForm() {
+    var name = projectNameInput.value.trim();
+    var description = projectDescriptionInput.value.trim();
+    if (!name) { showProjectFormError("Name is required.", projectNameInput); return null; }
+    if (name.length > 200) { showProjectFormError("Name must be at most 200 characters.", projectNameInput); return null; }
+    if (description.length > 2000) { showProjectFormError("Description must be at most 2000 characters.", projectDescriptionInput); return null; }
+    return { name: name, description: description };
+  }
+
+  function validateTaskForm() {
+    var title = taskTitleInput.value.trim();
+    var description = taskDescriptionInput.value.trim();
+    var status = taskStatusInput.value;
+    if (!title) { showTaskFormError("Title is required.", taskTitleInput); return null; }
+    if (title.length > 200) { showTaskFormError("Title must be at most 200 characters.", taskTitleInput); return null; }
+    if (description.length > 2000) { showTaskFormError("Description must be at most 2000 characters.", taskDescriptionInput); return null; }
+    if (STATUS_VALUES.indexOf(status) === -1) { showTaskFormError("Status must be one of: todo, in-progress, done.", taskStatusInput); return null; }
+    return { title: title, description: description, status: status };
+  }
+
+  function openProjectForm(mode, invoker) {
+    projectFormMode = mode;
+    projectFormInvoker = invoker || null;
+    clearProjectFormError();
+    if (mode === "edit" && selectedProject) {
+      projectFormHeading.textContent = "Edit project";
+      projectNameInput.value = selectedProject.name || "";
+      projectDescriptionInput.value = selectedProject.description || "";
+    } else {
+      projectFormHeading.textContent = "Create project";
+      projectNameInput.value = "";
+      projectDescriptionInput.value = "";
+    }
+    projectFormPanel.hidden = false;
+    projectFormHeading.focus();
+  }
+
+  function closeProjectForm(returnFocus) {
+    projectFormPanel.hidden = true;
+    clearProjectFormError();
+    if (returnFocus && projectFormInvoker) projectFormInvoker.focus();
+    projectFormInvoker = null;
+  }
+
+  function openTaskForm(mode, invoker, task) {
+    taskFormMode = mode;
+    taskFormInvoker = invoker || null;
+    editingTaskId = task ? Number(task.id) : null;
+    clearTaskFormError();
+    if (mode === "edit" && task) {
+      taskFormHeading.textContent = "Edit task";
+      taskTitleInput.value = task.title || "";
+      taskDescriptionInput.value = task.description || "";
+      taskStatusInput.value = task.status || "todo";
+    } else {
+      taskFormHeading.textContent = "Create task";
+      taskTitleInput.value = "";
+      taskDescriptionInput.value = "";
+      taskStatusInput.value = "todo";
+    }
+    taskFormPanel.hidden = false;
+    taskFormHeading.focus();
+  }
+
+  function closeTaskForm(returnFocus) {
+    var wasOpen = !taskFormPanel.hidden;
+    taskFormPanel.hidden = true;
+    clearTaskFormError();
+    editingTaskId = null;
+    if (returnFocus && wasOpen && taskFormInvoker) taskFormInvoker.focus();
+    taskFormInvoker = null;
+  }
+
+  projectNameInput.addEventListener("input", clearProjectFormError);
+  projectDescriptionInput.addEventListener("input", clearProjectFormError);
+  taskTitleInput.addEventListener("input", clearTaskFormError);
+  taskDescriptionInput.addEventListener("input", clearTaskFormError);
+  taskStatusInput.addEventListener("change", clearTaskFormError);
+
+  $("new-project-button").addEventListener("click", function (event) { openProjectForm("create", event.currentTarget); });
+  $("no-project-create").addEventListener("click", function (event) { openProjectForm("create", event.currentTarget); });
+  editProjectButton.addEventListener("click", function (event) { if (selectedProject) openProjectForm("edit", event.currentTarget); });
+  $("project-cancel").addEventListener("click", function () { closeProjectForm(true); });
+
+  newTaskButton.addEventListener("click", function (event) { if (selectedProjectId) openTaskForm("create", event.currentTarget, null); });
+  $("task-cancel").addEventListener("click", function () { closeTaskForm(true); });
+
+  projectForm.addEventListener("submit", function (event) {
+    event.preventDefault();
+    var values = validateProjectForm();
+    if (!values) return;
+    clearProjectFormError();
+    var isCreate = projectFormMode === "create";
+    var path = isCreate
+      ? "/api/projects"
+      : "/api/projects/" + encodeURIComponent(String(selectedProjectId));
+    fetchJson(path, {
+      method: isCreate ? "POST" : "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(values)
+    }).then(function (project) {
+      var invoker = projectFormInvoker;
+      projectFormPanel.hidden = true;
+      clearProjectFormError();
+      projectFormInvoker = null;
+      if (isCreate) {
+        projectSearch = "";
+        projectSearchInput.value = "";
+        selectedProjectId = Number(project.id);
+        selectedProject = project;
+        announce("Project created: " + project.name);
+        return loadProjects({ skipAutoSelect: true }).then(function () {
+          return selectProject(Number(project.id), false);
+        }).then(function () {
+          if (invoker) invoker.focus();
+          announce("Project created: " + project.name);
+        });
+      }
+      selectedProject = project;
+      announce("Project updated: " + project.name);
+      return loadProjects({ skipAutoSelect: true }).then(function () {
+        renderHeader();
+        if (invoker && !invoker.disabled) invoker.focus(); else editProjectButton.focus();
+      });
+    }).catch(function (err) {
+      showProjectFormError(err.message || "Failed to save project.", null);
+      projectNameInput.focus();
+    });
+  });
+
+  taskForm.addEventListener("submit", function (event) {
+    event.preventDefault();
+    var values = validateTaskForm();
+    if (!values) return;
+    clearTaskFormError();
+    var isCreate = taskFormMode === "create";
+    var path = isCreate
+      ? "/api/projects/" + encodeURIComponent(String(selectedProjectId)) + "/tasks"
+      : "/api/projects/" + encodeURIComponent(String(selectedProjectId)) + "/tasks/" + encodeURIComponent(String(editingTaskId));
+    fetchJson(path, {
+      method: isCreate ? "POST" : "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(values)
+    }).then(function (task) {
+      var invoker = taskFormInvoker;
+      var wasEdit = !isCreate;
+      var savedId = Number(task.id);
+      taskFormPanel.hidden = true;
+      clearTaskFormError();
+      taskFormInvoker = null;
+      editingTaskId = null;
+      announce(isCreate ? "Task created: " + task.title : "Task updated: " + task.title);
+      return refreshSelectedProject(null).then(function () {
+        if (wasEdit) {
+          focusTaskControl(savedId, "edit");
+        } else if (invoker) {
+          invoker.focus();
+        }
+        announce(isCreate ? "Task created: " + task.title : "Task updated: " + task.title);
+      });
+    }).catch(function (err) {
+      showTaskFormError(err.message || "Failed to save task.", null);
+      taskTitleInput.focus();
+    });
+  });
+
+  function onTaskStatusChange(taskId, newStatus, selectEl) {
+    var task = null;
+    tasks.forEach(function (t) { if (Number(t.id) === Number(taskId)) task = t; });
+    if (!task) return;
+    selectEl.disabled = true;
+    fetchJson("/api/projects/" + encodeURIComponent(String(selectedProjectId)) + "/tasks/" + encodeURIComponent(String(taskId)), {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status: newStatus })
+    }).then(function (updated) {
+      announce("Task " + updated.title + " moved to " + STATUS_LABELS[updated.status]);
+      return refreshSelectedProject(updated.id);
+    }).then(function () {
+      announce("Task moved to " + STATUS_LABELS[newStatus]);
+    }).catch(function (err) {
+      tasksErrorMessage = err.message || "Failed to update task status.";
+      selectEl.disabled = false;
+      loadTasks({ preserveError: true, focusTaskId: taskId, focusAction: "status" });
+      announce("Status change failed. " + tasksErrorMessage);
+    });
+  }
+
+  function onTaskDelete(taskId) {
+    var task = null;
+    tasks.forEach(function (t) { if (Number(t.id) === Number(taskId)) task = t; });
+    fetchJson("/api/projects/" + encodeURIComponent(String(selectedProjectId)) + "/tasks/" + encodeURIComponent(String(taskId)), {
+      method: "DELETE"
+    }).then(function () {
+      pendingDeleteTaskId = null;
+      announce("Task deleted: " + (task ? task.title : taskId));
+      return refreshSelectedProject(null);
+    }).then(function () {
+      newTaskButton.focus();
+    }).catch(function (err) {
+      pendingDeleteTaskId = null;
+      tasksErrorMessage = err.message || "Failed to delete task.";
+      loadTasks({ preserveError: true, focusTaskId: taskId, focusAction: "delete" });
+    });
+  }
+
+  board.addEventListener("change", function (event) {
+    var target = event.target;
+    if (target && target.dataset && target.dataset.action === "status") {
+      onTaskStatusChange(target.dataset.taskId, target.value, target);
+    }
+  });
+
+  board.addEventListener("click", function (event) {
+    var target = event.target;
+    if (!target || !target.dataset || !target.dataset.action) return;
+    var action = target.dataset.action;
+    var taskId = Number(target.dataset.taskId);
+    var task = null;
+    tasks.forEach(function (t) { if (Number(t.id) === taskId) task = t; });
+    if (action === "edit" && task) {
+      openTaskForm("edit", target, task);
+    } else if (action === "delete") {
+      pendingDeleteTaskId = taskId;
+      renderTasks();
+      focusTaskControl(taskId, "confirm-delete");
+    } else if (action === "cancel-delete") {
+      pendingDeleteTaskId = null;
+      renderTasks();
+      focusTaskControl(taskId, "delete");
+    } else if (action === "confirm-delete") {
+      onTaskDelete(taskId);
+    }
+  });
+
+  function scheduleProjectSearch() {
+    window.clearTimeout(projectSearchTimer);
+    projectSearchTimer = window.setTimeout(function () {
+      projectSearch = projectSearchInput.value;
+      loadProjects({ skipAutoSelect: false });
+    }, 300);
+  }
+
+  function scheduleTaskSearch() {
+    window.clearTimeout(taskSearchTimer);
+    taskSearchTimer = window.setTimeout(function () {
+      taskSearch = taskSearchInput.value;
+      loadTasks();
+    }, 300);
+  }
+
+  projectSearchInput.addEventListener("input", scheduleProjectSearch);
+  projectSearchInput.addEventListener("keydown", function (event) {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      window.clearTimeout(projectSearchTimer);
+      projectSearch = projectSearchInput.value;
+      loadProjects({ skipAutoSelect: false });
+    }
+  });
+
+  taskSearchInput.addEventListener("input", scheduleTaskSearch);
+  taskSearchInput.addEventListener("keydown", function (event) {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      window.clearTimeout(taskSearchTimer);
+      taskSearch = taskSearchInput.value;
+      loadTasks();
+    }
+  });
+
+  taskStatusFilter.addEventListener("change", function () {
+    statusFilter = taskStatusFilter.value;
+    loadTasks();
+  });
+
+  function clearTaskFilters(moveFocusToSearch) {
+    taskSearch = "";
+    taskSearchInput.value = "";
+    statusFilter = "";
+    taskStatusFilter.value = "";
+    loadTasks().then(function () {
+      var total = selectedProject ? countsOf(selectedProject).total : tasks.length;
+      announce("Filters cleared — showing all " + total + " " + taskWord(total));
+      if (moveFocusToSearch) taskSearchInput.focus();
+    });
+  }
+
+  clearFiltersButton.addEventListener("click", function () { clearTaskFilters(true); });
+  noResultsClearButton.addEventListener("click", function () { clearTaskFilters(false); });
+
+  projectSelect.addEventListener("change", function () {
+    if (projectSelect.value) {
+      selectProject(Number(projectSelect.value), true);
+      closeDrawer(true);
+    }
+  });
+
+  $("projects-retry").addEventListener("click", function () { loadProjects(); });
+  $("projects-banner-retry").addEventListener("click", function () { loadProjects(); });
+  $("tasks-retry").addEventListener("click", function () { loadTasks(); });
+  $("tasks-banner-retry").addEventListener("click", function () { loadTasks(); });
+
+  function openDrawer() {
+    rail.classList.add("drawer-open");
+    scrim.hidden = false;
+    menuButton.setAttribute("aria-expanded", "true");
+    var first = $("new-project-button");
+    if (first) first.focus();
+  }
+
+  function closeDrawer(focusBack) {
+    if (!rail.classList.contains("drawer-open")) return;
+    rail.classList.remove("drawer-open");
+    scrim.hidden = true;
+    menuButton.setAttribute("aria-expanded", "false");
+    if (focusBack) menuButton.focus();
+  }
+
+  menuButton.addEventListener("click", function () {
+    if (rail.classList.contains("drawer-open")) closeDrawer(false);
+    else openDrawer();
+  });
+
+  scrim.addEventListener("click", function () { closeDrawer(true); });
+
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape" && rail.classList.contains("drawer-open")) {
+      closeDrawer(true);
+    }
+  });
+
+  if (window.matchMedia) {
+    var desktopQuery = window.matchMedia("(min-width: 768px)");
+    var onQueryChange = function (event) { if (event.matches) closeDrawer(false); };
+    if (desktopQuery.addEventListener) desktopQuery.addEventListener("change", onQueryChange);
+    else if (desktopQuery.addListener) desktopQuery.addListener(onQueryChange);
+  }
+
+  renderProjects();
+  renderHeader();
+  renderTasks();
+  loadProjects().catch(function () { /* error state already rendered */ });
+})();
+</script>
+</body>
+</html>

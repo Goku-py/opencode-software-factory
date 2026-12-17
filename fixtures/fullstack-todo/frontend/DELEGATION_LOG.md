@@ -247,3 +247,44 @@ Checks: `node --check fixtures/design-studio/dashboard/app.js` — `(no output, 
 Blockers: none.
 
 End timestamp (date-only): 2026-12-16
+
+## Post-release benchmark build (PM dashboard frontend)
+
+Date-only timestamp: 2026-12-16. Task: Factory Director dispatch — RETRY build of the PM dashboard frontend in `fixtures/post-release-app/frontend/` per `fixtures/phase4/architecture/PM_API_CONTRACT.md` (normative) + `fixtures/design-studio/PM_BRIEF.md` (tokens/ledger/responsive), reusing this todo frontend's patterns incl. the Phase 5 atomic `clearError` cure. Full build record in `fixtures/post-release-app/frontend/DELEGATION_LOG.md`.
+
+Summary: `index.html` + `styles.css` + `app.js` (CSS/JS inlined in index.html because the contracted backend serves only `GET /`; standalone files are functional mirrors). Project rail with progress + create/edit/select, 3-column task board (contract statuses only — brief Blocked/priority/due/assignee/project-status omitted, contract wins), create/edit task, labelled status selects (no drag-only), inline-confirm delete, `?q=` project+task search and `?status=` filter, mutually-exclusive loading/empty/no-results/error+Retry states, brief tokens/responsive (272px rail ≥1024 / 64px icon rail + Project select 768–1023 / topbar drawer <768), ≤200ms motion + reduced-motion, ≥44px targets, atomic error dismissal, no optimistic updates, no external assets.
+
+Checks: `node --check fixtures/post-release-app/frontend/app.js` exit 0 (no output, ×3); grep `/api/` — only contracted E2–E9 paths (20 matches incl. inline mirror); external-ref and prohibition greps — no matches; states/labels greps — present. Rendered/integration verification NOT_TESTED by this specialist (director+QA next); no PASS claimed.
+
+Blockers: none (static-serving ambiguity resolved + flagged in the post-release log).
+
+End timestamp (date-only): 2026-12-16
+
+## Post-release PM critique fix round (PM-M1..M7)
+
+Date-only timestamp: 2026-12-16. Task: Factory Director dispatch — fix `fixtures/design-studio/PM_CRITIQUE.md` must-fix items PM-M1..M7 in `fixtures/post-release-app/frontend/` (CSS/markup/JS-text only, no behaviour/endpoint changes). Full detail in `fixtures/post-release-app/frontend/DELEGATION_LOG.md` critique-fix section.
+
+Changes (applied to standalone files and their inline mirrors in index.html):
+- PM-M1: status label `flex: 1 1 100%` own row above select/Edit — no longer clipped behind the select.
+- PM-M2: `.task-card` square ruled row (`border-radius:0`, transparent, hairline bottom, full-bleed `-12px` margins) inside the single outer column panel.
+- PM-M3: `.btn-secondary:disabled` distinct ground (`--todo-soft`), dashed `--line-strong` border, `opacity:.65`, `cursor:not-allowed`, `--ink-2` text.
+- PM-M4: `taskWord()` pluralizer in rail progress, header meta, toolbar count, and clear-filters announcement ("1 task").
+- PM-M5: placeholders shortened ("Search projects…", "Search tasks…").
+- PM-M6: `.project-select-wrap select{width:100%}` at ≤1023px and <768px.
+- PM-M7: progress track `6px` + `1px solid var(--rail-secondary)` border — visible empty rail at 0%.
+
+Checks: `node --check fixtures/post-release-app/frontend/app.js` exit 0 (no output); grep `/api/` — sources unchanged (10+10 contracted, +2 log-prose matches); fix-marker grep 43 matches; re-read changed CSS/JS sections. Rendered re-verification NOT_TESTED — QA recapture after; no PASS claimed.
+
+Blockers: none.
+
+End timestamp (date-only): 2026-12-16
+
+## Post-release PM secret-scan false-positive cure
+
+Date-only timestamp: 2026-12-16. Task: Factory Director follow-up — repo validator flagged `fixtures/post-release-app/frontend/index.html` race-guard variables (`token`/`projectsRequestToken`/`tasksRequestToken`) as credential assignments (false positive; they are request-sequence counters). Renamed in both `app.js` and the inline mirror: `token` → `seq`, `projectsRequestToken` → `projectsSeq`, `tasksRequestToken` → `tasksSeq` (8 lines/file, 16 total, logic identical, no other changes). Detail in `fixtures/post-release-app/frontend/DELEGATION_LOG.md`.
+
+Checks: `node --check fixtures/post-release-app/frontend/app.js` exit 0 (no output); grep `var token|token` (case-insensitive) on index.html — No matches; grep `seq` on app.js — 6 matches in the load guards.
+
+Blockers: none.
+
+End timestamp (date-only): 2026-12-16

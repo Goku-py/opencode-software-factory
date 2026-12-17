@@ -104,6 +104,18 @@ permissions:
   - action: edit
     resource: "*.env.*"
     effect: deny
+  - action: edit
+    resource: "fixtures/post-release-app/frontend/*"
+    effect: deny
+  - action: edit
+    resource: "*/fixtures/post-release-app/frontend/*"
+    effect: deny
+  - action: edit
+    resource: "fixtures/post-release-app/backend/*"
+    effect: deny
+  - action: edit
+    resource: "*/fixtures/post-release-app/backend/*"
+    effect: deny
   - action: shell
     resource: "git push *"
     effect: deny
@@ -130,6 +142,18 @@ permissions:
     effect: deny
   - action: shell
     resource: '*fixtures\phase4*'
+    effect: deny
+  - action: shell
+    resource: "*fixtures/post-release-app/frontend*"
+    effect: deny
+  - action: shell
+    resource: "*fixtures/post-release-app/backend*"
+    effect: deny
+  - action: shell
+    resource: '*fixtures\post-release-app\frontend*'
+    effect: deny
+  - action: shell
+    resource: '*fixtures\post-release-app\backend*'
     effect: deny
   - action: shell
     resource: "*.env*"

@@ -1050,3 +1050,342 @@ Requested properties verbatim (`color`, `background-color`, `font-size`):
   PASS (drawer closed, expanded removed, focus to Menu). Computed values
   recorded verbatim above for director ratio computation. This closes the
   Phase 8 §7 Tab-keyboard tooling gap at the keyboard-focus level.
+
+---
+
+# QA Lead — DELEGATION_LOG (Post-release PM benchmark QA, browser)
+
+- Role: qa-lead (Batch A), subagent only — no orchestration authority
+- Date: 2026-12-16 (date-only)
+- Task: browser benchmark against server `http://127.0.0.1:43193/` (fresh empty
+  store). Read `PM_API_CONTRACT.md` §9 + `PM_BRIEF.md` §9 first. Playwright:
+  desktop empty screenshot → create project → create task → status select to
+  Done → gibberish search/no-results → empty-title validation → mobile 375.
+  Chrome-devtools: Tab walk ≤18 to task status select + screenshot. Console
+  verbatim per session. Write `fixtures/phase4/qa/PM_QA_REPORT.md` (per-check
+  PASS/FAIL/NOT_TESTED + evidence) + this section. No product edits, no shell.
+
+## Interactions (Playwright snapshots r1–r13; detail in PM_QA_REPORT.md)
+
+1. Empty @1280: PASS — "No projects yet…" rail + "No project selected" main;
+   screenshot `evidence/post-release/pm-desktop-empty.png`.
+2. Create project "QA Project" (+ description): PASS — rail item selected,
+   h1/counts 0, status "Project created: QA Project", focus back to invoker.
+3. Create task "QA task one": PASS — To do (1), labelled status select,
+   rail `0 of 1 tasks done (0%)`, counts consistent, "Task created: …".
+4. Status → Done: Playwright `browser_type` on `<select>` failed verbatim
+   (`Element is not an <input>, <textarea> or [contenteditable] element`;
+   select focused via click, no select-option tool). Completed in the
+   chrome session (Step 8 below) by ArrowDown ×2 on the focused native
+   select: To do → In progress → Done, announcements fired, counts/rail
+   updated (`1 of 1 tasks done (100%)`), focus stayed on moved select;
+   cross-verified in Playwright after reload (r13: Done (1), Done selected).
+   Recorded PASS with tool deviation disclosed in PM_QA_REPORT.md check 4.
+5. Search `zzzqqq-no-match-123`: PASS — "Showing 0 of 1 tasks", distinct
+   "No tasks match your filters" state, screenshot
+   `evidence/post-release/pm-noresults.png`; Clear filters restored
+   ("Filters cleared — showing all 1 tasks").
+6. Validation: PASS — empty title Save → alert "Title is required.",
+   textbox `[active] [invalid]` (aria-describedby attribute itself
+   snapshot-invisible → NOT_TESTED detail), form retained; Cancel returned
+   focus to New task.
+7. Mobile 375: layout PASS (topbar Menu + Project select, stacked;
+   screenshot `evidence/post-release/pm-mobile.png`, image-read clean);
+   numeric h-scroll NOT_TESTED (no scrollWidth tool; no claim made).
+
+## Step 8 — TAB WALK (chrome-devtools, PASS at Tab 9)
+
+- First `navigate_page` on the stale page id returned verbatim
+  `{"error":{"type":"tool.execution","message":"Error: No page found"},"content":[]}`;
+  recovered via `new_page http://127.0.0.1:43193/` (pageId 2, selected),
+  resized 1280×800. Console on open: favicon 404 (check 9).
+- Sequence (focused marker per snapshot): 1 Skip to content, 2 New project,
+  3 Search projects, 4 QA Project rail item, 5 Edit project, 6 Search tasks,
+  7 Status filter combobox, 8 New task, **9 Status for QA task one combobox**
+  (target reached ≤18). Screenshot at Tab 9 (deepest point, pre-change):
+  `evidence/post-release/pm-tab-focus.png` — image-read confirms outline on
+  the To do status select. Then ArrowDown ×2 completed check 4 (above).
+
+## Step 9 — Console (both sessions, verbatim)
+
+- Playwright: 1 error — `[ERROR] Failed to load resource: the server responded
+  with a status of 404 (Not Found) @ http://127.0.0.1:43193/favicon.ico:1`
+  (console log file line 1).
+- Chrome: `msgid=1 [error] Failed to load resource: the server responded with
+  a status of 404 (Not Found) (0 args)` (same favicon load).
+- No other errors/warnings. Favicon 404 = known-acceptable (brief §9.1). PASS.
+
+## Evidence files
+
+- `evidence/post-release/pm-desktop-empty.png`, `pm-noresults.png`,
+  `pm-mobile.png`, `pm-tab-focus.png` (QA image-read mobile + tab-focus;
+  empty/no-results verified via snapshots r1/r7 + screenshot capture).
+- Report: `fixtures/phase4/qa/PM_QA_REPORT.md` (checks 1–9 PASS with
+  disclosed sub-notes; §3 NOT_TESTED list incl. API A1–A15/A17, loading,
+  error-retry, numeric h-scroll, contrast/touch/zoom; brief-vs-API
+  3-status variance flagged for director).
+
+## Blockers
+
+- None blocking. Tooling limits disclosed: no Playwright select-option tool
+  (status change completed via chrome keyboard, cross-verified); no
+  scrollWidth evaluate (h-scroll numeric NOT_TESTED); stale chrome page id
+  recovered via new_page.
+
+## End
+
+- End: 2026-12-16 (date-only)
+- Status: **COMPLETE.** Checks 1–9 PASS (check 4 via disclosed chrome
+  completion; check 7 layout PASS/h-scroll NOT_TESTED; check 6 describedby
+  detail NOT_TESTED). Tab reached task status select at Tab 9. Console:
+  favicon 404 only, both sessions.
+
+---
+
+# QA Lead — DELEGATION_LOG (PM error-state capture, backend DOWN)
+
+- Role: qa-lead (Batch A), subagent only
+- Date: 2026-12-16 (date-only)
+- Task: director stopped the PM server (127.0.0.1:43193). Attempt Playwright
+  navigation; record outcome verbatim; if a cached/loaded page exists trigger
+  Refresh reload + snapshot error+Retry; screenshot
+  `evidence/post-release/pm-error.png` (skip if navigation refused);
+  addendum to `PM_QA_REPORT.md` + this section. No product edits, no shell.
+
+## Outcome (verbatim)
+
+- Navigation attempt verbatim:
+  `Error: browserBackend.callTool: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:43193/`
+  (call log: `navigating to "http://127.0.0.1:43193/", waiting until "domcontentloaded"`).
+  **Page fails to load entirely (connection refused)** — honest
+  backend-down-at-load outcome.
+- Session snapshot after (r14): browser error page
+  `chrome-error://chromewebdata/` / "127.0.0.1" — "This site can't be
+  reached", `127.0.0.1 refused to connect.`, `ERR_CONNECTION_REFUSED`,
+  browser Reload/Details buttons. **No cached PM app page remained** (prior
+  loaded app replaced by error page); **no app Refresh button exists**
+  (only the browser's own Reload) — conditional reload step did not apply.
+- Screenshot: **not taken** (`pm-error.png` skipped per dispatch for the
+  navigation-refused case), recorded explicitly here and in the addendum.
+
+## Verdict
+
+- App-level error+Retry state (contract §7.2): **NOT_TESTED (unreachable)** —
+  server stopped before navigation means no app HTML loads, so the app error
+  view cannot render; observed failure is the browser's connection-refused
+  page, not app UI, and demonstrates no app defect. Addendum §7 appended to
+  `PM_QA_REPORT.md` (incl. §3 item 3 cross-reference update).
+
+## Blockers
+
+- None. Backend-down-at-navigation is the scenario itself; app-level
+  error+Retry would require load-then-fail sequencing (not this dispatch).
+
+## End
+
+- End: 2026-12-16 (date-only)
+- Status: **COMPLETE.** Navigation refused verbatim
+  (`ERR_CONNECTION_REFUSED`); no cached page/Refresh to trigger; screenshot
+  skipped per dispatch; error-state verdict NOT_TESTED (unreachable) with
+  reason recorded in PM_QA_REPORT.md §7.
+
+---
+
+# QA Lead — DELEGATION_LOG (PM error-state attempt 2: load-then-fail)
+
+- Role: qa-lead (Batch A), subagent only
+- Date: 2026-12-16 (date-only)
+- Task: Step 1 (prior round): server restarted fresh → load app @1280 →
+  create project "ErrState Probe" via UI, snapshot-confirm, STOP (session
+  left open). Step 2 (this round): director stopped server; trigger reload
+  in the still-loaded page, snapshot error+Retry, full-page screenshot
+  `evidence/post-release/pm-error-state.png`, click Retry + snapshot again.
+  Append PM_QA_REPORT addendum + this section. No product edits, no shell.
+
+## Step 1 (prior round, for the record)
+
+- Navigated `http://127.0.0.1:43193/` @1280×800 — fresh empty store
+  confirmed ("No projects yet", r15). Created "ErrState Probe" via New
+  project form; snapshot r17 confirmed rail item + h1 + counts +
+  "Project created: ErrState Probe". Stopped with session open per dispatch.
+
+## Step 2 — load-then-fail outcome (PASS)
+
+- Session intact at Step 2 start (snapshot r17, live ErrState Probe data).
+  No app Refresh button exists in the PM UI; reload triggered by clicking
+  the ErrState Probe rail item (re-fetch project+tasks).
+- Result snapshot r18: tasks region replaced by `alert` — heading
+  "Couldn't load tasks", paragraph "Couldn't load tasks. network failure —
+  the server could not be reached", Retry button [f3e84]. Rail/header/
+  summary retain last-good values; toolbar count cleared. Failure visible,
+  not silent-stale.
+- Screenshot: `evidence/post-release/pm-error-state.png` (full page;
+  QA image-read confirms alert panel + Retry).
+- Retry clicked (server still down): snapshot unchanged (r18, diff None) —
+  error persists as expected. Console verbatim (Playwright log):
+  `ERR_CONNECTION_REFUSED @ …/api/projects/1` + `…/api/projects/1/tasks` on
+  trigger, one more `…/tasks` refusal on Retry (errors 2 → 3).
+- Verdict: **PASS** — contract error view (role=alert + Retry, data region
+  replaced) on failed re-fetch from a loaded page. PM_QA_REPORT.md §8
+  addendum appended (§3.3 item updated; §7 backend-down-at-navigation record
+  stands).
+
+## Blockers
+
+- None. Session was intact (not reset), so the reset-outcome branch did not
+  apply.
+
+## End
+
+- End: 2026-12-16 (date-only)
+- Status: **COMPLETE.** Load-then-fail error state PASS (alert + Retry,
+  board region replaced, Retry persists with server down); screenshot
+  `pm-error-state.png` taken as dispatched.
+
+---
+
+# QA Lead — DELEGATION_LOG (PM post-fix recapture PM-M1…M7)
+
+- Role: qa-lead (Batch A), subagent only
+- Date: 2026-12-16 (date-only)
+- Task: server RUNNING fresh store @43193. (1) Create FixProbe + "Fix task"
+  via UI. (2) Desktop board screenshot `pm-desktop.png` (overwrite), visual
+  M-1/M-2/M-4/M-7. (3) Disabled Edit distinctness (snapshot/visual).
+  (4) Mobile 375 screenshot `pm-mobile.png` (overwrite), M-6. (5) Tab-focus
+  status select via chrome → `pm-tab-focus.png`, M-1 under focus. Addendum
+  §9 to PM_QA_REPORT.md + this section. No product edits, no shell.
+
+## Setup + captures
+
+- 1280×800 navigate: fresh empty (r19, Edit project `[disabled]` f4e24).
+  Initial screenshot to pm-desktop.png taken + image-read BEFORE overwrite:
+  disabled Edit = dashed border + muted grey text (M-3 evidence, see below);
+  search placeholder visible (M-5).
+- Created FixProbe (r21) + Fix task (r23) via UI. Snapshot r23 singular
+  counts: rail "0 of 1 task done (0%)", meta "1 task: 1 to do, 0 in progress,
+  0 done", toolbar "Showing 1 task".
+- Desktop board screenshot pm-desktop.png (overwrite) + image-read:
+  M-1 "Status for" label row fully visible above select; M-2 square ruled
+  task row inside To do column, no nested card; M-4 singular ×3 surfaces;
+  M-7 progress track line visible under rail item at 0%.
+- Mobile 375 (r24) screenshot pm-mobile.png (overwrite) + image-read:
+  Project select full-width (M-6 PASS), topbar Menu intact, stacked.
+- Chrome Tab walk @1280 (page 2, fresh snapshot uids 13_*): Tab1 skip →
+  2 New project → 3 Search projects → 4 FixProbe rail → 5 Edit project →
+  6 Search tasks → 7 Status filter → 8 New task → 9 Status for Fix task
+  select focused. Screenshot pm-tab-focus.png (overwrite) + image-read:
+  select outlined, "Status for" label row fully visible (M-1 under focus
+  PASS). Status value unchanged (To do).
+
+## Per-item visual verdicts (PM_QA_REPORT.md §9)
+
+- PM-M1 PASS, PM-M2 PASS, PM-M3 PASS-visual-as-observed (initial capture:
+  dashed/grey disabled vs solid enabled; snapshot exposes no classes;
+  initial image overwritten by board shot per dispatch — observation +
+  disabled attribute are the record), PM-M4 PASS, PM-M5 PASS (observed
+  placeholders), PM-M6 PASS, PM-M7 PASS.
+
+## Blockers
+
+- None.
+
+## End
+
+- End: 2026-12-16 (date-only)
+- Status: **COMPLETE.** All dispatched recaptures taken (desktop/mobile/
+  tab-focus overwritten evidence); PM-M1…M7 visual verdicts recorded in
+  PM_QA_REPORT.md §9 (M-3 PASS-visual-as-observed with retention note).
+
+---
+
+# QA Lead — DELEGATION_LOG (Phase 11 H2 cure: reproducible PM API acceptance test)
+
+- Role: qa-lead (Batch A), subagent only — no orchestration authority
+- Date: 2026-12-16 (date-only)
+- Task: reviewer found contract acceptance A1–A15/A17 never executed as a
+  committed artifact. Write `tests/post_release_pm_test.py` (stdlib only);
+  director executes (post-H1 shell separation — QA does not run
+  `python tests/*`). Script: **NOT_EXECUTED-BY-QA**; verified by read-back
+  inspection against `PM_API_CONTRACT.md` §2–§6/§9 and `backend/server.mjs`
+  only. Owned trees: `tests/*`, `fixtures/phase4/qa/*`. No product edits.
+
+## File written
+
+- `tests/post_release_pm_test.py` — boots `fixtures/post-release-app/backend/server.mjs`
+  (NODE env or `node`) on a free loopback port with `PM_STORE_PATH` in a
+  `TemporaryDirectory` it creates and deletes (self-cleaning; finally-block
+  server stop + temp cleanup). Prints `PASS/FAIL <name> <detail>` per check +
+  summary, exit 1 on any fail (also 1 via recorded setup failure). Assertions:
+  - A1 health exact body/content-type; A2 empty list + store not created
+    before first mutation; A15 `GET /` HTML + bind `127.0.0.1` source assert.
+  - A3 project create (201, trim, exact field sets incl. taskCounts keys,
+    created==updated ISO, zero counts) + unknown/server fields ignored
+    (id 999/taskCounts/timestamps in body lose; Beta gets id 2).
+  - A4 validation catalogue: blank/missing/non-string/long (201) name &
+    title, non-string + 2001-char description, bad status — exact messages,
+    exact one-key error bodies + JSON content-type via expect_error helper.
+  - A5 GET same object; PATCH description-only (updatedAt strictly advances);
+    PATCH {}/unknown-only/blank-name/unknown-project errors.
+  - A6 canonical ids 01/+1/1.0/1e0/999 → 404 project not found; DELETE
+    project → 404 not found; task canonical 01/1e0 → 404 task not found.
+  - A7 task create defaults (todo/""/projectId from path, body projectId
+    ignored, global ids 1,2), list order, unknown-project create 404.
+  - A8 all transitions todo→done→in-progress→todo + same→same (each 200,
+    updatedAt advances, taskCounts checked per step); bad-status PATCH enum.
+  - A9 filters: project q (case-insensitive, description match, empty/
+    whitespace = all, repeated-q first-wins); task status enum filters,
+    combined q+status AND, empty status = all, unknown param ignored,
+    bad status → 400 enum message.
+  - A10 delete: wrong-project 404, correct delete returns deleted object,
+    re-list empty, repeat 404, next id not reused (4).
+  - A11 precedence: malformed JSON 400 (+ responsive after), array body 400,
+    blank-body exceptions (create→field-required, PATCH→no-updatable),
+    parse-before-existence, existence-before-field/query validation,
+    65537-byte 413 vs exactly-65536 allowed (400 parse), uncontracted
+    routes/methods (unknown, /api/tasks, /api/stats, single-task GET, PUT).
+  - A14 rejected batch (400/404/413/malformed) leaves store SHA-256 and
+    mtime_ns unchanged; §6.2 on-disk shape (no taskCounts persisted,
+    counters 3/5) checked pre-restart.
+  - A12 restart: stop + restart same store → project/task lists identical,
+    next project id 3 and next task id 5 continue counters.
+  - A13 corruption: garbage store file → server exits non-zero, bytes
+    byte-identical untouched.
+  - A17 frontend grep in-script: every `/api/...` literal is a contracted
+    `/api/projects` prefix; no http(s) externals, no /api/stats, no
+    "/api/tasks".
+  - A16 NOTE printed, not counted (rendered states need a browser; evidence
+    in PM_QA_REPORT.md).
+
+## Command log
+
+- QA executed **no shell commands** for this task; the script was
+  **NOT_EXECUTED-BY-QA** (post-H1 separation, as with the contrast scripts).
+- Director to run: `python tests/post_release_pm_test.py` — exit code/stdout
+  NOT YET RECORDED by QA; follow-up transcription when dispatched.
+
+## Blockers
+
+- None for the artifact. Execution is director-side by design; any FAIL lines
+  in the director run are findings against the implementation/contract,
+  transcribed honestly on follow-up (tests are not weakened to force green).
+
+## Status / End
+
+- End: 2026-12-16 (date-only)
+- Status: **COMPLETE (artifact written; execution PENDING-DIRECTOR-RUN).**
+  Deliverables: `tests/post_release_pm_test.py` + this log section. No PASS
+  claim is made for A1–A17 until the director transcript arrives.
+
+## Close-out — director execution (follow-up)
+
+- Director run (Factory Director, 2026-12-16): `python tests/post_release_pm_test.py`
+  — **92/92 checks passed, exit 0** (A1–A15/A17 incl. A12 restart survival,
+  A13 corruption byte-identical, A14 rejected-no-write hash+mtime unchanged,
+  A11 precedence, A9 filters). QA executed no shell command; result recorded
+  from the director's relayed transcript.
+- `PM_QA_REPORT.md` §10 addendum appended (API suite result attributed;
+  supersedes §3.1 NOT_TESTED(API); browser-rendered verdicts unchanged).
+- Status: **COMPLETE (executed 92/92).** The earlier PENDING-DIRECTOR-RUN
+  status above is superseded by this close-out. Final QA line: API
+  acceptance A1–A15/A17 PASS (92/92, director-executed) + browser checks
+  1–9 PASS as reported; remaining NOT_TESTED = enumerated §3 details only.

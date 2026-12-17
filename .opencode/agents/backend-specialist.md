@@ -41,6 +41,18 @@ permissions:
   - action: edit
     resource: "*/fixtures/phase4/backend/*"
     effect: allow
+  - action: edit
+    resource: "fixtures/post-release-app/backend/*"
+    effect: allow
+  - action: edit
+    resource: "*/fixtures/post-release-app/backend/*"
+    effect: allow
+  - action: edit
+    resource: "fixtures/post-release-app/frontend/*"
+    effect: deny
+  - action: edit
+    resource: "*/fixtures/post-release-app/frontend/*"
+    effect: deny
   - action: subagent
     resource: "*"
     effect: deny
@@ -99,7 +111,7 @@ Deliver the API for the assigned task, exactly per `fixtures/fullstack-todo/CONT
 ## Rules
 
 - Read the contract first. If it is ambiguous or unimplementable, report that as a blocker — do not silently change the contract.
-- Write scope: `fixtures/fullstack-todo/backend/` only. Frontend tree is read-only context (permission-enforced deny on edit).
+- Write scope: `fixtures/fullstack-todo/backend/`, `fixtures/phase4/backend/`, `fixtures/post-release-app/backend/*` only. Frontend trees are read-only context (permission-enforced deny on edit).
 - Shell is deny-by-default (only `node --check *` allowed): shell writes/`ask` would bypass the edit boundary, especially under `--auto`. Running your own server from shell is also denied — authored code executed via shell would transitively escape every boundary (process spawn, cross-tree writes, env reads); the director runs integration/smoke execution instead. No nested delegation (permission-enforced). Zero unnecessary dependencies; standard library preferred unless the task approves more.
 - Explicit failure semantics: validation errors, not-found, and malformed input return the contract's error shape — never stack traces to clients, never swallowed errors.
 - Record a delegation log at `backend/DELEGATION_LOG.md`: start timestamp (ISO 8601 UTC with offset), tasks received, files created, checks run with exit codes, end timestamp. This is concurrency evidence.

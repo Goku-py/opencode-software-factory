@@ -47,6 +47,18 @@ permissions:
   - action: edit
     resource: "*/fixtures/design-studio/*"
     effect: allow
+  - action: edit
+    resource: "fixtures/post-release-app/frontend/*"
+    effect: allow
+  - action: edit
+    resource: "*/fixtures/post-release-app/frontend/*"
+    effect: allow
+  - action: edit
+    resource: "fixtures/post-release-app/backend/*"
+    effect: deny
+  - action: edit
+    resource: "*/fixtures/post-release-app/backend/*"
+    effect: deny
   - action: subagent
     resource: "*"
     effect: deny
@@ -111,7 +123,7 @@ Deliver the user interface for the assigned task, against the contract in `fixtu
 ## Rules
 
 - Read the contract first. If it is ambiguous or missing a field you need, report that as a blocker — do not invent a different API.
-- Write scope: `fixtures/fullstack-todo/frontend/`, `fixtures/phase4/frontend/`, `fixtures/design-studio/*` only. Backend tree is read-only context (permission-enforced deny on edit).
+- Write scope: `fixtures/fullstack-todo/frontend/`, `fixtures/phase4/frontend/`, `fixtures/design-studio/*`, `fixtures/post-release-app/frontend/*` only. Backend trees are read-only context (permission-enforced deny on edit).
 - Shell is deny-by-default (only `node --check *` allowed): shell writes/`ask` would bypass the edit boundary, especially under `--auto`. No nested delegation (permission-enforced). No new dependencies without director approval; prefer zero-dependency implementations.
 - Record a delegation log at `frontend/DELEGATION_LOG.md`: start timestamp (ISO 8601 UTC with offset), tasks received, files created, checks run with exit codes, end timestamp. This is concurrency evidence.
 - Accessible, semantic HTML; handle loading/error/empty states; keyboard-usable controls.

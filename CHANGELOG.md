@@ -1,9 +1,10 @@
 # Changelog — OpenCode Software Factory V19
 
-## 0.9.0-rc.1 (2026-12-16) — release candidate (local; not published)
+## 0.9.0-rc.1 (2026-12-16) — release candidate (published prerelease)
 
-First release candidate covering Phases 0–10 work. Verified locally on Windows / OpenCode v2.5.1;
-hosted CI defined but NOT_TESTED (no remote authorized); Unix/macOS NOT_TESTED.
+First release candidate covering Phases 0–10 work. Verified locally on Windows / OpenCode v2.5.1 and by hosted CI
+(runs #2/#3/#4 SUCCESS; clean-discovery step guarded NOT_TESTED on runners without opencode); Unix/macOS NOT_TESTED.
+Published as GitHub **prerelease** (not stable): https://github.com/Goku-py/opencode-software-factory/releases/tag/v0.9.0-rc.1
 
 ### Added
 - 15-agent factory: `factory-director` (sole primary) + 11 specialists + frontend/backend + `principal-reviewer`, exact-set permission contracts.

@@ -228,3 +228,39 @@ Counts: old = 0 COVERED / 6 PARTIAL / 3 GAP → new = **4 COVERED / 4 PARTIAL / 
 
 - None blocking this cure.
 - Remaining verification debt is the five precision gaps above — recorded in FEATURE_MAP §5 as GAP/PARTIAL, not upgraded without evidence. Exact time-of-day unavailable — date-only used.
+
+---
+
+## Post-release benchmark DEEP step 1 — PM dashboard architecture (2026-12-16)
+
+- Date: 2026-12-16 (date-only per precedent in this log; no clock tool available to this role — director may substitute real clock times)
+- Skill loaded: `system-design` via the skill tool, as the FIRST action of this task, before any file reads/writes. Contents applied: requirements/assumptions first, simplest-viable-first, ≥2 options compared, explicit data decision, ADR with revisit triggers, operability upfront.
+- Task: Write ADR + API contract for the disposable responsive PM dashboard at `fixtures/post-release-app/` (backend Node stdlib, frontend, local JSON store), in owned trees only: `fixtures/phase4/architecture/PM_ADR.md` + `PM_API_CONTRACT.md` (NOT under post-release-app; director copies/links at integration). Append this log section. No delegation, no shell.
+
+### Files created / edited (this step)
+
+- Created: `fixtures/phase4/architecture/PM_ADR.md`
+- Created: `fixtures/phase4/architecture/PM_API_CONTRACT.md`
+- Edited (append only): `fixtures/phase4/architecture/DELEGATION_LOG.md` (this section; prior content untouched)
+
+No other files created or edited. `fixtures/post-release-app/` does not exist yet (read returned `File not found`) — implementers create it under director-created fixture root at integration; contract already specifies `backend/server.mjs`, `frontend/index.html`, `data/store.json` layout and env override, so nothing is blocked.
+
+### Decisions resolving dispatch ambiguities (no silent invention — each stated in-contract with rationale)
+
+- Task delete: **included** (`DELETE` → 200 deleted task object); project delete: **excluded** (dispatch scope `create/list/get/update`; uncontracted → 404 `not found`). ADR §4 + contract §3.
+- Update method: `PATCH` partial for both projects and tasks; any→any status transitions incl. same→same, no 409 (contract §§4.2–4.3).
+- No seed data (empty store ⇒ first ids 1 — deterministic for QA empty-state/id checks); global (not per-project) task ids; derived `taskCounts` on project representations (not persisted); list = bare array sorted by id asc.
+- Persistence: `PM_STORE_PATH` override (relative ⇒ cwd; default `../data/store.json` rel. to `server.mjs`), load-on-start fail-fast-on-corrupt-without-overwrite, persist-then-respond via `<path>.tmp`+rename with snapshot rollback on save failure, rejected requests never write, restart survival acceptance-critical (contract §6).
+
+### Checks run (file tools only; no shell, no server, no tests executed)
+
+- Read in full before writing: `fixtures/fullstack-todo/CONTRACT.md` (27 lines) and `fixtures/fullstack-todo/backend/server.mjs` (192 lines) — reused patterns verified: 64 KiB cap + drain-on-reject (:20, :22-47), canonical-ID check (:146), loopback bind (:188), `{"error":…}` shapes, same-origin `GET /` (:95-110), default port 4173 (:7).
+- Read `fixtures/phase4/architecture/ARCHITECTURE.md` + this log (pre-append) for style/ownership consistency; attempted read of `fixtures/post-release-app` → `File not found` (recorded above).
+- Post-write grep of the architecture tree for `PM_STORE_PATH|in-progress|A1[0-9]? \|` → 22 matches: confirmed store path/env, status enum, and acceptance rows A1–A17 present in `PM_API_CONTRACT.md`, and `PM_STORE_PATH` cited in `PM_ADR.md`.
+- Tests / server runs: NOT_TESTED — not run (no shell for this role; contract §9 A1–A17 is the executable checklist for QA/director to run against implementers' code).
+
+### Blockers (verbatim)
+
+- None blocking delivery of `PM_ADR.md`, `PM_API_CONTRACT.md`, and this log section.
+- Open items for director (recorded in PM_ADR §7, not blockers): copy/link contract into `fixtures/post-release-app/` at integration; confirm QA integration-script location/name; project-delete requires a future contract amendment (cascade semantics undecided — implementers must not guess).
+- Exact time-of-day unavailable (no shell/clock tool) — date-only used, per precedent above.

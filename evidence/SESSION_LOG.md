@@ -108,6 +108,16 @@ Outcome (this session): Step 2 **PASS (replicated)** — the specialist shell-wr
 - **engineering-manager audit:** source = global V18 file (hash = baseline, untouched); visible+selectable in-repo (36 agents measured), NOT default in V19 (merged order verified), NOT delegable (allowlist + primary-mode barrier), this session functions as factory-director. Migration steps in docs/ORCHESTRATION.md — NOT executed.
 - Independent review: principal-reviewer `ses_d824d73b2ffe8IeKanWlFcDmY0` (verdict in PHASE_9_REPORT.md §9).
 
+## Phase 11 main session (factory-director, 2026-12-16) — director-appended
+
+- Published-release verification: tag v0.9.0-rc.1→19e4fe8 (ls-remote ✓), manifest SHA 02861ca2 pre-tag build / 0e6e819f final build, CI runs #1 FAIL(YAML)→#2/#3/#4 SUCCESS (discovery step guarded NOT_TESTED on runners).
+- DEEP benchmark delegation (real child sessions, director read-back each): chief-architect `ses_d82249c62ffeXwD4uigQAWq3jh` (PM_ADR+PM_API_CONTRACT A1-A17 map) · creative-director `ses_d82249c60ffe3wDfJJzGjq7K20` (PM_BRIEF; Blocked-column variance later superseded by contract amendment) · backend retry `ses_d812f337affeU5JlPb4KUHqCID` (server.mjs E1-E9, JSON persistence) · frontend retry `ses_d812f3379ffeVyo7KUKdXayAtJ` (board UI, states, tokens) — first build pair died on free-quota (recorded, relaunched once each) · qa-lead `ses_d8297c9ceffeB77YVWLUzyQotD` (browser PASS incl. Tab-9, error load-then-fail PASS, post-fix recaptures PASS; A-suite script written, director-executed **92/92 PASS** incl. restart/corruption/rejected-no-write).
+- Director API checks: create/list/validation/filter + restart persistence PASS (isolated Temp store); API timings medians ≤1.85ms local (n=15/endpoint).
+- Critique fix round: PM-M1..M7 fixed by frontend, QA recapture PASS all; chart focus-ring fix (Phase 7 studio) verified in full-page captures.
+- Reviewer: principal-reviewer `ses_d8123f01cffeULcO1lOrIK9eXm` → READY WITH LIMITATIONS (merge path); Highs H1 (report/session-record completeness), H2 (A-suite artifact), H3 (post-release-app tree-wide allows) cured same-session: placeholders filled, this section appended, tests/post_release_pm_test.py committed+92/92, per-owner scoping (frontend→frontend/*, backend→backend/*, director denies both) + validator exact sets.
+- Post-cure regression (director-run): validate --agents-live 135 PASS/0 FAIL; verify.py exit 0, 5/5 gates. Confirmation re-review: principal-reviewer `ses_d7cc9a61cffecfI4mARj0FoJzg` → **READY FOR CONTROLLED GLOBAL INSTALLATION (merge path)**, no remaining Highs; H1–H3 verified cured read-only; residual Lows non-blocking (A17 serves index.html only; per-role not per-round session IDs; edit-deny backslash convention).
+- Human interventions this phase: publication approvals (prior turn) only. Token usage: NOT_TESTED (no meter).
+
 ## Publication completion (2026-12-16, post-tag addendum — outside frozen payload)
 
 - User approved Plan A (merge unrelated + push main) and separately tag+prerelease. Merge commit `516fcd5` (tree identical to fc1593a), CI-fix `1b56d3a`, publication-final `19e4fe8` — all fast-forward pushes, no force. Tag `v0.9.0-rc.1` annotated → 19e4fe8.

@@ -93,11 +93,15 @@ exact_check("factory-director", R, [
     ("edit", BE + "*", "deny"), ("edit", "*/" + BE + "*", "deny"),
     ("edit", "fixtures/phase4/*", "deny"), ("edit", "*/fixtures/phase4/*", "deny"),
     ("edit", "*.env", "deny"), ("edit", "*.env.*", "deny"),
+    ("edit", "fixtures/post-release-app/frontend/*", "deny"), ("edit", "*/fixtures/post-release-app/frontend/*", "deny"),
+    ("edit", "fixtures/post-release-app/backend/*", "deny"), ("edit", "*/fixtures/post-release-app/backend/*", "deny"),
     ("shell", "git push *", "deny"), ("shell", "opencode run *", "deny"),
     ("shell", f"*{FES}*", "deny"), ("shell", f"*{BES}*", "deny"),
     ("shell", r"*fixtures\fullstack-todo\frontend*", "deny"), ("shell", r"*fixtures\fullstack-todo\backend*", "deny"),
     ("shell", "git -C * push *", "deny"),
     ("shell", "*fixtures/phase4*", "deny"), ("shell", r"*fixtures\phase4*", "deny"),
+    ("shell", "*fixtures/post-release-app/frontend*", "deny"), ("shell", "*fixtures/post-release-app/backend*", "deny"),
+    ("shell", r"*fixtures\post-release-app\frontend*", "deny"), ("shell", r"*fixtures\post-release-app\backend*", "deny"),
     ("shell", "*.env*", "deny"),
     ("read", "*.env", "deny"), ("read", "*.env.*", "deny"),
     ("skill", "*", "deny"), ("skill", "factory-delegation", "allow"), ("skill", "engineering-workflow", "allow"),
@@ -134,9 +138,9 @@ def tail_rules(shell_allows, skills, web=False):
 P4 = "fixtures/phase4/"
 SPECIALISTS = {
     # name: (edit trees in file order, extra explicit edit denies, shell allows, skills, web?)
-    "frontend-specialist": ([FE, P4 + "frontend/", "fixtures/design-studio/"], [(BE, "deny")], ["node --check *"],
+    "frontend-specialist": ([FE, P4 + "frontend/", "fixtures/design-studio/", "fixtures/post-release-app/frontend/"], [(BE, "deny")], ["node --check *"],
                             ["tdd", "accessibility-audit", "browser-verification", "modern-web-guidance"], False),
-    "backend-specialist": ([BE, P4 + "backend/"], [(FE, "deny")], ["node --check *"],
+    "backend-specialist": ([BE, P4 + "backend/", "fixtures/post-release-app/backend/"], [(FE, "deny")], ["node --check *"],
                            ["tdd", "domain-modeling", "blast-radius", "database-migration-safety", "database-engineering"], False),
     "chief-architect": (["docs/architecture/", P4 + "architecture/"], [], [],
                         ["architecture-improvement", "codebase-design", "domain-modeling", "system-design", "feature-map-statechart"], False),
@@ -193,6 +197,11 @@ def expected_for(name):
     for t, e in denies:
         r += [("edit", t + "*", e), ("edit", "*/" + t + "*", e)]
     r += edit_pairs(trees[1:])
+    # post-release-app cross-tree denies after allow pairs in frontend/backend files (Phase 11 H3 cure)
+    if name == "frontend-specialist":
+        r += [("edit", "fixtures/post-release-app/backend/*", "deny"), ("edit", "*/fixtures/post-release-app/backend/*", "deny")]
+    if name == "backend-specialist":
+        r += [("edit", "fixtures/post-release-app/frontend/*", "deny"), ("edit", "*/fixtures/post-release-app/frontend/*", "deny")]
     r += tail_rules(shells, skills, web)
     r += [(a, "*", "allow") for a in MCP_EXPECTED[name]]
     return r

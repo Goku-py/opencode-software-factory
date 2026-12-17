@@ -1,7 +1,7 @@
-# V19 Release Preparation (NOT published)
+# V19 Release — v0.9.0-rc.1 Published (Prerelease)
 
-Status: release candidate preparation only. **Nothing here has been published, pushed, or globally installed.**
-The verified install path is sandbox-tested (Phases 2–9); a real global install requires explicit user authorization.
+Status: **published as GitHub prerelease** `v0.9.0-rc.1` (https://github.com/Goku-py/opencode-software-factory/releases/tag/v0.9.0-rc.1); hosted CI verified (runs #2/#3/#4 green; clean-discovery step guarded). **Global installation has NOT been performed** and requires explicit user authorization (migration steps in docs/ORCHESTRATION.md).
+The verified install path is sandbox + clean-environment tested (Phases 2–10).
 
 ## Installation instructions (when authorized)
 Prerequisites: OpenCode **v2.5.1 tested** (other versions untested — see Compatibility); Python 3.10+; Node 18+ (fixtures only).
