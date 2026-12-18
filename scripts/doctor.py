@@ -1,12 +1,19 @@
 #!/usr/bin/env python3
 """DOCTOR: diagnose an installed V19 target config dir (read-only).
 
-Usage: python scripts/doctor.py [--target <config-dir>]   (default ~/.config/opencode)
-Checks: opencode binary+version range, 15 agent files + primary uniqueness, 8 repo skills
+Usage: python scripts/doctor.py [--target <config-dir>] [--profile clean|merge]
+                                [--phase pre-retirement|post-retirement]
+                                [--baseline <baseline-manifest.json>]
+Default profile: clean (a clean V19-installed target).
+Merge profile (Phase 12): expected health for a merged V18+V19 target — see
+fixtures/phase4/architecture/MIGRATION_CONTRACT.md §7. The optional baseline manifest is the
+scripts/backup-config.py manifest (files -> SHA-256) optionally enriched with
+"meta": {"mcp_sha256": <canonical JSON sha256 of the mcp block>, "plugins": [...], "permission": {...}}.
+Clean-profile checks: opencode binary+version range, 15 agent files + primary uniqueness, 8 repo skills
 (lazy frontmatter), factory-runtime plugin syntax, target config parse + no model keys,
 default_agent, secret-shaped strings in target config. Exit 1 if any FAIL.
 """
-import json, re, shutil, subprocess, sys
+import json, os, re, shutil, subprocess, sys, tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -15,23 +22,72 @@ def check(name, ok, detail=""):
     print(f"{'PASS' if ok else 'FAIL'}  {name}  {detail}".rstrip())
     if not ok: fails.append(name)
 
+def info(msg):
+    print(f"INFO  {msg}")
+
 def opt(args, key, default=None):
     if key not in args: return default
     i = args.index(key)
     return args[i + 1] if i + 1 < len(args) else default
 
-def main():
-    args = sys.argv[1:]
-    target = Path(opt(args, "--target", str(Path.home() / ".config" / "opencode"))).expanduser().resolve()
-    print(f"target: {target}")
-    exe = shutil.which("opencode")
-    if exe:
-        r = subprocess.run([exe, "--version"], capture_output=True, text=True, timeout=30)
-        ver = (r.stdout + r.stderr).strip().splitlines()[0] if (r.stdout + r.stderr).strip() else "unknown"
+def sha(p):
+    import hashlib
+    return hashlib.sha256(p.read_bytes()).hexdigest()
+
+def canonical_sha(obj):
+    import hashlib
+    return hashlib.sha256(json.dumps(obj, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
+
+SECRET_RE = re.compile(r"(sk-[A-Za-z0-9]{16,}|ghp_[A-Za-z0-9]{16,}|AKIA[0-9A-Z]{16}|Bearer\s+[A-Za-z0-9._-]{16,}|(?:api[_-]?key|secret|password|token|cookie|credential)\s*[:=]\s*[^\s\"',}]{8,})", re.I)
+
+V19_AGENTS = sorted(p.stem for p in (ROOT / ".opencode" / "agents").glob("*.md")) if (ROOT / ".opencode" / "agents").is_dir() else []
+V19_SKILLS = sorted(p.name for p in (ROOT / ".opencode" / "skills").iterdir() if p.is_dir()) if (ROOT / ".opencode" / "skills").is_dir() else []
+EXPECTED_UNION = [
+    ("external_directory", "*", "ask"),
+    ("read", "*.env", "ask"),
+    ("read", "*.env.*", "ask"),
+    ("shell", "git push *", "deny"),
+    ("shell", "*deploy*", "ask"),
+]
+
+def _run_opencode(args, timeout=60, cwd=None):
+    exe = shutil.which("opencode") or "opencode"
+    cmd = ["cmd", "/c", exe, *args] if os.name == "nt" else [exe, *args]
+    return subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, cwd=cwd)
+
+def opencode_version_check():
+    if shutil.which("opencode"):
+        try:
+            r = _run_opencode(["--version"], timeout=30)
+            ver = (r.stdout + r.stderr).strip().splitlines()[0] if (r.stdout + r.stderr).strip() else "unknown"
+        except Exception as e:
+            check("opencode --version runs", False, repr(e)); return None
         m = re.search(r"(\d+)\.(\d+)\.(\d+)", ver)
         check("opencode version in supported range v2.x (tested v2.5.1)", bool(m) and int(m.group(1)) == 2, ver)
-    else:
-        check("opencode binary present", False, "not on PATH — runtime compat NOT_TESTED here")
+        return True
+    check("opencode binary present", False, "not on PATH — runtime compat NOT_TESTED here")
+    return None
+
+def plugin_syntax_check(plugin):
+    node = shutil.which("node")
+    if plugin.is_file() and not node:
+        check("plugin syntax (node --check)", False, "NOT_TESTED: node absent on PATH")
+    if plugin.is_file() and node:
+        tmp = None
+        try:
+            with tempfile.NamedTemporaryFile("wb", suffix=".mjs", delete=False) as tf:
+                tmp = Path(tf.name)
+                tf.write(plugin.read_bytes())
+            r = subprocess.run([node, "--check", str(tmp)], capture_output=True, text=True, timeout=60)
+            check("plugin syntax (node --check)", r.returncode == 0)
+        except Exception as e:
+            check("plugin syntax (node --check)", False, repr(e))
+        finally:
+            if tmp is not None:
+                tmp.unlink(missing_ok=True)
+
+def main_clean(target):
+    opencode_version_check()
     agents = sorted((target / "agents").glob("*.md")) if (target / "agents").is_dir() else []
     check("15 agent files installed", len(agents) == 15, f"found={len(agents)}")
     primaries = []
@@ -45,23 +101,7 @@ def main():
     check("8 repo skills installed", len(skills) == 8, str(skills))
     plugin = target / "plugins" / "factory-runtime" / "index.js"
     check("factory-runtime plugin present", plugin.is_file())
-    node = shutil.which("node")
-    if plugin.is_file() and not node:
-        print("INFO  plugin syntax NOT_TESTED (node absent on PATH)")
-    if plugin.is_file() and node:
-        import tempfile
-        tmp = None
-        try:
-            with tempfile.NamedTemporaryFile("wb", suffix=".mjs", delete=False) as tf:
-                tmp = Path(tf.name)
-                tf.write(plugin.read_bytes())
-            r = subprocess.run([node, "--check", str(tmp)], capture_output=True, text=True, timeout=60)
-            check("plugin syntax (node --check)", r.returncode == 0)
-        except Exception as e:
-            check("plugin syntax (node --check)", False, repr(e))
-        finally:
-            if tmp is not None:
-                tmp.unlink(missing_ok=True)
+    plugin_syntax_check(plugin)
     cfg = None
     for cand in [target / "opencode.jsonc", target / "opencode.json"]:
         if cand.is_file():
@@ -71,11 +111,233 @@ def main():
             except Exception as e:
                 check(f"config parses: {cand.name}", False, repr(e))
             check("no model/variant keys in installed config", not re.search(r'"(model|variant)"\s*:', cand.read_text(encoding="utf-8", errors="replace")))
-            hit = re.search(r"(sk-[A-Za-z0-9]{16,}|ghp_[A-Za-z0-9]{16,}|AKIA[0-9A-Z]{16}|Bearer\s+[A-Za-z0-9._-]{16,}|(?:api[_-]?key|secret|password|token|cookie|credential)\s*[:=]\s*[^\s\"',}]{8,})", cand.read_text(encoding="utf-8", errors="replace"), re.I)
+            hit = SECRET_RE.search(cand.read_text(encoding="utf-8", errors="replace"))
             check("no credential-shaped strings in config", hit is None)
             if cfg is not None:
                 check("default_agent is factory-director", cfg.get("default_agent") == "factory-director", str(cfg.get("default_agent")))
             break
+
+def _runtime_agents(target):
+    """Return (names, mode_used) for isolated runtime discovery, or (None, reason)."""
+    exe = shutil.which("opencode")
+    if not exe:
+        return None, "opencode absent on PATH"
+    try:
+        r = _run_opencode(["debug", "paths"], timeout=30)
+        cfgpath = None
+        for line in (r.stdout + r.stderr).splitlines():
+            m = re.match(r"\s*config\s+(.+)$", line)
+            if m: cfgpath = m.group(1).strip()
+        if not cfgpath or Path(cfgpath).resolve() != Path(target).resolve():
+            return None, f"config path ({cfgpath}) != target; run with isolated HOME/USERPROFILE/XDG_CONFIG_HOME"
+        tmpdir = tempfile.mkdtemp(prefix="v19-doctor-")
+        try:
+            ag = _run_opencode(["--standalone", "debug", "agents"], timeout=120, cwd=tmpdir)
+            out = ag.stdout.strip()
+            if not out.startswith("["):
+                i, j = out.find("["), out.rfind("]")
+                if i >= 0 and j > i: out = out[i:j + 1]
+            data = json.loads(out)
+            ids = [a.get("id") for a in data if isinstance(a, dict) and a.get("id")]
+            return set(ids), "isolated probe (config redirected)"
+        finally:
+            shutil.rmtree(tmpdir, ignore_errors=True)
+    except Exception as e:
+        return None, f"runtime probe error: {e!r}"
+
+def main_merge(target, phase, baseline_path):
+    if phase not in ("pre-retirement", "post-retirement"):
+        check("merge profile phase valid", False, str(phase)); return
+    baseline = None
+    baseline_files = {}
+    meta = {}
+    if baseline_path:
+        try:
+            baseline = json.loads(Path(baseline_path).read_text(encoding="utf-8"))
+            baseline_files = baseline.get("files", {}) if isinstance(baseline, dict) else {}
+            meta = baseline.get("meta", {}) if isinstance(baseline, dict) else {}
+            check("baseline manifest parses", isinstance(baseline, dict) and isinstance(baseline_files, dict))
+        except Exception as e:
+            check("baseline manifest parses", False, repr(e))
+    else:
+        check("merge baseline required", False, "NOT_TESTED: supply --baseline manifest.json")
+    if baseline_path:
+        check("baseline file hashes present", bool(baseline_files), f"found={len(baseline_files)}")
+        for key in ("mcp_sha256", "permission_sha256", "schema_sha256", "plugins_sha256"):
+            check(f"baseline meta.{key} present", bool(meta.get(key)))
+
+    opencode_version_check()
+
+    # --- agents ---
+    agents_dir = target / "agents"
+    agent_md = sorted(p.name for p in agents_dir.glob("*.md")) if agents_dir.is_dir() else []
+    agent_stems = {n[:-3] for n in agent_md}
+    missing_v19 = [a for a in V19_AGENTS if a not in agent_stems]
+    check(f"all {len(V19_AGENTS)} V19 agent files present", not missing_v19, f"missing={missing_v19}")
+    baseline_agent_md = [rel for rel in baseline_files if re.fullmatch(r"agents/[^/]+\.md", rel.replace("\\", "/"))]
+    if baseline:
+        # Stage 1 collision moves one V18 performance-engineer.md out of agents/ before install;
+        # post-retirement also moves engineering-manager.md out of agents/.
+        moved = 2 if phase == "post-retirement" else 1
+        expected_total = len(baseline_agent_md) - moved + len(V19_AGENTS)
+        check(f"agents/*.md total == baseline({len(baseline_agent_md)})-{moved}+{len(V19_AGENTS)} == {expected_total}", len(agent_md) == expected_total, f"found={len(agent_md)}")
+    else:
+        check(f"agents/*.md total >= {len(V19_AGENTS)}", len(agent_md) >= len(V19_AGENTS), f"found={len(agent_md)}")
+    em = agents_dir / "engineering-manager.md"
+    if phase == "pre-retirement":
+        check("legacy engineering-manager present (pre-retirement)", em.is_file())
+    else:
+        check("legacy engineering-manager absent from agents/ (post-retirement)", not em.exists())
+        check("legacy engineering-manager archived at retired/engineering-manager.md", (target / "retired" / "engineering-manager.md").is_file())
+        if baseline and "agents/engineering-manager.md" in baseline_files:
+            arch = target / "retired" / "engineering-manager.md"
+            check("archived engineering-manager hash equals baseline", arch.is_file() and sha(arch) == baseline_files["agents/engineering-manager.md"])
+    primaries = []
+    for a in V19_AGENTS:
+        f = agents_dir / (a + ".md")
+        if f.is_file():
+            txt = f.read_text(encoding="utf-8", errors="replace")
+            fm = txt.split("---")[1] if txt.startswith("---") else ""
+            mm = re.search(r"(?m)^mode:\s*(\S+)", fm)
+            if mm and mm.group(1) == "primary": primaries.append(a + ".md")
+    check("sole V19 primary is factory-director", primaries == ["factory-director.md"], str(primaries))
+    # collision handling
+    retired_perf = target / "retired" / "performance-engineer.v18.md"
+    check("V18 performance-engineer archived at retired/performance-engineer.v18.md", retired_perf.is_file())
+    active_perf = agents_dir / "performance-engineer.md"
+    repo_perf = ROOT / ".opencode" / "agents" / "performance-engineer.md"
+    if repo_perf.is_file():
+        check("active performance-engineer.md equals V19 repo file", active_perf.is_file() and sha(active_perf) == sha(repo_perf))
+    if baseline and "agents/performance-engineer.md" in baseline_files:
+        check("archived performance-engineer.v18 hash equals baseline", retired_perf.is_file() and sha(retired_perf) == baseline_files["agents/performance-engineer.md"])
+
+    # --- skills ---
+    skills_dir = target / "skills"
+    skill_names = sorted(p.name for p in skills_dir.iterdir() if p.is_dir()) if skills_dir.is_dir() else []
+    missing_sk = [s for s in V19_SKILLS if s not in skill_names]
+    check(f"all {len(V19_SKILLS)} V19 skills present", not missing_sk, f"missing={missing_sk}")
+    baseline_skills = sorted({rel.replace("\\", "/").split("/")[1] for rel in baseline_files if rel.replace("\\", "/").startswith("skills/") and rel.replace("\\", "/").count("/") >= 2})
+    collided = sorted(set(baseline_skills) & set(V19_SKILLS))
+    check("no V19 skill name collides with baseline skills", not collided, str(collided))
+    if baseline:
+        extra = sorted(set(skill_names) - set(baseline_skills) - set(V19_SKILLS))
+        check(f"skills/ dirs == baseline({len(baseline_skills)}) + {len(V19_SKILLS)}", len(skill_names) == len(baseline_skills) + len(V19_SKILLS), f"found={len(skill_names)} extra={extra[:5]}")
+
+    # --- plugin ---
+    plugin = target / "plugins" / "factory-runtime" / "index.js"
+    check("factory-runtime plugin present", plugin.is_file())
+    plugin_syntax_check(plugin)
+
+    # --- config ---
+    cfg_path = target / "opencode.json"
+    if not cfg_path.is_file():
+        alt = target / "opencode.jsonc"
+        check("merged config present: opencode.json", False, f"found={alt.name if alt.is_file() else 'none'}")
+        return
+    raw = cfg_path.read_text(encoding="utf-8", errors="replace")
+    cfg = None
+    try:
+        cfg = json.loads(raw); check("config parses: opencode.json", True)
+    except Exception as e:
+        check("config parses: opencode.json", False, repr(e))
+        return
+    check("default_agent is factory-director", cfg.get("default_agent") == "factory-director", str(cfg.get("default_agent")))
+
+    def key_hits(obj, keys=("model", "variant")):
+        found = []
+        if isinstance(obj, dict):
+            for k, v in obj.items():
+                if k in keys: found.append(k)
+                found += key_hits(v, keys)
+        elif isinstance(obj, list):
+            for v in obj: found += key_hits(v, keys)
+        return found
+    check("no model/variant keys at any depth", not key_hits(cfg), str(key_hits(cfg)))
+
+    perms = cfg.get("permissions")
+    triples = []
+    if isinstance(perms, list):
+        for p in perms:
+            if isinstance(p, dict):
+                triples.append((str(p.get("action", "")), str(p.get("resource", "")), str(p.get("effect", ""))))
+    check("permissions == exact 5-entry union", triples == EXPECTED_UNION,
+          "" if triples == EXPECTED_UNION else f"got={triples}")
+    check("permission (singular) preserved", "permission" in cfg)
+    if meta.get("permission_sha256"):
+        check("permission (singular) canonical SHA-256 equals baseline", canonical_sha(cfg.get("permission")) == meta["permission_sha256"])
+    elif meta.get("permission") is not None:
+        check("permission (singular) equals baseline meta", cfg.get("permission") == meta.get("permission"))
+    if meta.get("plugins_sha256"):
+        check("plugins canonical SHA-256 equals baseline", canonical_sha(cfg.get("plugins")) == meta["plugins_sha256"])
+    elif meta.get("plugins") is not None:
+        check("plugins equals baseline meta (opencode-supermemory preserved)", cfg.get("plugins") == meta.get("plugins"), str(cfg.get("plugins")))
+    else:
+        check("plugins list present (not replaced by install)", isinstance(cfg.get("plugins"), list), str(cfg.get("plugins")))
+        check("factory-runtime NOT added to plugins key", "factory-runtime" not in (cfg.get("plugins") or []))
+    mcp = cfg.get("mcp")
+    if meta.get("schema_sha256"):
+        check("$schema canonical SHA-256 equals baseline", canonical_sha(cfg.get("$schema")) == meta["schema_sha256"])
+    if meta.get("mcp_sha256"):
+        check("mcp block canonical SHA-256 equals baseline", canonical_sha(mcp) == meta["mcp_sha256"])
+    else:
+        info("mcp canonical hash NOT_TESTED (baseline manifest has no meta.mcp_sha256)")
+        check("mcp block present with servers map", isinstance(mcp, dict) and isinstance(mcp.get("servers"), dict), f"servers={len(mcp.get('servers', {})) if isinstance(mcp, dict) and isinstance(mcp.get('servers'), dict) else 'n/a'}")
+    # secret-shaped strings: inside unchanged mcp = INFO, anywhere else = FAIL
+    cfg_no_mcp = {k: v for k, v in cfg.items() if k != "mcp"}
+    outside_hits = SECRET_RE.search(json.dumps(cfg_no_mcp, ensure_ascii=False))
+    check("no credential-shaped strings outside mcp block", outside_hits is None)
+    if SECRET_RE.search(raw) and outside_hits is None:
+        info("credential-shaped values confined to preserved mcp block (expected for merged target)")
+    snippet = target / "factory-opencode.snippet.jsonc"
+    if snippet.is_file():
+        stxt = "\n".join(l for l in snippet.read_text(encoding="utf-8", errors="replace").splitlines() if not l.strip().startswith("//"))
+        check("no credential-shaped strings in factory-opencode.snippet.jsonc", SECRET_RE.search(stxt) is None)
+        info("factory-opencode.snippet.jsonc present (installer artifact; not a config input)")
+    else:
+        info("factory-opencode.snippet.jsonc absent (removed on rollback/closeout?)")
+
+    # --- baseline manifest preservation ---
+    if baseline_files:
+        skipped = {"opencode.json", "agents/performance-engineer.md"}
+        if phase == "post-retirement":
+            skipped.add("agents/engineering-manager.md")
+        mismatches = []
+        checked = 0
+        for rel, h in baseline_files.items():
+            r = rel.replace("\\", "/")
+            if r in skipped: continue
+            p = target / r
+            checked += 1
+            if not p.is_file() or sha(p) != h:
+                mismatches.append(r)
+        check(f"baseline user files hash-equal ({checked} files)", not mismatches, f"mismatch={mismatches[:5]}")
+
+    # --- runtime discovery (isolated only) ---
+    names, mode = _runtime_agents(target)
+    if names is None:
+        check("runtime discovery finds all 15 V19 agents", False, f"NOT_TESTED: {mode}")
+    else:
+        missing = [a for a in V19_AGENTS if a not in names]
+        check("runtime discovery finds all 15 V19 agents", not missing, f"missing={missing}")
+        if phase == "pre-retirement":
+            check("runtime discovery still sees legacy engineering-manager (pre-retirement)", "engineering-manager" in names)
+        else:
+            check("runtime discovery no longer sees engineering-manager (post-retirement)", "engineering-manager" not in names)
+
+def main():
+    args = sys.argv[1:]
+    target = Path(opt(args, "--target", str(Path.home() / ".config" / "opencode"))).expanduser().resolve()
+    profile = opt(args, "--profile", "clean")
+    phase = opt(args, "--phase", "pre-retirement")
+    baseline_path = opt(args, "--baseline")
+    print(f"target: {target}")
+    if profile == "clean":
+        main_clean(target)
+    elif profile == "merge":
+        print(f"profile: merge ({phase})")
+        main_merge(target, phase, baseline_path)
+    else:
+        check("profile valid (clean|merge)", False, str(profile))
     print(f"\n{'DOCTOR OK' if not fails else 'DOCTOR FAILURES: ' + ', '.join(fails)}")
     return 1 if fails else 0
 

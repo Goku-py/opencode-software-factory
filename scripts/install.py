@@ -72,12 +72,12 @@ def plan(target):
     return ops
 
 def version_preflight(target):
-    """Supported range: OpenCode v2.x (tested v2.5.1). Warn-only for sandbox copies;
+    """Supported range: OpenCode v2.x (tested v2.5.1, path-gate re-verified v2.6.3). Warn-only for sandbox copies;
     refuse only for global-config-looking targets on a detected major!=2."""
     import shutil as _sh, subprocess as _sp
     exe = _sh.which("opencode")
     if not exe:
-        print("INFO opencode binary not found on PATH — file-copy install only; runtime compatibility NOT_TESTED here (supported: v2.x, tested v2.5.1)")
+        print("INFO opencode binary not found on PATH — file-copy install only; runtime compatibility NOT_TESTED here (supported: v2.x, tested v2.5.1/v2.6.3)")
         return 0
     try:
         r = _sp.run([exe, "--version"], capture_output=True, text=True, timeout=30)
@@ -85,7 +85,7 @@ def version_preflight(target):
     except Exception as e:
         print(f"WARN could not determine opencode version ({e}); proceeding as file-copy install")
         return 0
-    print(f"INFO opencode version: {ver} (supported range: v2.x; tested: v2.5.1)")
+    print(f"INFO opencode version: {ver} (supported range: v2.x; tested: v2.5.1/v2.6.3)")
     is_global = Path(target).name == "opencode"
     import re as _re
     m = _re.search(r"(\d+)\.(\d+)\.(\d+)", ver)
@@ -144,9 +144,12 @@ def main():
         if prob:
             print(f"FAIL refusing symlinked/escaping destination ({prob}): {dst}")
             raise SystemExit(2)
-        rel = str(dst.relative_to(target))
+        rel_path = dst.relative_to(target)
+        # Canonical POSIX manifest keys (as in backup-config.py/package_release.py);
+        # str(Path) would embed win32 backslashes that POSIX rollback cannot use.
+        rel = rel_path.as_posix()
         if dst.is_file():
-            b = backup_dir / rel
+            b = backup_dir / rel_path
             b.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(dst, b)
             manifest["backed_up"][rel] = sha(b)

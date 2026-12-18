@@ -22,6 +22,8 @@ jobs:
         run: python scripts/architecture_check.py
       - name: Integration suite (contract incl /api/stats, canonical IDs, 413)
         run: python tests/integration_test.py
+      - name: Post-release PM API acceptance (A1-A17, 92 checks)
+        run: python tests/post_release_pm_test.py
       - name: Property checks (seeded P1-P5)
         run: python scripts/property_checks.py
       - name: Contrast todo fixture (stdout is verdict; exit 0 by design)

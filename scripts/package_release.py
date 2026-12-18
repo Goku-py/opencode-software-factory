@@ -3,7 +3,8 @@
 
 Payload (machine-specific / fixture / evidence / backup material EXCLUDED):
   .opencode/  scripts/  docs/  tests/*.py  workflows/  .github/
-  AGENTS.md README.md VERSION CHANGELOG.md PHASE_3..9_REPORT.md
+  AGENTS.md README.md VERSION CHANGELOG.md PHASE_*_REPORT.md (see INCLUDE_FILES;
+  minimal fixture + evidence files included so shipped gates self-verify)
 Excluded by construction: fixtures/, evidence/, backups/, dist/, dept. working trees
 (analytics/ data/ ml/ perf/ design/ research/ ai/ security/ infra/), .git/, __pycache__.
 Deterministic: sorted entries, mtime=0, uid/gid=0, gzip mtime=0 → rebuilds are bit-identical.
@@ -20,11 +21,13 @@ INCLUDE_FILES = ["AGENTS.md", "README.md", "VERSION", "CHANGELOG.md",
                  "PHASE_3_REPORT.md", "PHASE_4_REPORT.md", "PHASE_5_REPORT.md",
                  "PHASE_6_REPORT.md", "PHASE_7_REPORT.md", "PHASE_8_REPORT.md", "PHASE_9_REPORT.md",
                  "PHASE_10_REPORT.md", "GITHUB_PUBLICATION_REPORT.md",
+                 "PHASE_12_REPORT.md", "PHASE_12C_REPORT.md", "POST_RELEASE_VALIDATION_REPORT.md",
                  # Minimal fixture/evidence files so the shipped gates (validate/integration/contrast) run from an extracted tarball (review M2 self-verification).
                  "fixtures/fullstack-todo/CONTRACT.md", "fixtures/fullstack-todo/backend/server.mjs",
                  "fixtures/fullstack-todo/frontend/index.html",
                  "fixtures/design-studio/marketing/index.html", "fixtures/design-studio/marketing/styles.css", "fixtures/design-studio/marketing/app.js",
                  "fixtures/design-studio/dashboard/index.html", "fixtures/design-studio/dashboard/styles.css", "fixtures/design-studio/dashboard/app.js",
+                 "fixtures/post-release-app/backend/server.mjs", "fixtures/post-release-app/frontend/index.html",
                  "evidence/DELEGATION_EXCEPTIONS.md", "evidence/SESSION_LOG.md"]
 # H2 hardening: extension allowlist + secret-name denylist + symlink refusal (fail build, never silently package).
 ALLOWED_SUFFIXES = {".md", ".py", ".js", ".mjs", ".jsonc", ".yml", ".yaml", ".sh", ".ps1", ".html", ".css", ".txt"}

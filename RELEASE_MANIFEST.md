@@ -1,12 +1,15 @@
-# Release Manifest — OpenCode Software Factory V19 0.9.0-rc.1
+# Release Manifest — OpenCode Software Factory V19 0.9.0-rc.2 (local candidate; NOT published)
 
-Generated after final package build (scripts/package_release.py). This file lives at repo root and is **not** inside the tarball (self-reference would change the hash it records).
+Generated after final package build (scripts/package_release.py), Phase 12C freeze. This file lives at repo root and is **not** inside the tarball (self-reference would change the hash it records).
 
-- Artifact: `dist/opencode-software-factory-0.9.0-rc.1.tar.gz`
-- SHA-256: `0e6e819f2c16a81c191bef19cf9476b3c89485029d78727217e2d25aba1770f7`
-- Size bytes: 186870
-- Files in payload: 88
-- OpenCode tested: v2.5.1 (supported range v2.x; v1.x unsupported)
+- Artifact: `dist/opencode-software-factory-0.9.0-rc.2.tar.gz`
+- SHA-256: `fa58109f9074f22236ce30178b5c9f7234d0757e50c04fc4a46a70e6fe18ff0e`
+- Size bytes: 272743
+- Files in payload: 98
+- Build determinism: two consecutive builds bit-identical (same SHA-256 above).
+- State: local candidate only. Principal-reviewer (Phase 12C, inspection-only + confirmation): rc.2 rebuild **READY WITH LIMITATIONS**; migration acceptance **NO-SHIP** (runtime rows A-M17..A-M21 etc. NOT_TESTED; global install neither performed nor authorized). See `PHASE_12C_REPORT.md`.
+- Supersedes the Phase 12 pre-freeze digest (`2b57e6aa…`, 95 files): payload gained `PHASE_12C_REPORT.md`, `tests/cli_path_gate_test.py`, `tests/migration_dryrun_test.py`, the installer POSIX manifest-key cure, and rollback legacy-key normalization.
+- OpenCode tested: v2.5.1 (supported range v2.x; v1.x unsupported); Phase 12C path-gate/harness evidence re-verified on v2.6.3.
 - Dependencies: none in repo (Python stdlib only; Node stdlib only in fixtures/plugin). MCP/plugin versions are user-global-config assets, not bundled (see docs/MCP_PLUGIN_MANIFEST.md).
 
 ## Payload file list
@@ -41,6 +44,8 @@ Generated after final package build (scripts/package_release.py). This file live
 - GITHUB_PUBLICATION_REPORT.md
 - PHASE_0_2_REPORT.md
 - PHASE_10_REPORT.md
+- PHASE_12C_REPORT.md
+- PHASE_12_REPORT.md
 - PHASE_3_REPORT.md
 - PHASE_4_REPORT.md
 - PHASE_5_REPORT.md
@@ -48,6 +53,7 @@ Generated after final package build (scripts/package_release.py). This file live
 - PHASE_7_REPORT.md
 - PHASE_8_REPORT.md
 - PHASE_9_REPORT.md
+- POST_RELEASE_VALIDATION_REPORT.md
 - README.md
 - VERSION
 - docs/AGENT_CAPABILITY_MANIFEST.md
@@ -58,6 +64,7 @@ Generated after final package build (scripts/package_release.py). This file live
 - docs/EXECUTION_MODES.md
 - docs/MCP_AUTH.md
 - docs/MCP_PLUGIN_MANIFEST.md
+- docs/MIGRATION.md
 - docs/ORCHESTRATION.md
 - docs/RECOVERY.md
 - docs/RELEASE.md
@@ -78,12 +85,15 @@ Generated after final package build (scripts/package_release.py). This file live
 - fixtures/fullstack-todo/CONTRACT.md
 - fixtures/fullstack-todo/backend/server.mjs
 - fixtures/fullstack-todo/frontend/index.html
+- fixtures/post-release-app/backend/server.mjs
+- fixtures/post-release-app/frontend/index.html
 - scripts/architecture_check.py
 - scripts/backup-config.py
 - scripts/doctor.py
 - scripts/install.ps1
 - scripts/install.py
 - scripts/install.sh
+- scripts/merge-config.py
 - scripts/package_release.py
 - scripts/property_checks.py
 - scripts/rollback.ps1
@@ -93,8 +103,11 @@ Generated after final package build (scripts/package_release.py). This file live
 - scripts/validate.ps1
 - scripts/validate.py
 - scripts/verify.py
+- tests/cli_path_gate_test.py
 - tests/contrast_check.py
 - tests/contrast_check_studio.py
 - tests/integration_test.py
 - tests/issue_dedupe.py
+- tests/migration_dryrun_test.py
+- tests/post_release_pm_test.py
 - workflows/delegation-workflow.md

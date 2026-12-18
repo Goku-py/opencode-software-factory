@@ -264,3 +264,97 @@ No other files created or edited. `fixtures/post-release-app/` does not exist ye
 - None blocking delivery of `PM_ADR.md`, `PM_API_CONTRACT.md`, and this log section.
 - Open items for director (recorded in PM_ADR §7, not blockers): copy/link contract into `fixtures/post-release-app/` at integration; confirm QA integration-script location/name; project-delete requires a future contract amendment (cascade semantics undecided — implementers must not guess).
 - Exact time-of-day unavailable (no shell/clock tool) — date-only used, per precedent above.
+
+---
+
+## Phase 12 — V18 → V19 global config migration contract (2026-12-17)
+
+- Timestamp (ISO-8601, date-truncated per precedent; no clock tool): 2026-12-17T00:00:00Z
+- Task: Write `fixtures/phase4/architecture/MIGRATION_CONTRACT.md` — normative contract for a controlled,
+  merge-based migration of the live V18 global OpenCode config to V19, executed later only after explicit
+  user authorization; shared agreement for QA harness `tests/migration_dryrun_test.py` and director
+  execution/verification. Owned trees only (`docs/architecture/*`, `fixtures/phase4/architecture/*`); no
+  live/global reads or writes, no execution, no delegation.
+- Execution status: **NOT_EXECUTED** — no install, merge, migration, rollback, doctor, or runtime probe
+  was run by this role (shell deny-by-default; read-only file tools only). All commands in the contract
+  are specifications for QA/director.
+
+### Files created / edited
+
+- Created: `fixtures/phase4/architecture/MIGRATION_CONTRACT.md` (stages 0–6, exact merge union rule,
+  assertion catalogue A-M1…A-M25 = 25 assertions, boundaries/non-goals, risks/rollback triggers, QA
+  harness interface, doctor merge-profile expected health).
+- Edited (append only): `fixtures/phase4/architecture/DELEGATION_LOG.md` (this section; prior content
+  untouched).
+
+No other files created or edited.
+
+### Checks run (file tools only; no shell)
+
+- Read in full: `scripts/install.py` (172 lines), `scripts/rollback.py` (77 lines), `scripts/doctor.py`
+  (83 lines), `scripts/backup-config.py` (55 lines), `.opencode/opencode.jsonc` (12 lines), and
+  `.opencode/plugins/factory-runtime/index.js` (66 lines) — verified installer backup/snippet/containment
+  contract, rollback hash-verify/added-hash behavior and its non-reversion of manual edits, clean-profile
+  doctor checks, snapshot+redaction behavior, and plugin runtime-events output schema.
+- Read `.opencode/agents/factory-director.md` (266 lines) and `.opencode/agents/performance-engineer.md`
+  (first 40 lines) — verified sole-primary frontmatter, subagent allowlist/denies, `git push` shell deny,
+  specialist cross-tree denies; agent directory read confirmed 15 V19 agent files; skills directory read
+  confirmed 8 repo skills; plugins directory confirmed `factory-runtime` only.
+- Read `docs/ORCHESTRATION.md` (migration section lines 60–78), `POST_RELEASE_VALIDATION_REPORT.md`
+  (lines 60–96), `docs/RELEASE.md` (lines 1–40), `docs/VERIFICATION_CONTRACT.md` (27 lines) and prior
+  log entries for style/precedent; confirmed merge-into-existing-global is the supported path and
+  clean-slate is not ready.
+- Grep-verified the created contract: `^\| A-M[0-9]+ \|` → 25 matches (A-M1…A-M25), covering every
+  dispatched assertion area; sections §§0–7 present.
+- Tests / migration / rollback / doctor / CLI probes: **NOT_TESTED / NOT_EXECUTED** by this role (no
+  shell; live global config not read/written per dispatch and boundary).
+
+### Blockers (verbatim)
+
+- None blocking delivery of `MIGRATION_CONTRACT.md` and this log section.
+- Open questions for director (non-blocking for the contract; decisions before execution/harness):
+  1. Confirm `--profile merge --phase pre-retirement|post-retirement` CLI shape (and optional
+     `--baseline <manifest.json>`) for `scripts/doctor.py`, or specify alternate flag names for QA harness.
+  2. Confirm QA harness staging: synthetic V18 baseline fixture vs authorized Temp byte copy for
+     A-M17/A-M18 delegation/parallel smoke (credentials and model access needed for live-style probes);
+     specify how the owner's model selection is supplied to isolated sandboxes without copying credentials.
+  3. Confirm retired naming: `retired/performance-engineer.v18.md`, `retired/engineering-manager.md`
+     (and whether `retired/` is removed on rollback if absent at baseline — contract assumes yes).
+  4. Confirm private byte-copy retention window and deletion owner after verified migration/Stage 5.
+  5. Confirm merge-profile treatment of pre-existing literal MCP headers (contract: INFO inside unchanged
+     `mcp` block, FAIL for any credential-shaped string outside it or in snippet/new files).
+- Exact time-of-day unavailable (no shell/clock tool) — date-truncated ISO timestamp used, per precedent.
+
+---
+
+## Phase 12C reviewer cure M1 — MIGRATION_CONTRACT path-probe carve-out (2026-12-18)
+
+- Timestamp (ISO-8601, date-truncated per precedent; no clock tool) — 2026-12-18T00:00:00Z
+- Task — amend `fixtures/phase4/architecture/MIGRATION_CONTRACT.md` minimally for demonstrated
+  Phase 12C evidence covering v2.5.1 and v2.6.3 where the flagged local path-only `debug paths`
+  selector command is rejected, retaining the flag for server-backed probes. Owned tree only.
+
+### Files edited
+
+- Edited — `fixtures/phase4/architecture/MIGRATION_CONTRACT.md` (baseline/version note extended for
+  v2.6.3 evidence with v2.x range unchanged; dated Phase 12C amendment note added near the top;
+  sandbox probe rule in section 0 carved out for the unflagged local path-only command; A-M1 method
+  given the same carve-out; fail-closed containment wording and every other assertion untouched)
+- Edited (append only) — `fixtures/phase4/architecture/DELEGATION_LOG.md` (this section)
+
+No other files created or edited.
+
+### Checks run (file tools only; no shell execution)
+
+- Read `MIGRATION_CONTRACT.md` in full and this log tail before editing; verified the three anchored
+  sites (baseline note near line 7, sandbox rule near line 18, A-M1 method near line 135) pre-edit.
+- Post-edit re-read done for the amended regions — amendment note at lines 13–22 of the contract,
+  sandbox carve-out at lines 30–32, A-M1 method at line 149 (grep-confirmed single match).
+- Runtime verdicts — NOT_TESTED by this role (inspection only, no shell). The director fresh-run
+  evidence and `tests/cli_path_gate_test.py` exit 0 outcome are cited as supplied in the dispatch,
+  not re-executed here.
+
+### Blockers (verbatim)
+
+- None blocking delivery of the two edited files above.
+- Exact time-of-day unavailable (no shell/clock tool) — date-truncated ISO timestamp used, per precedent.

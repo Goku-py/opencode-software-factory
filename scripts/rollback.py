@@ -43,7 +43,10 @@ def main():
     print(f"backup: {backup_dir}  dry-run: {dry}")
     ok = True
     for rel, h in manifest.get("backed_up", {}).items():
-        src, dst = backup_dir / rel, target / rel
+        # Normalize legacy win32 manifest keys for filesystem use (as doctor.py
+        # does for baselines); hash lookup above/below keeps the original key.
+        rel_fs = rel.replace("\\", "/")
+        src, dst = backup_dir / rel_fs, target / rel_fs
         if not inside(backup_dir, src) or not inside(target, dst):
             print(f"  REFUSE escaping path in manifest: {rel}"); ok = False; continue
         if not src.is_file():
@@ -57,12 +60,13 @@ def main():
             ok = ok and sha(dst) == h
     added_hashes = manifest.get("added_hashes", {})
     for rel in manifest.get("added", []):
-        dst = target / rel
+        rel_fs = rel.replace("\\", "/")
+        dst = target / rel_fs
         if not inside(target, dst):
             print(f"  REFUSE escaping path in manifest: {rel}"); ok = False; continue
         if not dst.is_file():
             print(f"  already gone: {rel}"); continue
-        want = added_hashes.get(rel)
+        want = added_hashes.get(rel, added_hashes.get(rel_fs))
         if want is None:
             print(f"  KEEP (no recorded hash for added file; refusing blind delete): {rel}"); continue
         if sha(dst) != want:

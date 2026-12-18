@@ -67,12 +67,16 @@ Visibility vs function:
   in `factory-director.md`). Exactly one primary exists *in the V19 repo agent set* (validator-asserted);
   the global manager is inherited, dormant-by-default inside V19-project sessions, still default outside them.
 
-## Final-install migration (documented only — NOT executed; requires explicit user authorization)
+## Final-install migration (prepared, NOT executed — requires explicit user authorization)
 
-1. Snapshot global config: `python scripts/backup-config.py --source ~/.config/opencode --dest <outside-repo backup>` (secret-safe; plus a private byte-for-byte copy outside source control).
-2. Sandbox-verify installer first (done Phases 2–4 mechanism; re-run `scripts/install.py --target <sandbox>` + rollback).
-3. Install: `scripts/install.py --target ~/.config/opencode` (backs up overwritten files to `.factory-backup/<ts>/`, never overwrites existing `opencode.json` — writes `factory-opencode.snippet.jsonc`).
-4. Merge snippet by hand: set global `default_agent` to `factory-director` (preserve all other global settings/MCP/auth).
-5. Retire legacy manager: move `~/.config/opencode/agents/engineering-manager.md` to a retired location **outside** `agents/` (e.g. `~/.config/opencode/retired/`) — user decision point; alternatively keep file but non-default (still selectable). Do not delete without step-1 backup.
-6. Verify fresh process: `opencode debug agents` shows exactly one custom primary available as default (`factory-director`); `python scripts/validate.py --agents-live`; one delegation smoke test.
-7. Rollback if needed: `scripts/rollback.py --target ~/.config/opencode` + restore manager file from backup; re-hash against `docs/BASELINE.md`.
+The authoritative procedure, compatibility matrix, exact Windows commands, security controls, and rollback steps are
+in **`docs/MIGRATION.md`** (contract: `fixtures/phase4/architecture/MIGRATION_CONTRACT.md`, assertions A-M1..A-M25).
+Summary of the merge path:
+
+1. Snapshot global config: `python scripts/backup-config.py --source %USERPROFILE%\.config\opencode --dest <outside-repo>` (private hash-only manifest; no content copies) **plus** a private byte-for-byte copy outside source control (the only credential-bearing copy; never committed/logged).
+2. Rehearse in an isolated sandbox first (director manual rehearsal completed in Phase 12; the A-M1..A-M25 executable QA harness is BLOCKED by specialist usage limits, not a passing gate). Live global config stays untouched.
+3. Archive the V18 `agents/performance-engineer.md` collision to `retired/performance-engineer.v18.md` (hash-verified), then install: `python scripts/install.py --target %USERPROFILE%\.config\opencode` (never overwrites `opencode.json` — writes `factory-opencode.snippet.jsonc`).
+4. Merge snippet with `python scripts/merge-config.py --target %USERPROFILE%\.config\opencode --dry-run` then `--apply` — sets `default_agent: factory-director`, unions `permissions` (preserves the existing 3 entries incl. `external_directory: ask`), preserves `mcp`/`plugins`/`permission`/`$schema`, adds no `model`/`variant`.
+5. Verify: `python scripts/doctor.py --target %USERPROFILE%\.config\opencode --profile merge --phase pre-retirement --baseline <manifest.json>` exits 0; fresh-process discovery shows the 15 V19 agents with `factory-director` default; MCP names unchanged; `python scripts/validate.py --agents-live`.
+6. Legacy manager retirement is a **separate user-approved stage**: move `agents/engineering-manager.md` to `retired/engineering-manager.md` (move, never delete), then re-run doctor with `--phase post-retirement`.
+7. Rollback: `scripts/rollback.py --target %USERPROFILE%\.config\opencode --backup <stamp>` **plus** restore `opencode.json` from the private byte copy (hash-verified against the Stage 0 manifest) **plus** restore moved V18 files and remove `retired/` if absent at baseline; re-hash against `docs/BASELINE.md`.

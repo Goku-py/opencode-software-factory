@@ -9,12 +9,13 @@ installing into the real global config is a Phase 3 decision requiring explicit 
 ## Take a secret-safe snapshot of a config dir
 
 ```
-python scripts/backup-config.py --source ~/.config/opencode --dest backups/baseline-<timestamp>
+python scripts/backup-config.py --source ~/.config/opencode --dest <private-outside-repo-dir>
 ```
 
-Writes `manifest.json` (SHA-256 of every file) + redacted copies of top-level `.json/.jsonc/.md`
-(credential header values → `REDACTED`). Secret values are never copied into this repo; `backups/` is gitignored.
-A true byte-for-byte recovery of a live config must use a backup made **outside** source control by the user.
+Writes a private `manifest.json` (SHA-256 of every file plus canonical config-block digests), **no file-content
+copies**. This replaces the older regex-redacted snapshot behavior (which could miss nested/unrecognized secret
+values). The manifest contains filenames, source paths and hashes; keep it outside the repo and do not share it.
+A true byte-for-byte recovery of a live config requires a separate private backup outside source control.
 
 ## Install (sandbox-tested)
 

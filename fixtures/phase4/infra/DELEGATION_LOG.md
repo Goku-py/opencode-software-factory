@@ -69,3 +69,36 @@
 ## End (Phase 5 section)
 - Date: 2026-12-16
 - Deliverables complete: `fixtures/phase4/infra/RELIABILITY.md` + this appended log section. Skill `reliability-engineering` loaded and applied. No infra code changes. No push/deploy performed.
+
+---
+
+# DELEGATION LOG — platform-ops (Phase 12 release engineering, RC2 preparation)
+
+- Date (ISO, date-only — no clock tool in session): 2026-12-17
+- Role: Platform/release specialist (subagent) — no orchestration authority
+- Task (director dispatch): Phase 12 RC2 preparation against local HEAD `ac91891`, origin/main `236605e`, published prerelease `v0.9.0-rc.1` (tag `19e4fe8`). (1) Add gate step running `python tests/post_release_pm_test.py` after integration suite in `.github/workflows/ci.yml` (quote patterns safely; minimal least-privilege; no publish/deploy). (2) Write `fixtures/phase4/infra/RC2_RELEASE_ASSESSMENT.md` (version recommendation, compatibility, payload additions incl. director decisions, checklist status, release notes draft, limitations, HOSTED CI PENDING / PUBLISH NOT AUTHORIZED, exact Windows rebuild+manifest commands not executed). (3) Append this log.
+- Skill loaded: **`release-checklist`** via skill tool before writing the assessment (build/migrations/rollback/regression/reporting; evidence citations; unknowns explicit).
+- Owned trees: `infra/*`, `.github/workflows/*`, `fixtures/phase4/infra/*` (permission-enforced)
+- Boundaries honored: No push/deploy/publish/merge/tag. Shell used ONLY `python scripts/validate.py` (allowed pattern); no other shell commands. No `.env` reads. No delegation. No cloud CLIs. No root/scripts edits.
+
+## Files written/changed
+- `.github/workflows/ci.yml` — inserted one step after the integration suite in the `gates` job: name `Post-release PM API acceptance (A1-A17, 92 checks)`, run `python tests/post_release_pm_test.py`. No other lines touched; permissions/actions/matrix/package job unchanged. Both added scalar values contain no `:`-followed-by-space (the run #1 invalid-YAML cause) — plain safe scalars. YAML parser execution NOT_TESTED by platform-ops (inspection only; no YAML linter available under shell restriction); director push/CI provides parser check.
+- `fixtures/phase4/infra/RC2_RELEASE_ASSESSMENT.md` — new; version recommendation `0.9.0-rc.2` (same 0.9.0 prerelease line, new immutable tag, do not move `v0.9.0-rc.1`; `VERSION` currently `0.9.0-rc.1` — director must bump); compatibility notes (OpenCode v2.5.1 tested / v2.x supported; no model changes; scoped permission denies; installer unchanged); payload changes + director decisions (`tests/post_release_pm_test.py` auto-included via `tests/*.py`; `fixtures/post-release-app/backend/server.mjs` + `frontend/index.html` required additions to `scripts/package_release.py` INCLUDE_FILES; `POST_RELEASE_VALIDATION_REPORT.md` and `PHASE_12_REPORT.md` director decisions; expected 91–93 payload files); release checklist status table; release notes bullet draft; known limitations carry-forward; exact Windows PowerShell commands for director rebuild/determinism/extract-gates/sandbox install+rollback/manifest recording (all marked NOT_EXECUTED); blast radius/rollback; HOSTED CI PENDING / PUBLISH NOT AUTHORIZED.
+- `fixtures/phase4/infra/DELEGATION_LOG.md` — this appended section.
+
+## Sources read (before writing)
+- `.github/workflows/ci.yml` lines 1-78 (whole file); `scripts/package_release.py` lines 1-151 (whole file); `tests/post_release_pm_test.py` lines 1-541 (whole file); `docs/RELEASE.md` lines 1-56; `POST_RELEASE_VALIDATION_REPORT.md` lines 1-96; `RELEASE_MANIFEST.md` lines 1-100; `CHANGELOG.md` lines 1-25; `VERSION` line 1; `scripts/verify.py` lines 1-64; `GITHUB_PUBLICATION_REPORT.md` lines 1-50; `PHASE_10_REPORT.md` lines 1-80; `fixtures/post-release-app/backend/server.mjs` lines 1-80; `fixtures/post-release-app/frontend/index.html` lines 1-40; root directory listing (confirms no `PHASE_12_REPORT.md` present); `fixtures/post-release-app/` glob (server.mjs, frontend/index.html, styles.css, app.js, per-owner DELEGATION_LOG.md).
+
+## Commands + exit codes
+- `python scripts/validate.py` (before edits) — **exit 0**, output ended `ALL CHECKS PASSED` (all 15 agent exact permission sets incl. factory-director 72 / frontend-specialist 36 / backend-specialist 32 rules, canonical format, no model field, lazy skills, secret scan pass).
+- `python scripts/validate.py` (after all edits) — **exit 0**, output ended `ALL CHECKS PASSED` (same full output including secret-shaped-string scan over repo text files; new/edited files did not trip secret scan).
+- `--agents-live` NOT run this task (not dispatched; shell limited to validate.py; no opencode live-discovery check claimed).
+- NOT_EXECUTED (by platform-ops, shell restriction / no authorization): `python scripts/package_release.py`, SHA-256/hash recording, tarball extraction + shipped-gate runs, `python scripts/verify.py`, `python tests/post_release_pm_test.py`, `python tests/integration_test.py`, architecture/property/contrast checks, `scripts/install.py` / `doctor.py` / `rollback.py` sandbox runs, clean-env discovery, any git tag/push/merge, any GitHub release/publish, any global install. These are listed as exact PowerShell commands in `RC2_RELEASE_ASSESSMENT.md` §7 for the director; they remain UNTESTED until the director runs them and records results.
+- YAML parser check of edited `.github/workflows/ci.yml`: NOT_TESTED (static inspection only). Hosted CI for rc.2: HOSTED CI PENDING (no push authorized). Publish: PUBLISH NOT AUTHORIZED.
+
+## Blockers
+- None blocking deliverables. Limitations: no clock tool (date-only timestamp 2026-12-17 per precedent); YAML parser / build / install / reviewer verdict require director or authorized push; payload inclusion decisions for `POST_RELEASE_VALIDATION_REPORT.md` and `PHASE_12_REPORT.md` + `scripts/package_release.py` fixture additions are director decisions outside platform-ops write scope. No `.env` read attempted. No files outside owned trees edited (`fixtures/phase4/infra/*`, `.github/workflows/ci.yml`).
+
+## End (Phase 12 RC2 section)
+- Date: 2026-12-17
+- Deliverables complete in owned trees: `.github/workflows/ci.yml` (CI step added), `fixtures/phase4/infra/RC2_RELEASE_ASSESSMENT.md` (new), `fixtures/phase4/infra/DELEGATION_LOG.md` (appended). `python scripts/validate.py` exit 0 both runs. No push/deploy/publish/merge/tag performed.
