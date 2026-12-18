@@ -137,8 +137,7 @@ audit directory. Reconcile new empty directories separately; do not remove basel
   untrusted projects.
 - Literal MCP header values in the existing global config are preserved as-is (preservation first); migrating them to
   `{env:…}` and rotating them is a separate, user-authorized follow-up (`docs/MCP_AUTH.md`).
-- `factory-runtime` auto-loads globally and writes `<cwd>\evidence\runtime-events.jsonl` (metadata only); avoid
-  repositories with symlinked `evidence` paths until the plugin adds containment.
+- `factory-runtime` auto-loads globally and appends metadata-only events to `<XDG_STATE_HOME or ~/.local/state>\opencode\factory-runtime\<project-hash>\runtime-events.jsonl` (local post-RC2 tree; the frozen rc.2 payload still contains the older project-relative logger). It refuses linked/junction log components and pins one append descriptor, so no project file is written. The base comes from the launch environment: do not treat an untrusted `XDG_STATE_HOME` as isolation.
 - Use the recorded installer stamp, not an external directory. Frozen RC2 predates the local rollback
   link and stamp checks; use the reviewed local revision for activation. Stop all writers; do not treat
   path checks as protection against concurrent changes to the target.
