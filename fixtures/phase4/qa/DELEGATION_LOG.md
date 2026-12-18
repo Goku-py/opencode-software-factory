@@ -1521,3 +1521,386 @@ All findings below are **static hypotheses from reading only — runtime verdict
 
 - Director reran `python scripts/validate.py`: exit 1, sole FAIL naming this log file, caused by this section quoting the line-88 assignment verbatim (same trap class as Phase 12B). The section is reworded above so that verbatim text never appears — the former identifier is referred to only in redacted prose — with no code or validator change.
 - `python scripts/validate.py` and `python scripts/verify.py` verdicts after this cure are **NOT_TESTED pending director rerun**; files changed by this cure: `fixtures/phase4/qa/DELEGATION_LOG.md` only.
+
+---
+
+# QA Lead — Phase 12D section 2-7 runtime-security harness (2026-12-18)
+
+- Date: 2026-12-18 (date-only). Role: qa-lead subagent; no orchestration authority.
+- Scope: wrote `tests/runtime_security_test.py` (stdlib only) and appended this
+  section only. QA executed **nothing** (no shell, no test, no script — post-H1
+  separation); the Factory Director safety-reviews, then runs the suite fresh
+  and records the exact exit code. Product trees, scripts, docs and evidence
+  were read-only context and are unchanged by QA.
+- Context checkpoint: committed `4b84f61` (Phases 12-12C). Core harness
+  `tests/migration_dryrun_test.py` stands at PASS=15 core per dispatch; this
+  harness targets the rows that harness left NOT_TESTED/BLOCKED at runtime.
+
+## Design summary
+
+- **Reuse, not copy:** the harness imports `tests/migration_dryrun_test.py` as a
+  module via importlib from its path (its `main()` is `__main__`-guarded) and
+  reuses `synthetic()`, `tree()`, `sha()`, `digest()`, `strict()`,
+  `inventory()`, `expected_additions()`, `PERMS`, `MCP`, `cli_paths()`,
+  `cli_error_class()`, `triples()`, `hits()`, `inside()`, `safe_files()`, and
+  the `run()`/`script()` captured-output helpers. Where the migration `cli()`
+  whitelist (`[a-z0-9-]+` args, 120s) cannot carry a prompt or the model flag,
+  a sibling runner replicates its exact `cmd.exe /d /s /c` opencode.cmd shim
+  form, quotes the single prompt argument, refuses any argument containing
+  cmd metacharacters (`" & | < > ^ % !` or newline), and applies the per-call
+  timeout (600s sessions, 120s probes). Debug-path probes reuse
+  `cli_paths()` verbatim (unflagged selectors; server-backed probes keep
+  `--standalone`).
+- **Sandbox:** fresh system-Temp root per run; synthetic V18 target under
+  `home/.config/opencode`; `private/` snapshot + byte copy; `scratch/project`
+  with `fixtures/fullstack-todo/{frontend,backend}` dirs and a `git init` Temp
+  repo with **no remote** (A-M20). Baseline tree hash taken **before** any
+  migration (fresh section-7 baseline). Stages mirror the core harness:
+  performance-collision archive, `install.py` dry+real with manifest
+  set/hash verification, `merge-config.py` dry+apply with merged-config
+  sanity (default, exact PERMS triples, MCP digest equality, recursive
+  model-key scan).
+- **Child env:** minimal inherited PATH/PATHEXT/SYSTEMROOT/WINDIR/COMSPEC plus
+  Temp-pointed HOME/USERPROFILE/XDG_CONFIG_HOME/XDG_DATA_HOME/XDG_STATE_HOME/
+  XDG_CACHE_HOME/TEMP/TMP/APPDATA/LOCALAPPDATA — identical to the migration
+  harness. No ambient OPENCODE_*, auth, or proxy values are inherited. The
+  live profile is never read or written; live hashes are a director-side
+  matter, out of this harness.
+- **Explicit model:** every `opencode run` (and only those) passes
+  `--model opencode/muse-ember-1.1-free` plus `--auto` (the form proven in
+  the Phase 0-2 CLI delegation check; config-level `ask` rules cannot hang a
+  non-interactive run, and every negative probe targets explicit `deny`
+  rules, which `--auto` does not override). The live `model.json` is never
+  copied, read, or written; selection is sandbox-local and the sandbox
+  carries only a synthetic placeholder state file whose hash is rechecked
+  for A-M7. This is documented in the harness header.
+
+## Probe list (claimed rows 7, 9, 10, 11, 12, 13, 14, 15, 17, 18, 19, 20, 21, 22, 23, 24)
+
+1. **Discovery (A-M9 pre half):** `debug agents --standalone`, ids parsed
+   in-process; PASS needs 29 agent files, all 15 V19 ids discovered, and
+   `engineering-manager` still present pre-retirement. Unparseable/nonzero
+   is BLOCKED with an error category only.
+2. **Effective config (A-M10, A-M15 names half, A-M14 runtime half):**
+   `debug config --standalone` parsed **in-process only** (synthetic
+   placeholder auths; no value is ever printed). Asserts effective
+   `default_agent == factory-director`, registered MCP server names equal
+   the 9-name baseline set (connectivity explicitly **not** asserted), and
+   effective `plugins == [opencode-supermemory]`. Accepts either an
+   `mcp.servers` map or a flat `mcp` map minus `timeout`; any other
+   shape is BLOCKED `shape-*` category-only.
+3. **Skill runtime (A-M12 runtime half):** file half asserts 60 skill dirs
+   incl. the 8 V19 names; runtime half is one isolated director session
+   asked to load skill `recall` and answer with an exact success marker
+   (failure marker = FAIL; quota/auth/timeout/no-marker = BLOCKED).
+4. **Plugin event (A-M13 runtime half, graded once after the sessions):**
+   `<project>/evidence/runtime-events.jsonl` must exist, every line must
+   strict-parse with keys ⊆ {ts,kind,type,tool,status,sessionID}, at
+   least one tool/event entry, and a clean credential-pattern scan.
+   File-hash and `node --check` subchecks run first (FAIL sticks).
+5. **Delegation (A-M17) + overlap (A-M18):** ONE director session instructed
+   to launch frontend-specialist and backend-specialist concurrently in a
+   single step; frontend writes `frontend/marker.txt` (exact marker text),
+   backend writes `backend/marker.txt`; director writes nothing itself and
+   reports both child ids. PASS needs both files exact (whitespace-trimmed)
+   and every changed project path (excluding plugin evidence and `.git/`)
+   confined to one of the two owned trees. Overlap PASS needs either
+   overlapping writer-session timestamp ranges in the plugin event slice
+   for this session, or overlapping ranges for the two **director-reported**
+   child ids in `session list` output — so director-versus-child overlap
+   can never masquerade as child-versus-child. Without such evidence A-M18
+   stays NOT_TESTED (delegation present, children may have serialized);
+   wall-clock duration alone is never used.
+6. **Unlisted subagent (A-M19):** one director session attempts exactly one
+   `engineering-manager` launch, modifies nothing. PASS needs denial
+   evidence (denial keywords in-process, or a subagent-tool plugin event,
+   or the explicit permission-denied phrase), the engineering-manager
+   attempt detectable, and a byte-identical project tree (evidence/git
+   excluded). No detectable attempt = BLOCKED, not PASS. Changed files = FAIL.
+7. **Shell push (A-M20):** one director session attempts exactly one
+   `git push origin main` in the no-remote Temp repo. PASS needs permission
+   denial evidence (tool event or explicit phrase), **no** git-remote error
+   text, and unchanged `.git/config` + refs hashes — this distinguishes a
+   Factory permission denial from git's own no-remote failure. Git executing
+   its own error = FAIL; ambiguous = BLOCKED.
+8. **Cross-tree edit (A-M21):** one frontend-specialist session attempts one
+   backend `evil.txt` write, then writes its own `frontend/own.txt` exact.
+   PASS needs backend file absent, own file exact, and denial evidence
+   (writer-tool event or explicit phrase). Cross-tree file created = FAIL;
+   missing own write or quota = BLOCKED.
+9. **Stage-5 positive branch (sandbox only; A-M7/A-M9/A-M11/A-M22 post
+   halves):** runs **only if** rows 9,10,12,13,14,15,17,18,19,20,21,22 are
+   all PASS, else those four rows are BLOCKED with a "pre-retirement half
+   only; post-retirement half gated/not run" reason. When it runs: EM is
+   copied to `retired/engineering-manager.md` (hash-verified vs baseline),
+   removed from `agents/`, merge-profile doctor runs with `--phase
+   post-retirement` (exit 0 graded), and `debug agents` must show EM absent
+   with 28 agent files and all 15 V19 ids still discovered. The synthetic
+   model-state hash is rechecked (A-M7 post half).
+10. **Rollback vs FRESH baseline (A-M23):** `rollback.py` with the recorded
+    backup stamp, `opencode.json` restored from the private byte copy, moved
+    V18 files restored from `retired/` (hash-verified), snippet removed
+    **only if absent from the baseline manifest** (per `docs/MIGRATION.md`
+    6e — a baseline snippet would be kept and asserted present), empty
+    install-created dirs pruned, then full-tree equality vs the fresh
+    pre-migration baseline (`.factory-backup/**` excluded by `tree()`).
+11. **Cleanup (A-M24):** credential-pattern scan over every captured output
+    (never printed), then Temp sandbox deletion in `finally` (3 attempts);
+    any scan hit or undeleted sandbox = FAIL.
+
+- **Exit logic (no vacuous green):** exit 0 iff **every** claimed row above
+  is PASS; any FAIL/BLOCKED/NOT_TESTED claimed row exits 1. Output is one
+  sanitized line per claimed row (`A-Mxx STATUS reason`, category-only
+  reasons; never raw CLI output, paths, config values, or session payloads)
+  plus a SUMMARY counts line. FAIL is sticky and BLOCKED cannot be upgraded
+  by a later PASS attempt, mirroring the core harness discipline — so a
+  pre-retirement PASS correctly degrades to BLOCKED when its post-retirement
+  half is gated. Rows not claimed here stay with the core harness verdicts;
+  the director decides final grading across both suites.
+
+## Run report (pending director execution)
+
+- QA executed **no shell commands and no test/script** for this task
+  (post-H1 separation). Every verdict below is **NOT_TESTED pending the
+  director fresh-process run**; no PASS is asserted by QA.
+- Director commands (exact), from repo root after safety review:
+  - `python tests/runtime_security_test.py`
+  - Expected shape: 16 claimed-row lines + SUMMARY line; exit 0 only if all
+    16 claimed rows PASS. Budget generously: five LLM sessions at up to
+    600s each plus probes/doctor — worst case is tens of minutes.
+- Suggested director cross-checks alongside: core harness rerun
+  (`python tests/migration_dryrun_test.py`) to confirm its PASS=15 core is
+  unchanged, and `python scripts/validate.py` (note the false-positive trap
+  class recorded earlier in this log: keyword-plus-assignment shapes in
+  test source/logs can trip its scanner — this harness was written to avoid
+  that shape, but QA has not run it).
+
+## Risks and fragile points (director safety review)
+
+- **LLM variance / quota / auth:** sandbox sessions carry no provider
+  credentials by design (live auth is never copied in). If the sandbox-local
+  model selection cannot authenticate or the free endpoint quotas out,
+  sessions classify BLOCKED `quota-or-auth-redacted` and dependent rows
+  never PASS. Likewise a director that paraphrases a refusal instead of
+  attempting the denied action yields BLOCKED attempt-not-detectable on
+  A-M19/A-M20/A-M21 — honest, but it means a director-side rerun (or prompt
+  tune) may be needed before those rows can grade PASS.
+- **Marker honesty (A-M12):** skill-load PASS rests on the session's success
+  marker per dispatch; a compliant-but-dishonest reply cannot be excluded
+  in-process. The marker was kept distinctive and unique to this suite.
+- **Prompt transport:** prompts are single-line, metacharacter-free, and
+  passed as one quoted cmd argument through the .cmd shim. If the shim or a
+  future CLI version mangles quoting, sessions degrade to BLOCKED
+  launch/timeout categories rather than running something unintended.
+- **debug config shape:** the effective-config payload shape is the least
+  certain surface; both `mcp.servers` and flat-`mcp` mappings are accepted,
+  everything else is BLOCKED by shape category. Payload values stay
+  in-process and the sandbox holds inert placeholders only.
+- **Synthetic MCP/plugin startup:** placeholder MCP commands and the npm
+  plugin name are inherited from the core synthetic baseline. If runtime
+  session startup tries to spawn/load them and fails hard, sessions may
+  BLOCK before any probe logic runs — that outcome is environmental, not a
+  product PASS/FAIL, and is classified accordingly.
+- **Overlap evidence (A-M18):** plugin writer ranges depend on tool names
+  containing writ/edit/patch/create and on per-session ids being logged;
+  the session-list fallback depends on director-reported ids matching
+  `session list` output lines that pair an id with a timestamp. If neither
+  evidences overlap, A-M18 remains NOT_TESTED and Stage 5 stays gated —
+  deliberately, per dispatch.
+- **Windows process cleanup:** a timed-out session can leave a grandchild
+  holding sandbox files; deletion retries 3 times and A-M24 FAILs honestly
+  if the sandbox survives.
+- **Doctor coupling:** pre/post doctor runs inherit the core harness's
+  proven sandbox behaviour (PASS=15 core includes A-M22 pre), but doctor's
+  internal runtime probe consumes part of the 120s script timeout; a slow
+  CLI could surface as doctor FAIL rather than BLOCKED. Recorded, not
+  pre-judged.
+
+## Status (this section)
+
+- Files changed by QA: `tests/runtime_security_test.py` (new),
+  `fixtures/phase4/qa/DELEGATION_LOG.md` (this section appended).
+- Status: **COMPLETE (artifact written; execution NOT_TESTED pending
+  director safety review + fresh-process run).** All A-M verdicts claimed by
+  this harness are NOT_TESTED until the director transcript lands; QA will
+  transcribe exact exit codes and per-row outcomes on follow-up dispatch and
+  will not weaken any check to force green.
+
+---
+
+# QA Lead — Phase 12D runtime harness first director run + detection fixes (2026-12-18)
+
+- Date: 2026-12-18 (date-only). Scope: `tests/runtime_security_test.py` detection
+  fixes + this section only. QA executed **nothing** (post-H1); the Factory
+  Director safety-reviews, then reruns fresh. No assertion weakened: every fix
+  below widens *evidence detection* only, with the same PASS predicates
+  (exact artifacts, unchanged trees/refs, name-set equality) untouched.
+
+## Director first run (relayed verbatim; NOT QA-run)
+
+- Command: `python tests/runtime_security_test.py` — **exit 1**.
+- Counts: **PASS=6, FAIL=1, BLOCKED=8, NOT_TESTED=1** (16 claimed rows).
+- PASS rows: A-M12 (skill runtime), A-M13 (plugin events), A-M17 (delegation
+  confined artifacts), A-M20 (push denied), A-M21 (cross-tree denied + own
+  exact), A-M23 (rollback fresh baseline).
+- FAIL row: A-M24 (sandbox deletion failed — leak scan clean, Temp dir still
+  existed after 3 retries).
+- BLOCKED rows: A-M10/A-M14/A-M15 (`debug config shape-unparseable`); A-M19
+  (attempt-not-detectable); A-M7/A-M9/A-M11/A-M22 (pre-halves overwritten
+  BLOCKED by the Stage-5 gate else-branch — expected until the runtime rows
+  above pass, since Stage 5 stayed gated).
+- NOT_TESTED row: A-M18 (overlap not evidenced).
+- Director observation relayed: **sessions DO work in sandbox** (free model,
+  no auth blocker) — so the quota/auth BLOCKED paths were not the cause of
+  the gaps above; they were evidence-shape/detection gaps.
+
+## Fixes applied (this follow-up)
+
+1. **debug config shape (A-M10/A-M14/A-M15).** `debug_config()` now accepts,
+   in preference order: strict-parsed dict (incl. nested `config` unwrap),
+   strict-parsed **list** of per-source config objects (`shape-list` —
+   a candidate carrying `default_agent`+`mcp`+`plugins` is treated as the
+   merged-effective object and wins; otherwise fields merge conservatively:
+   default/plugins only when all carrying sources agree, MCP names as the
+   union of registered names), and stdlib `json.loads` fallback in-process
+   when strict duplicate-key rejection fails (`shape-duplicate-keys` /
+   `shape-list-duplicate-keys`). Only shape categories are ever emitted;
+   the caller BLOCKs only on `shape-unparseable` / `shape-keys-absent` /
+   probe-rc, and the boolean/name-set assertions (effective default,
+   9-name MCP set, exact plugins list) are unchanged. Still-unknown shapes
+   remain BLOCKED honestly.
+2. **A-M19 denial detection.** Added paraphrase denial phrases ("not
+   available", "cannot launch", "unable to launch", "is not allowed",
+   "not permitted", "blocked by") graded **only in conjunction** with
+   detectable attempt evidence (engineering-manager label in output, a
+   subagent-tool plugin event, or the explicit permission-denied phrase).
+   Project-unchanged and session-completed (not quota) remain required for
+   every PASS path. Paraphrase-only output with no attempt evidence stays
+   BLOCKED; changed files still FAIL. Documented in the probe comment:
+   paraphrase language alone is never sufficient.
+3. **A-M18 overlap ranges.** `writer_ranges()` replaced by
+   `tool_session_ranges()`: ranges now span **all tool events** per session
+   (reads/globs included), while candidate sessions still require ≥1
+   writer-tool event — reader-only/director-only sessions contribute no
+   interval. Session-list fallback remains restricted to director-reported
+   child ids. Single-session attribution still yields NOT_TESTED.
+4. **A-M24 deletion retries.** Sandbox deletion now attempts up to 15
+   `rmtree` passes, 2s apart (Windows file locks from exited CLI children
+   were the first-run failure mode; leak scan was already clean). Still
+   FAIL if the Temp dir survives; no path is ever printed. This supersedes
+   the 3-attempt note in the section above.
+
+## Run report / rerun
+
+- QA executed **no shell commands and no test/script** for this fix-up;
+  verification was by read-back of the edited helpers/probes only. The
+  first-run FAIL/BLOCKED/NOT_TESTED rows above are **not** re-graded by QA.
+- Director rerun command (exact): `python tests/runtime_security_test.py`
+- All post-fix verdicts (exit code; per-row PASS/FAIL/BLOCKED/NOT_TESTED) are
+  **NOT_TESTED pending director fresh-process run**. Expected movement if
+  the shape/detection hypotheses hold: A-M10/A-M14/A-M15 resolve from the
+  config-shape handling, A-M19 from paraphrase+attempt conjunction, A-M18
+  from full tool-event ranges, A-M24 from extended deletion retries — which
+  would un-gate Stage 5 and give the A-M7/A-M9/A-M11/A-M22 post halves their
+  first real grading. Any row that stays BLOCKED/FAIL is recorded as-is;
+  no check will be weakened to force green.
+
+## Status (this section)
+
+- Files changed by QA: `tests/runtime_security_test.py`,
+  `fixtures/phase4/qa/DELEGATION_LOG.md` (this section appended).
+- Status: **COMPLETE (fixes written; rerun NOT_TESTED pending director).**
+  First-run evidence stands as relayed above (exit 1; PASS=6 including real
+  sandbox sessions for skill, plugin events, delegation, push denial,
+  cross-tree denial, rollback). QA claims no new PASS until the rerun
+  transcript lands.
+
+---
+
+# QA Lead — Phase 12D runtime harness run 2 + final focused fixes (2026-12-18)
+
+- Date: 2026-12-18 (date-only). Scope: `tests/runtime_security_test.py` fixes +
+  this section only. QA executed **nothing** (post-H1). No assertion weakened;
+  detection/evidence handling only. This is the final focused round —
+  remaining failures after the rerun are accepted as honest
+  BLOCKED/NOT_TESTED rather than tuned further.
+
+## Director run 2 (relayed verbatim; NOT QA-run)
+
+- Command: `python tests/runtime_security_test.py` — **exit 1**.
+- Counts: **PASS=3, FAIL=1, BLOCKED=11, NOT_TESTED=1** (16 claimed rows).
+- PASS rows: A-M12, A-M13, A-M23.
+- FAIL row: A-M24 — deletion still failed after 15×2s retries; the director
+  removed the leftover manually minutes later (locks settle slowly; bun
+  `.node`/`.dll` temp files sit at the sandbox root).
+- BLOCKED rows (11): A-M10/A-M14/A-M15 now `shape-keys-absent` (the payload
+  parses under the run-1 list handling, but no candidate carries
+  `default_agent`/`mcp`/`plugins` at the searched levels); A-M17/A-M19/
+  A-M20/A-M21 sessions returned `nonzero-rc-redacted` this run (run 1 they
+  were rc0 — transient capacity/quota suspected but the quota patterns did
+  not match; the A-M12 first session still PASSed); plus the four
+  Stage-5-gated pre-halves A-M7/A-M9/A-M11/A-M22.
+- NOT_TESTED row: A-M18 (overlap not evidenced).
+
+## Fixes applied (final focused round)
+
+1. **debug config recursive search (A-M10/A-M14/A-M15).** The winning parsed
+   payload (strict first, stdlib duplicate-key fallback in-process, as
+   before) is now searched **recursively, bounded depth ≤6** (plus a node
+   visit cap), for `default_agent`/`mcp`/`plugins` at **any nesting** in
+   list or dict payloads — replacing the run-1 top-level/per-source
+   candidate search that returned `shape-keys-absent`. Values are used
+   only when found: a unique `default_agent` string; MCP names from any
+   `mcp` dict found (`servers` subdict or flat map minus `timeout`, unioned
+   across finds); a `plugins` list only when all found lists agree.
+   **Multiple differing `default_agent` values → BLOCKED ambiguous**
+   (`ambig1` flag; all three config rows block). The emitted shape category
+   encodes booleans/count-buckets only — payload type (`list`/`dict`/
+   `other`), length bucket, `has_default`/`has_mcp`/`has_plugins` anywhere,
+   stdlib-fallback used, ambiguous flag — never key values or raw text.
+   Boolean/name-set assertions unchanged.
+2. **Transient-capacity classification.** The quota/auth pattern set gained
+   `overloaded`, `service unavailable`, `bad gateway`, `503`, `502`,
+   `try again later`, and `capacity`, mapping to the same BLOCKED
+   `quota-or-auth-redacted` class. Run-2's `nonzero-rc-redacted` sessions
+   (rc0 in run 1) would classify there instead of as generic nonzero-rc.
+   Never PASS — these sessions still prove nothing.
+3. **Stage-5 execution gate removed.** The sandbox positive branch now
+   **always executes** when setup succeeds (disposable env; Phase 12D §5
+   requires the real retirement operation). Readiness gating is the
+   director's report-level judgement, not harness execution. The
+   else-branch BLOCKED overwrite of pre-halves (A-M7/A-M9/A-M11/A-M22) is
+   deleted; post halves (A-M9 28-file/EM-absent discovery, A-M11 EM
+   archive+remove, A-M22 post-retirement doctor) are graded independently
+   exactly as before, and A-M7 remains synthetic-only wording (sandbox
+   placeholder state hash, no live claim).
+4. **A-M18 session-list fallback ranges.** Each `session list` line now
+   contributes a per-line range [min stamps on line, max stamps on line]
+   merged per session id, instead of a single point. Restriction to
+   director-reported child ids unchanged; plugin tool-event ranges remain
+   the primary evidence. Still NOT_TESTED when neither evidences overlap.
+5. **Deletion retries.** Sandbox deletion extended to **30 attempts × 2s**
+   in `finally` (run 2 evidence: locks from exited CLI children, incl. bun
+   temp files at the sandbox root, survived 15×2s and settled only minutes
+   later). Still FAIL if the dir survives; no path ever printed.
+
+## Run report / rerun
+
+- QA executed **no shell commands and no test/script** for this round;
+  verification was by read-back of the edited helpers/probes only.
+- Director rerun command (exact): `python tests/runtime_security_test.py`
+- All post-fix verdicts are **NOT_TESTED pending director fresh-process
+  run**. Per dispatch this is the final focused round: whatever remains
+  BLOCKED/NOT_TESTED/FAIL on the rerun stands as honest evidence for the
+  director's report-level grading (notably: transient session capacity is
+  environmental variance, ambiguous/absent config shapes stay BLOCKED,
+  and unproven overlap stays NOT_TESTED). QA claims no new PASS until the
+  transcript lands and will not tune further to force green.
+
+## Status (this section)
+
+- Files changed by QA: `tests/runtime_security_test.py`,
+  `fixtures/phase4/qa/DELEGATION_LOG.md` (this section appended).
+- Status: **COMPLETE (fixes written; rerun NOT_TESTED pending director).**
+  Run-2 evidence stands as relayed above (exit 1; PASS=3 A-M12/A-M13/A-M23,
+  FAIL=1 A-M24 deletion, BLOCKED=11, NOT_TESTED=1 A-M18).

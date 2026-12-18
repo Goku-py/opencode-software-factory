@@ -1,14 +1,19 @@
 #!/usr/bin/env python3
 """Roll back a V19 install from <target>/.factory-backup/<stamp>/manifest.json:
 - verifies each backup file's hash BEFORE copying it onto the target (never destroys good data for a corrupt backup),
-- refuses manifest entries that escape the target/backup dirs,
+- refuses linked or escaping manifest paths and accepts only installer backup stamps,
 - removes "added" files only if their current hash still matches what install recorded
   (files edited since install are kept and reported, never silently deleted).
 Usage: python scripts/rollback.py --target <config-dir> [--backup <stamp>] [--dry-run]
-Default: latest backup. Exit 0 = all verified restores/removals done (kept-modified files are reported, not fatal).
+Default: latest backup. Exit 0 = all restores/removals verified, with no unresolved kept files.
 """
-import hashlib, json, shutil, sys
-from pathlib import Path
+import hashlib, json, re, shutil, stat, sys
+from pathlib import Path, PureWindowsPath
+
+from install import containment_problem
+
+STAMP = re.compile(r"\d{8}T\d{6}Z(?:-[1-9]\d*)?")
+DEVICE = re.compile(r"(?:CON|PRN|AUX|NUL|COM[1-9¹²³]|LPT[1-9¹²³])(?:\.|$)", re.I)
 
 def sha(p): return hashlib.sha256(p.read_bytes()).hexdigest()
 
@@ -19,62 +24,119 @@ def opt(args, key):
         print(f"FAIL {key} requires a value"); sys.exit(2)
     return args[i + 1]
 
-def inside(base, p):
-    return p.resolve().is_relative_to(base.resolve())
+def safe_path(base, rel):
+    # Validate the manifest key before joining. Legacy Windows separators are
+    # accepted; absolute paths, drive-relative paths and alternate streams aren't.
+    s = rel.replace("\\", "/")
+    parts = s.split("/")
+    if PureWindowsPath(s).drive or any(
+        part in ("", ".", "..") or part.endswith((" ", "."))
+        or re.search(r'[<>:"|?*\x00-\x1f]', part) or DEVICE.match(part)
+        for part in parts
+    ):
+        return None
+    path = base
+    try:
+        for part in parts:
+            path = path / part
+            try:
+                if linked(path):
+                    return None
+            except FileNotFoundError:
+                pass
+        return path if not containment_problem(base, path) else None
+    except (OSError, RuntimeError, ValueError):
+        return None
+
+
+def linked(path):
+    attr = path.lstat()
+    return stat.S_ISLNK(attr.st_mode) or bool(
+        getattr(attr, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT
+    )
 
 def main():
     args = sys.argv[1:]
     t = opt(args, "--target")
     if t is None:
         print(__doc__); return 2
-    target = Path(t).expanduser().resolve()
+    target = Path(t).expanduser().absolute()
+    if not target.is_dir() or any(linked(p) for p in (target, *target.parents)):
+        print("FAIL missing or linked rollback target"); return 2
     dry = "--dry-run" in args
     root = target / ".factory-backup"
     bsel = opt(args, "--backup")
     if bsel:
-        b = Path(bsel)
-        backup_dir = b if b.is_dir() else root / b
+        if not STAMP.fullmatch(bsel):
+            print("FAIL expected an installer backup stamp"); return 2
+        backup_dir = root / bsel
     else:
-        stamps = sorted([p for p in root.iterdir() if p.is_dir()], key=lambda p: p.stat().st_mtime) if root.is_dir() else []
+        stamps = sorted(
+            (p for p in root.iterdir() if STAMP.fullmatch(p.name) and p.is_dir() and not linked(p)),
+            key=lambda p: (p.stat().st_mtime, p.name),
+        ) if root.is_dir() and not linked(root) else []
         if not stamps:
             print(f"FAIL no backups under {root}"); return 1
         backup_dir = stamps[-1]
-    manifest = json.loads((backup_dir / "manifest.json").read_text(encoding="utf-8"))
+    manifest_path = safe_path(target, f".factory-backup/{backup_dir.name}/manifest.json")
+    if manifest_path is None or not manifest_path.is_file():
+        print("FAIL missing or unsafe installer manifest"); return 2
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        backed_up = manifest.get("backed_up", {})
+        added = manifest.get("added", [])
+        added_hashes = manifest.get("added_hashes", {})
+        if not (
+            isinstance(backed_up, dict) and isinstance(added_hashes, dict)
+            and isinstance(added, list) and all(isinstance(rel, str) for rel in added)
+        ):
+            raise ValueError("invalid manifest structure")
+    except (AttributeError, OSError, ValueError):
+        print("FAIL unreadable or malformed installer manifest"); return 2
     print(f"backup: {backup_dir}  dry-run: {dry}")
     ok = True
-    for rel, h in manifest.get("backed_up", {}).items():
-        # Normalize legacy win32 manifest keys for filesystem use (as doctor.py
-        # does for baselines); hash lookup above/below keeps the original key.
-        rel_fs = rel.replace("\\", "/")
-        src, dst = backup_dir / rel_fs, target / rel_fs
-        if not inside(backup_dir, src) or not inside(target, dst):
-            print(f"  REFUSE escaping path in manifest: {rel}"); ok = False; continue
+    for rel, h in backed_up.items():
+        src, dst = safe_path(backup_dir, rel), safe_path(target, rel)
+        if src is None or dst is None:
+            print("  REFUSE unsafe restore path in manifest"); ok = False; continue
         if not src.is_file():
             print(f"  MISSING backup file: {rel}"); ok = False; continue
+        if dst.exists() and not dst.is_file():
+            print(f"  REFUSE non-file restore destination: {rel!r}"); ok = False; continue
         if sha(src) != h:
             print(f"  REFUSE corrupt backup (hash mismatch, target untouched): {rel}"); ok = False; continue
-        print(f"{'WOULD RESTORE' if dry else 'RESTORE'} {rel} (backup hash verified)")
+        current = sha(dst) if dst.is_file() else None
+        if current == h:
+            print(f"  already restored: {rel!r}"); continue
+        installed = added_hashes.get(rel, added_hashes.get(rel.replace("\\", "/")))
+        if current is None or installed is None or current != installed:
+            print(f"  KEEP (restore destination is missing, changed or unverified): {rel!r}")
+            ok = False
+            continue
+        print(f"{'WOULD RESTORE' if dry else 'RESTORE'} {rel!r} (backup hash verified)")
         if not dry:
             dst.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(src, dst)
             ok = ok and sha(dst) == h
-    added_hashes = manifest.get("added_hashes", {})
-    for rel in manifest.get("added", []):
+    for rel in added:
         rel_fs = rel.replace("\\", "/")
-        dst = target / rel_fs
-        if not inside(target, dst):
-            print(f"  REFUSE escaping path in manifest: {rel}"); ok = False; continue
+        dst = safe_path(target, rel)
+        if dst is None:
+            print("  REFUSE unsafe removal path in manifest"); ok = False; continue
+        if dst.exists() and not dst.is_file():
+            print(f"  KEEP (added file was replaced by a non-file): {rel!r}"); ok = False; continue
         if not dst.is_file():
             print(f"  already gone: {rel}"); continue
         want = added_hashes.get(rel, added_hashes.get(rel_fs))
         if want is None:
-            print(f"  KEEP (no recorded hash for added file; refusing blind delete): {rel}"); continue
+            print(f"  KEEP (no recorded hash for added file; refusing blind delete): {rel}"); ok = False; continue
         if sha(dst) != want:
-            print(f"  KEEP (modified since install, not deleting): {rel}"); continue
+            print(f"  KEEP (modified since install, not deleting): {rel}"); ok = False; continue
         print(f"{'WOULD REMOVE' if dry else 'REMOVE'} {rel} (added by install, unmodified)")
         if not dry:
             dst.unlink()
-    print("rollback verified" if ok and not dry else ("dry-run: nothing changed" if dry else "rollback had FAILURES (see above)"))
+    print("rollback had FAILURES (see above)" if not ok else
+          ("dry-run: nothing changed" if dry else "rollback verified"))
     return 0 if ok else 1
 
 if __name__ == "__main__":

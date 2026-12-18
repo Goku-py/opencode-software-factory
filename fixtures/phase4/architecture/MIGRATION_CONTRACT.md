@@ -25,17 +25,22 @@ local path-only `debug paths` selector command runs unflagged, while server-back
 
 - **Global target** (`<global>`): the live config directory (`%USERPROFILE%\.config\opencode`). Only
   Stages 0–6 **after** explicit user authorization may write here.
-- **Sandbox**: fresh Temp directory mimicking `<global>` (a byte copy of the snapshot), run under an
-  isolated environment: subprocess `HOME`, `USERPROFILE`, `XDG_CONFIG_HOME` all point at a fresh Temp
-  home; CLI discovery probes add `--standalone`, except the local path-only `debug paths` selector command
-  which runs unflagged (Phase 12C amendment note above); server-backed probes such as `debug agents` and
-  config discovery retain `--standalone`. Never run probes against the live profile. A sandbox copy
-  contains live credential values (MCP literal headers, `service.json`) → it stays in Temp, never enters
-  the repo/logs/reports, and is deleted after the run.
+- **Sandbox**: fresh Temp directory mimicking `<global>` using synthetic data or inputs sanitized
+  before entering the sandbox. Auth placeholders and references must be inert. This applies to every
+  rehearsal, including any authorized Temp copy. Subprocess `HOME`, `USERPROFILE`, `XDG_CONFIG_HOME` all
+  point at a fresh Temp home; CLI discovery probes add `--standalone`, except the local path-only
+  `debug paths` selector command, which runs unflagged (Phase 12C amendment above); server-backed
+  probes such as `debug agents` and config discovery retain `--standalone`. Never point rehearsal
+  probes at the live profile or use a private live backup as rehearsal input. Delete sandbox copies
+  and Temp homes after the run.
 - **Baseline manifest**: SHA-256 map of every pre-migration file under `<global>` (excluding
-  `.factory-backup/**`), written outside the repo. Redacted snapshot via
-  `scripts/backup-config.py --source <global> --dest <outside-repo>`; **plus** a private byte-for-byte
-  copy of `<global>` outside source control (the only credential-bearing copy; never committed/logged).
+  `.factory-backup/**`), written outside the repo. The redacted snapshot is produced via
+  `scripts/backup-config.py --source <global> --dest <outside-repo>`.
+- **Private live backup**: byte-for-byte copy of `<global>` for rollback only, requiring separate
+  explicit user authorization. Keep it in user-private storage outside the repo, Temp, guest
+  environments, and shared or synced storage. Verify restrictive ACLs on the destination before
+  copying; stop if they cannot be verified. Never include raw credential values in rehearsal inputs,
+  source control, logs, reports, chat, or test output.
 - **Merge profile**: expected health for a merged V19+V18 target; the clean-profile checks in current
   `scripts/doctor.py` are wrong by design for a merged target (§7).
 
@@ -114,15 +119,20 @@ Stage 6 rollback when a live target was modified (director decision per §5 trig
   moving back or via snapshot.
 
 ### Stage 6 — Rollback (pre-migration baseline)
-1. `python scripts/rollback.py --target <global> --backup <ts>` — restores installer-overwritten backups
-   hash-verified and removes install-added files only if unmodified (modified added files are kept and
-   must be manually cleaned after review). Rollback.py does **not** revert `opencode.json`.
-2. Restore `<global>/opencode.json` from the Stage 0 private byte copy; verify SHA-256 equals baseline.
-   Remove `factory-opencode.snippet.jsonc` if present (or keep only outside config dir).
-3. Restore moved V18 files from Stage 0/snapshot with hash verification:
-   `retired/performance-engineer.v18.md` → `agents/performance-engineer.md`; if Stage 5 ran,
-   `retired/engineering-manager.md` → `agents/engineering-manager.md`; remove now-empty `retired/` if it
-   did not exist at baseline.
+1. Follow the guarded rollback procedure in [V19_FINAL_ACTIVATION_REPORT.md](../../../V19_FINAL_ACTIVATION_REPORT.md)
+   for installer-owned files, the manual config merge, and the Stage 1 archive move. Use the exact
+   installer stamp when applicable and review the dry-run. Stop on any refusal, `KEEP`, or incomplete
+   result; preserve kept files and inspect user edits before manual reconciliation. Do not delete
+   `factory-opencode.snippet.jsonc` merely because it exists: preserve a baseline snippet and any
+   snippet marked `KEEP`.
+2. Before restoring `opencode.json`, verify the private restore source's SHA-256 against the baseline
+   manifest and check the current file's SHA-256. Leave it untouched if it already matches the
+   baseline; restore it only if it matches the recorded planned-merge digest. Otherwise stop and
+   inspect the current file for user edits without overwriting it.
+3. The pre-retirement runbook does not reverse Stage 5. If `engineering-manager` was retired, reverse
+   that move separately and only with separate explicit user authorization. Verify the archived
+   file against the baseline and confirm the original path is vacant before moving it back.
+   Preserve any baseline archive and later user edits.
 4. Final restore check: every baseline manifest path exists with matching SHA-256 and no extra files
    remain under `<global>` except `.factory-backup/**` (audit artifact; may be pruned after recording).
    Restore is complete only when the diff is empty (A-M23).

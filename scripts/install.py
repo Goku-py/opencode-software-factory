@@ -58,6 +58,14 @@ def opt(args, key):
         print(f"FAIL {key} requires a value"); sys.exit(2)
     return args[i + 1]
 
+def file_destination(target, path):
+    problem = containment_problem(target, path)
+    if problem:
+        return problem
+    if path.exists() and not path.is_file():
+        return f"non-file destination refused: {path}"
+    return None
+
 def plan(target):
     ops = []
     for p in sorted(SRC_AGENTS.glob("*.md")):
@@ -118,11 +126,12 @@ def main():
     snippet = target / "factory-opencode.snippet.jsonc"
     # Containment: every write path (ops, snippet/cfg, backup dir) must stay inside target with no symlink components.
     for _, d in ops:
-        prob = containment_problem(target, d)
+        prob = file_destination(target, d)
         if prob:
             print(f"FAIL refusing symlinked/escaping destination ({prob}): {d}"); return 2
     for special in ([snippet] if cfg_exists else [cfg_dst]) + [backup_dir]:
-        prob = containment_problem(target, special)
+        prob = (containment_problem(target, special) if special == backup_dir
+                else file_destination(target, special))
         if prob:
             print(f"FAIL refusing symlinked/escaping path ({prob}): {special}"); return 2
     print(f"target: {target}  dry-run: {dry}")
@@ -132,15 +141,16 @@ def main():
     if dry:
         print("dry-run: no changes made"); return 0
     manifest = {"created": ts, "backed_up": {}, "added": [], "added_hashes": {}}
-    backup_dir.mkdir(parents=True, exist_ok=True)
+    backup_dir.mkdir(parents=True, exist_ok=False)
     mpath = backup_dir / "manifest.json"
     def write_manifest():
         tmp = mpath.with_suffix(".json.tmp")
         tmp.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
         tmp.replace(mpath)  # atomic rename: crash mid-write never corrupts manifest.json
     write_manifest()  # manifest exists before any copy (crash-window safe)
+    print(f"backup manifest: {mpath}", flush=True)
     def install_one(src, dst):
-        prob = containment_problem(target, dst)  # TOCTOU re-check immediately before writing
+        prob = file_destination(target, dst)
         if prob:
             print(f"FAIL refusing symlinked/escaping destination ({prob}): {dst}")
             raise SystemExit(2)
@@ -155,11 +165,19 @@ def main():
             manifest["backed_up"][rel] = sha(b)
         else:
             manifest["added"].append(rel)
+        # Persist the expected payload before writing. If copying is interrupted,
+        # rollback can distinguish a complete payload from partial/user-edited bytes.
+        manifest["added_hashes"][rel] = sha(src)
         write_manifest()
         dst.parent.mkdir(parents=True, exist_ok=True)
+        prob = file_destination(target, dst)
+        if prob:
+            print(f"FAIL refusing unsafe destination ({prob})")
+            raise SystemExit(2)
         shutil.copy2(src, dst)
-        manifest.setdefault("added_hashes", {})[rel] = sha(dst)
-        write_manifest()
+        if sha(dst) != manifest["added_hashes"][rel]:
+            print("FAIL installed bytes do not match the recorded payload")
+            raise SystemExit(2)
     for s, d in ops:
         install_one(s, d)
     if cfg_exists:
@@ -167,7 +185,6 @@ def main():
         print("existing config preserved; merge snippet written. Review before merging manually.")
     else:
         install_one(SRC_CFG, cfg_dst)
-    print(f"backup manifest: {mpath}")
     print("install complete. Rollback: python scripts/rollback.py --target <config-dir>")
     return 0
 

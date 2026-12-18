@@ -13,7 +13,7 @@ Implements Stage 3 of fixtures/phase4/architecture/MIGRATION_CONTRACT.md:
   - writes atomically (same-dir temp + replace) only with --apply; default is dry-run.
 
 Never prints credential values (mcp headers are hashed only). Usage:
-  python scripts/merge-config.py --target <config-dir> [--dry-run | --apply]
+  python scripts/merge-config.py --target <config-dir> [--dry-run | --apply] [--expect-sha256 DIGEST]
 Exit 0 = merge valid/applied; 2 = refusal/conflict.
 """
 import hashlib, json, sys, tempfile
@@ -169,10 +169,15 @@ def main():
     print(f"unchanged keys: {unchanged_keys}")
     print(f"permissions: {len(base_perms)} -> {len(final_triples)} entries (triples: {final_triples})")
     print(f"mcp canonical sha256 unchanged: {mcp_before == canonical_sha(merged.get('mcp'))} ({mcp_before[:16]}...)")
+    blob = (json.dumps(merged, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
+    expected = sha256_bytes(blob)
+    pinned = opt(args, "--expect-sha256")
+    if pinned is not None and pinned.lower() != expected:
+        return fail("planned config digest differs from --expect-sha256")
+    print(f"planned-config-sha256={expected}", flush=True)
     if not apply:
         print("dry-run: no changes made (re-run with --apply to write)")
         return 0
-    blob = (json.dumps(merged, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
     tmp = None
     try:
         with tempfile.NamedTemporaryFile("wb", dir=str(target), prefix=".opencode.json.", suffix=".tmp", delete=False) as tf:
