@@ -123,6 +123,10 @@ def main():
     target = Path(t).expanduser().absolute()
     if not target.is_dir() or any(linked(p) for p in (target, *target.parents)):
         print("FAIL missing or linked rollback target"); return 2
+    # Canonicalize only after the link refusal: aliases (8.3 short names, subst drives) are
+    # not links, but containment checks compare resolved paths, so a non-canonical base
+    # would be misread as a reparse point. scripts/install.py canonicalizes the same way.
+    target = target.resolve()
     dry = "--dry-run" in args
     root = target / ".factory-backup"
     bsel = opt(args, "--backup")
@@ -139,8 +143,10 @@ def main():
             print(f"FAIL no backups under {root}"); return 1
         backup_dir = stamps[-1]
     manifest_path = safe_path(target, f".factory-backup/{backup_dir.name}/manifest.json")
-    if manifest_path is None or not manifest_path.is_file():
-        print("FAIL missing or unsafe installer manifest"); return 2
+    if manifest_path is None:
+        print("FAIL unsafe installer manifest path (containment/link validation refused)"); return 2
+    if not manifest_path.is_file():
+        print(f"FAIL installer manifest not found: .factory-backup/{backup_dir.name}/manifest.json"); return 2
     try:
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
         backed_up = manifest.get("backed_up", {})
