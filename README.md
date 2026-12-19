@@ -1,55 +1,164 @@
-# OpenCode Software Factory V19
+# Portable OpenCode Development Environment
 
-A reproducible, version-controlled, multi-agent development system for OpenCode: one Factory Director,
-14 specialists, canonical lazy skills, deterministic verification gates, least-privilege MCP routing,
-and a backup-first installer with verified rollback.
+A reproducible, version-controlled OpenCode setup: one orchestrator agent, fourteen specialists,
+eight bundled skills (plus 17 pinned motion skills in the FULL profile), the seven approved MCP
+integrations, runtime plugins and a one-command Windows installer. Clone it on a fresh
+machine, run `install.cmd -Live`, authenticate, and keep developing.
 
-**Release status (2026-12-16, v0.9.0-rc.1):**
-- **RELEASE CANDIDATE READY** — packaged locally (`scripts/package_release.py`, deterministic tarball; artifact SHA-256 + payload list in repo-root `RELEASE_MANIFEST.md`, a companion file not inside the tarball).
-- **FRESH INSTALL VERIFIED** — clean isolated environments (no inherited V18) on Windows/OpenCode v2.5.1: discovery, director CLI smoke, parallel delegation, plugin init, rollback.
-- **HOSTED CI: NOT_TESTED** — workflow defined (`.github/workflows/ci.yml`, least-privilege); execution requires an authorized push.
-- **PUBLISHED: NO** — no remote created/pushed without explicit authorization.
-- **GLOBAL INSTALL NOT PERFORMED** — your live V18 configuration is untouched; factory-director is sole primary only inside V19 project/clean installs.
+## Features
 
-Per-phase evidence: `PHASE_3_REPORT.md` … `PHASE_10_REPORT.md`.
+- **15 specialized agents** - one orchestrating Factory Director plus 14 specialist subagents.
+- **Automatic Windows installation** - host inspection, dependency detection/install, backup, health check.
+- **CORE and FULL profiles** - 8 bundled engineering skills, or 25 with the 17 pinned motion skills.
+- **MCP integration** - 7 approved servers: Context7, GitHub, Firecrawl, Supermemory, MarkItDown, Playwright, CodeGraph.
+- **Engineering skills and Design Studio** - delegation protocol, design-first workflow, execution modes.
+- **Project orchestration** - dependency-aware plans, parallel child sessions, one owner per change surface.
+- **Configuration preservation** - your model/provider, MCP servers and custom keys are never overwritten.
+- **Backup and recovery** - timestamped backups, hash-verified restore, transactional rollback.
+- **Continuous engineering improvement** - recurring errors become gates, lint rules or skill clauses.
 
-## Entry points (all backed by real scripts)
+## Versioning
 
-| Command | Script | What it does |
+Three independent versions are reported by the installer and `doctor.cmd`:
+
+| System | Current | Source |
 |---|---|---|
-| INSTALL | `python scripts/install.py --target <config-dir>` (`install.ps1`/`install.sh` wrappers) | Copies 15 agents + 8 repo skills + Factory Runtime plugin into a target OpenCode config dir. Backs up overwritten files first (SHA-256 manifest), never overwrites existing `opencode.json` (writes merge snippet), refuses repo-internal/ancestor/symlinked/hardlinked targets, warns on unsupported OpenCode major versions for global-looking targets. |
-| VERIFY | `python scripts/verify.py` | 5 deterministic gates (validate exact permission sets + discovery, architecture policies, integration suite, property checks, contrast) — parallel by default (~0.8s), `--sequential` to force serial. |
-| DOCTOR | `python scripts/doctor.py [--target <config-dir>]` | Read-only diagnosis of an installed target: version range, 15 agents + sole primary, legacy manager absent, skills, plugin syntax, config parse, no model/variant keys, no credential-shaped strings, `default_agent`. |
-| UPGRADE | `python scripts/upgrade.py --target <config-dir>` | Install/refresh (backup-first) then DOCTOR; preserves your existing config/MCP/auth. |
-| ROLLBACK | `python scripts/rollback.py --target <config-dir>` | Restores backed-up files (hash-verified *before* copy; corrupt backups refused), removes install-added files only if unmodified. |
+| OpenCode application | detected dynamically (`opencode --version`) | upstream |
+| Custom OpenCode configuration | **V19** | `config/versions.json` |
+| Portable installer | **1.0.0** (SemVer) | `config/versions.json` |
 
-Quick start (from a clone, Windows PowerShell shown; `python3` on Unix):
+Installer fixes never bump the configuration version, and configuration changes never bump the
+installer version. "V19" refers only to the custom configuration - not to OpenCode itself or to
+the installer.
+
+## Quick start
+
+Prerequisites: Windows 10/11, PowerShell, and OpenCode **v2.x** (`npm install -g @opencode/cli`).
+Git, Python 3.10+ and Node.js 18+ are detected and can be installed with `winget` when missing.
 
 ```powershell
-python scripts/verify.py --sequential   # full local gate suite (or omit flag for parallel)
-python scripts/validate.py --agents-live
-python tests/integration_test.py
+git clone <your-repo-url> opencode-software-factory
+cd opencode-software-factory
+.\install.cmd -Live      # -Live acknowledges writing your real profile (backed up first)
 ```
 
-OpenCode in this directory uses `factory-director` as the project default agent (`.opencode/opencode.jsonc`);
-your globally selected model/provider is untouched (no `model`/`variant` field anywhere in this repo).
+Without `-Live`, the installer refuses to write your live profile and only accepts an explicit
+`-Target <config-dir>` sandbox - a safety guard for tests and rehearsals. FULL (the 17 pinned
+motion skills) is the recommended default profile when git is available; pass `-Profile CORE`
+to force the minimal set.
 
-## Layout
+Then authenticate your model provider and any MCP servers you use:
 
-- `.opencode/agents/` — 15 agents (1 primary + 14 subagents, exact permission sets machine-validated)
-- `.opencode/skills/` — 8 repo-local lazy skills (delegation, migration safety, worktree isolation, system design, reliability, database engineering, feature-map/statechart, recall)
-- `.opencode/plugins/factory-runtime/` — event-logging runtime plugin (names/statuses only, never content)
-- `scripts/` — install/rollback/doctor/upgrade/package/verify + architecture & property gates
-- `docs/` — architecture, orchestration, autonomy ladder, execution modes, skill catalog, MCP/plugin manifests, design studio, recovery, release, MCP auth
-- `fixtures/` + `evidence/` — disposable benchmarks and recorded evidence (bulk excluded from release tarball; only the minimal gate-input files are included so shipped gates run from an extracted tarball)
-- `tests/` — integration suite, property/contrast/dedupe checks
+```powershell
+opencode auth login          # model providers (interactive)
+Copy-Item env.example .env    # MCP keys: CONTEXT7_API_KEY, FIRECRAWL_API_KEY, GITHUB_TOKEN, ...
+```
 
-## Documentation map
+Full detail: [installation](docs/getting-started/installation.md) ·
+[configuration](docs/getting-started/configuration.md) ·
+[troubleshooting](docs/getting-started/troubleshooting.md).
 
-Install/upgrade/rollback/troubleshooting: `docs/RELEASE.md` · Auth per MCP: `docs/MCP_AUTH.md` ·
-Recovery: `docs/RECOVERY.md` · Roster/matrix: `docs/AGENT_CAPABILITY_MANIFEST.md` ·
-Skills: `docs/SKILL_CATALOG.md` · Design: `docs/DESIGN_STUDIO.md` · Limits: `PHASE_10_REPORT.md` §Unresolved.
+## Configuration
 
-Release payload excludes bulk fixtures/evidence/backups/machine state by construction (`scripts/package_release.py` allowlist + denylist + symlink refusal; minimal gate fixtures included);
-rebuild is bit-identical (mtime-normalized). Global skill library (user-installed) is **not** bundled —
-clean installs load the 8 repo skills plus whatever global skills the user has installed.
+- **OpenCode** v2.x is required (`npm install -g @opencode/cli`); Git, Python 3.10+ and Node 18+ are detected and installed with `winget` when missing.
+- **CORE vs FULL**: AUTO (default) picks FULL when git is available, CORE otherwise; `-Profile CORE|FULL` forces one. FULL adds the 17 pinned, hash-verified motion skills.
+- **MCP credentials** are user-global and never stored here: put them in `env.example`-style environment variables or your global config; OAuth servers authenticate through `/mcps`.
+- **Provider/model inheritance**: no model is hardcoded - your existing OpenCode selection is preserved.
+- **Existing configuration**: merge mode keeps every existing key, MCP server and plugin; `-Replace` is opt-in and backs the whole directory up first.
+
+## Everyday usage
+
+1. Install once per machine (`install.cmd -Live`), then `opencode auth login` and configure MCP credentials.
+2. Create or enter a project, optionally run `init-project.cmd` there, and launch `opencode`.
+3. Talk to `factory-director`: describe the outcome you want. It classifies the task, does small work
+   directly, delegates substantial specialist work to parallel child sessions and verifies the results.
+   Switch agents with the agent picker; the director is the default.
+
+## Available commands
+
+| Command | Purpose |
+|---|---|
+| `install.cmd` | Install or reinstall the environment (Merge default, `-Replace` optional) |
+| `update.cmd` | Refresh repository-owned components and run `doctor` |
+| `backup.cmd` | Timestamped private backup of the current configuration |
+| `restore.cmd` | List backups, or restore one with `-Stamp <name>` (hash-verified, current config saved first) |
+| `sync.cmd` | Capture local agent/skill/plugin improvements into the repo (`--apply` to write; never secrets) |
+| `doctor.cmd` | Diagnose the installed configuration and dependencies (read-only) |
+| `init-project.cmd` | Add the project-level OpenCode config to a new project |
+
+`-Target <config-dir>` selects the profile for `install.cmd`, `update.cmd`, `doctor.cmd`,
+`backup.cmd` and `restore.cmd`; `sync.cmd` reads a profile with `-Source` and
+`init-project.cmd` writes into a project with `-ProjectPath`. Commands that modify the live
+profile additionally require `-Live`. Backups default to `%USERPROFILE%\opencode-backups`.
+
+## Agent hierarchy and routing
+
+`factory-director` is the single primary orchestrator. It classifies a task, runs simple work
+directly, and delegates specialist work through OpenCode's native subagent mechanism - in
+parallel child sessions when tasks are independent. Specialists are subagents and cannot spawn
+further agents, so there is no manager-to-manager chain. Routing comes from `default_agent`
+(project `.opencode/opencode.jsonc` overrides global) plus each agent's own permission set.
+`principal-reviewer` is available for substantial or risky work; it is not mandatory for routine
+tasks. See [routing](docs/architecture/routing.md) and
+[agent capabilities](docs/architecture/agent-capabilities.md).
+
+## Repository layout
+
+```
+install.cmd update.cmd backup.cmd restore.cmd sync.cmd doctor.cmd init-project.cmd
+.opencode/          agents, skills, plugins, project config (the factory runtime)
+config/             portable configuration: template, routing, skill inventory, versions
+scripts/            installer, doctor, backup/rollback, validators, release packaging
+docs/               living documentation (getting-started, architecture, engineering, design, integrations, reference)
+tests/              installer and configuration regression tests
+evidence/           operational evidence records (session log, exceptions)
+.github/            CI workflow
+```
+
+`backups/` and `dist/` are generated and gitignored. Historical reports, example
+applications and demo fixtures are deliberately kept OUT of this repository - it is the
+installer, not a project workspace. Create projects outside it (`init-project.cmd`).
+
+## Documentation
+
+Start at [docs/README.md](docs/README.md). Key entries:
+
+- [Architecture overview](docs/architecture/overview.md) · [Orchestration](docs/architecture/orchestration.md)
+- [Engineering workflow](docs/engineering/workflow.md) · [Execution modes](docs/engineering/execution-modes.md) · [Verification](docs/engineering/verification.md)
+- [Design Studio](docs/design/design-studio.md)
+- [MCP auth](docs/integrations/mcp-auth.md) · [MCP & plugin manifest](docs/integrations/mcp-plugin-manifest.md) · [Browser tooling](docs/integrations/browser.md)
+- [Skill catalog](docs/reference/skill-catalog.md) · [Component sources](docs/reference/component-sources.md)
+- [Release process](docs/getting-started/release.md) · [Recovery](docs/getting-started/recovery.md)
+
+## Model configuration
+
+No model is hardcoded anywhere in this repository. Your selected model/provider is preserved:
+the installer never adds `model`/`variant` keys, and template merging never overrides existing
+ones. See [configuration](docs/getting-started/configuration.md).
+
+## Backup and restoration
+
+```powershell
+.\backup.cmd                  # private full copy + hash manifest in %USERPROFILE%\opencode-backups
+.\restore.cmd                 # list available backups
+.\restore.cmd -Stamp 20261218-150000
+```
+
+Restore verifies every manifest hash first, saves the current configuration, then copies the
+backup back. Backups may contain credentials: keep them outside source control.
+
+## Repository self-checks
+
+```powershell
+python scripts/verify.py      # validate + installer/config regression gates
+```
+
+## Troubleshooting
+
+- `opencode` not found: install Node.js, run `npm install -g @opencode/cli`, reopen the terminal.
+- Installer refuses a target: it must not be inside this repository or a symlinked path.
+- `doctor` failures: it names the missing agent/skill/plugin or invalid config key.
+- MCP server not connecting: check [MCP auth](docs/integrations/mcp-auth.md); optional MCPs do not block local work.
+- Undo an install: `python scripts/rollback.py --target "$env:USERPROFILE\.config\opencode"`.
+
+The full signature table is in [troubleshooting](docs/getting-started/troubleshooting.md).

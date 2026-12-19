@@ -110,6 +110,33 @@ permissions:
   - action: context7_query-docs
     resource: "*"
     effect: allow
+  - action: skill
+    resource: "visual-parity"
+    effect: allow
+  - action: skill
+    resource: "prototype"
+    effect: allow
+  - action: skill
+    resource: "animate"
+    effect: allow
+  - action: skill
+    resource: "gestures"
+    effect: allow
+  - action: skill
+    resource: "choreograph"
+    effect: allow
+  - action: skill
+    resource: "interrupt-ui"
+    effect: allow
+  - action: skill
+    resource: "fix-layout-shift"
+    effect: allow
+  - action: skill
+    resource: "break-ui"
+    effect: allow
+  - action: browser
+    resource: "*"
+    effect: allow
 ---
 
 # frontend-specialist

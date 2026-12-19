@@ -2,17 +2,14 @@
 """Duplicate-issue grouping by normalized root cause (Trust Ladder Step A).
 
 Stdlib only. Reads a JSON list of issues ``[{"id", "title", "root_cause"}, ...]``
-from argv[1] (default: ``fixtures/phase4/qa/issues.sample.json``, resolved from
-this script's repo root so cwd does not matter), groups entries whose
-``root_cause`` normalizes identically, and prints each group with its member
-ids and count in deterministic sorted order.
+from argv[1], groups entries whose ``root_cause`` normalizes identically, and prints
+each group with its member ids and count in deterministic sorted order.
 
 Normalization is lexical only: lowercase, then every run of non-alphanumeric
 characters (whitespace and punctuation alike) collapses to a single space,
 with leading/trailing space stripped.  Token order is preserved, so distinct
 root causes do NOT merge -- in particular word reordering or synonym wording
-will not group (a conservative false-negative, by design: see
-``fixtures/phase4/qa/DEDUPE.md`` limits).
+will not group (a conservative false-negative, by design).
 
 Exit codes: 0 when a grouping report is printed (entries that are not objects
 or lack a usable ``id``/``root_cause`` are reported as INVALID lines and
@@ -21,16 +18,12 @@ cannot be read, is not valid JSON, or is not a JSON list.
 
 Director run (from repo root):
 
-    python tests/issue_dedupe.py
     python tests/issue_dedupe.py <path-to-issues.json>
 """
 
 import json
 import sys
 from pathlib import Path
-
-ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_SOURCE = ROOT / "fixtures" / "phase4" / "qa" / "issues.sample.json"
 
 
 def normalize_root_cause(text):
@@ -41,7 +34,10 @@ def normalize_root_cause(text):
 
 
 def main(argv):
-    source = Path(argv[1]).resolve() if len(argv) > 1 else DEFAULT_SOURCE
+    if len(argv) < 2:
+        print("Usage: python tests/issue_dedupe.py <path-to-issues.json>")
+        return 2
+    source = Path(argv[1]).resolve()
     try:
         raw = source.read_text(encoding="utf-8")
     except OSError as exc:

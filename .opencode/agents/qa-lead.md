@@ -59,6 +59,18 @@ permissions:
   - action: skill
     resource: "feature-map-statechart"
     effect: allow
+  - action: skill
+    resource: "prove-it-works"
+    effect: allow
+  - action: skill
+    resource: "checklist-design"
+    effect: allow
+  - action: skill
+    resource: "break-ui"
+    effect: allow
+  - action: skill
+    resource: "interrupt-ui"
+    effect: allow
   - action: playwright_browser_navigate
     resource: "*"
     effect: allow
@@ -83,28 +95,7 @@ permissions:
   - action: playwright_browser_find
     resource: "*"
     effect: allow
-  - action: chrome-devtools_navigate_page
-    resource: "*"
-    effect: allow
-  - action: chrome-devtools_take_snapshot
-    resource: "*"
-    effect: allow
-  - action: chrome-devtools_list_console_messages
-    resource: "*"
-    effect: allow
-  - action: chrome-devtools_take_screenshot
-    resource: "*"
-    effect: allow
-  - action: chrome-devtools_new_page
-    resource: "*"
-    effect: allow
-  - action: chrome-devtools_press_key
-    resource: "*"
-    effect: allow
-  - action: chrome-devtools_resize_page
-    resource: "*"
-    effect: allow
-  - action: chrome-devtools_get_css_styles
+  - action: browser
     resource: "*"
     effect: allow
 ---

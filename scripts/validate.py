@@ -26,23 +26,16 @@ for p in ["AGENTS.md", "README.md", "VERSION", ".opencode/opencode.jsonc",
           ".opencode/skills/database-migration-safety/SKILL.md", ".opencode/skills/git-worktree-isolation/SKILL.md",
           ".opencode/skills/system-design/SKILL.md", ".opencode/skills/reliability-engineering/SKILL.md",
           ".opencode/skills/database-engineering/SKILL.md", ".opencode/skills/feature-map-statechart/SKILL.md",
-          ".opencode/skills/recall/SKILL.md", "scripts/verify.py", "scripts/architecture_check.py",
-          "scripts/property_checks.py", "docs/VERIFICATION_CONTRACT.md", "docs/AUTONOMY_LEVELS.md",
-          "docs/SKILL_CATALOG.md", "PHASE_10_REPORT.md", "CHANGELOG.md", "docs/MCP_AUTH.md",
-          "fixtures/fullstack-todo/CONTRACT.md", "tests/integration_test.py",
+          ".opencode/skills/recall/SKILL.md", "scripts/verify.py",
+          "docs/engineering/verification.md", "docs/architecture/autonomy-levels.md",
+          "docs/reference/skill-catalog.md", "CHANGELOG.md", "docs/integrations/mcp-auth.md",
           "scripts/install.py", "scripts/rollback.py", "scripts/backup-config.py",
-          "docs/ARCHITECTURE.md", "docs/RECOVERY.md", "docs/BASELINE.md", "docs/ORCHESTRATION.md",
-          "docs/AGENT_CAPABILITY_MANIFEST.md", "PHASE_3_REPORT.md",
+          "docs/architecture/overview.md", "docs/getting-started/recovery.md",
+          "docs/architecture/orchestration.md", "docs/architecture/agent-capabilities.md",
+          "docs/engineering/workflow.md", "docs/architecture/routing.md",
           "evidence/DELEGATION_EXCEPTIONS.md", "evidence/SESSION_LOG.md",
-          ".github/workflows/ci.yml", "PHASE_0_2_REPORT.md"]:
+          ".github/workflows/ci.yml"]:
     check(f"exists: {p}", (ROOT / p).is_file())
-
-# RELEASE_MANIFEST.md is a companion outside the tarball (self-hash avoidance): required in a repo
-# checkout (has .git), waived with explicit note in an extracted payload (no .git).
-if (ROOT / ".git").exists():
-    check("exists: RELEASE_MANIFEST.md (companion record)", (ROOT / "RELEASE_MANIFEST.md").is_file())
-else:
-    print("INFO  RELEASE_MANIFEST.md companion absent in extracted payload (by design — outside tarball)")
 
 cfg = None
 try:
@@ -147,7 +140,8 @@ SPECIALISTS = {
     "research-scientist": (["research/", P4 + "research/"], [], [],
                            ["research", "source-audit"], True),
     "qa-lead": (["tests/", P4 + "qa/"], [], ["node --check *"],
-                ["tdd", "test-audit", "browser-verification", "diagnosing-bugs", "feature-map-statechart"], False),
+                ["tdd", "test-audit", "browser-verification", "diagnosing-bugs", "feature-map-statechart",
+                 "prove-it-works", "checklist-design", "break-ui", "interrupt-ui"], False),
     "creative-director": (["design/", P4 + "design/", "fixtures/design-studio/"], [], ["node --check *"],
                           ["design-system-audit", "visual-parity", "modern-web-guidance"], False),
     "security-officer": (["security/", P4 + "security/"], [], [],
@@ -155,7 +149,7 @@ SPECIALISTS = {
     "platform-ops": (["infra/", ".github/workflows/", P4 + "infra/"], [], ["python scripts/validate.py *"],
                      ["release-checklist", "blast-radius", "reliability-engineering"], False),
     "performance-engineer": (["perf/", P4 + "perf/"], [], ["node --check *"],
-                             ["benchmark-checklist", "diagnosing-bugs"], False),
+                             ["benchmark-checklist", "diagnosing-bugs", "prove-it-works", "animation-performance"], False),
     "ml-scientist": (["ml/", P4 + "ml/"], [], [],
                      ["domain-modeling", "tdd"], False),
     "ai-systems-architect": (["ai/", P4 + "ai/"], [], ["node --check *"],
@@ -175,20 +169,34 @@ MCP_EXPECTED = {
     "backend-specialist": CTX2 + GH_READ,
     "chief-architect": CTX2 + GH_READ + ["codegraph_codegraph_explore"],
     "research-scientist": ["firecrawl_firecrawl_scrape", "firecrawl_firecrawl_search"] + CTX2 + ["markitdown_convert_to_markdown"],
-    "qa-lead": PW + ["chrome-devtools_navigate_page", "chrome-devtools_take_snapshot",
-                     "chrome-devtools_list_console_messages", "chrome-devtools_take_screenshot",
-                     "chrome-devtools_new_page", "chrome-devtools_press_key", "chrome-devtools_resize_page",
-                     "chrome-devtools_get_css_styles"],
+    "qa-lead": PW,
     "creative-director": ["playwright_browser_navigate", "playwright_browser_snapshot", "playwright_browser_take_screenshot"] + CTX2,
     "security-officer": GH_READ,
     "platform-ops": GH_READ,
-    "performance-engineer": ["chrome-devtools_performance_start_trace", "chrome-devtools_take_snapshot"],
+    "performance-engineer": [],
     "ml-scientist": CTX2,
     "ai-systems-architect": CTX2,
     "data-pipeline-engineer": CTX2,
     "intelligence-analyst": ["context7_query-docs"],
-    "principal-reviewer": ["github_get_file_contents", "github_list_commits", "github_get_commit", "github_search_repositories"],
+    "principal-reviewer": ["github_get_file_contents", "github_list_commits", "github_get_commit", "github_search_repositories",
+                           "playwright_browser_navigate", "playwright_browser_snapshot", "playwright_browser_take_screenshot"],
 }
+
+# Skill grants appended after the MCP tool grants in the agent file (approved global order).
+POST_MCP_SKILLS = {
+    "frontend-specialist": ["visual-parity", "prototype", "animate", "gestures", "choreograph",
+                            "interrupt-ui", "fix-layout-shift", "break-ui"],
+    "creative-director": ["accessibility-audit", "design-md", "extract-design-md", "checklist-design",
+                          "review-animations", "improve-animations", "emil-design-eng", "learn-taste"],
+    "principal-reviewer": ["review-animations"],
+}
+
+
+# opencode-browse (native browser tool) is granted only to these roles; Playwright MCP stays separate.
+BROWSER_AGENTS = {
+    "frontend-specialist", "qa-lead", "creative-director", "performance-engineer",
+}
+
 
 def expected_for(name):
     trees, denies, shells, skills, web = SPECIALISTS[name]
@@ -204,6 +212,9 @@ def expected_for(name):
         r += [("edit", "fixtures/post-release-app/frontend/*", "deny"), ("edit", "*/fixtures/post-release-app/frontend/*", "deny")]
     r += tail_rules(shells, skills, web)
     r += [(a, "*", "allow") for a in MCP_EXPECTED[name]]
+    r += [("skill", s, "allow") for s in POST_MCP_SKILLS.get(name, [])]
+    if name in BROWSER_AGENTS:
+        r += [("browser", "*", "allow")]
     return r
 
 for name in SPECIALISTS:

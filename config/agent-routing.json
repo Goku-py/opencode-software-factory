@@ -1,0 +1,335 @@
+{
+  "schema": 1,
+  "generated_from": [
+    ".opencode/agents/*.md",
+    "config/opencode.template.json"
+  ],
+  "mcp_servers": [
+    "codegraph",
+    "context7",
+    "firecrawl",
+    "github",
+    "markitdown",
+    "playwright",
+    "supermemory"
+  ],
+  "browser_capabilities": {
+    "opencode-browse": "OpenCode-native browser tool (not an MCP); availability is runtime-provided, routing is advisory",
+    "playwright": "MCP server; per-agent tool grants are listed under mcp_tools"
+  },
+  "agents": {
+    "ai-systems-architect": {
+      "mode": "subagent",
+      "skills": [
+        "codebase-design",
+        "architecture-improvement"
+      ],
+      "mcp_tools": [
+        "context7_resolve-library-id",
+        "context7_query-docs"
+      ],
+      "browser_grant": false,
+      "can_delegate_to": [],
+      "recursive_delegation": false
+    },
+    "backend-specialist": {
+      "mode": "subagent",
+      "skills": [
+        "tdd",
+        "domain-modeling",
+        "blast-radius",
+        "database-migration-safety",
+        "database-engineering"
+      ],
+      "mcp_tools": [
+        "context7_resolve-library-id",
+        "context7_query-docs",
+        "github_get_me",
+        "github_search_repositories",
+        "github_list_commits",
+        "github_get_commit",
+        "github_get_file_contents"
+      ],
+      "browser_grant": false,
+      "can_delegate_to": [],
+      "recursive_delegation": false
+    },
+    "chief-architect": {
+      "mode": "subagent",
+      "skills": [
+        "architecture-improvement",
+        "codebase-design",
+        "domain-modeling",
+        "system-design",
+        "feature-map-statechart"
+      ],
+      "mcp_tools": [
+        "context7_resolve-library-id",
+        "context7_query-docs",
+        "github_get_me",
+        "github_search_repositories",
+        "github_list_commits",
+        "github_get_commit",
+        "github_get_file_contents",
+        "codegraph_codegraph_explore"
+      ],
+      "browser_grant": false,
+      "can_delegate_to": [],
+      "recursive_delegation": false
+    },
+    "creative-director": {
+      "mode": "subagent",
+      "skills": [
+        "design-system-audit",
+        "visual-parity",
+        "modern-web-guidance",
+        "accessibility-audit",
+        "design-md",
+        "extract-design-md",
+        "checklist-design",
+        "review-animations",
+        "improve-animations",
+        "emil-design-eng",
+        "learn-taste"
+      ],
+      "mcp_tools": [
+        "playwright_browser_navigate",
+        "playwright_browser_snapshot",
+        "playwright_browser_take_screenshot",
+        "context7_resolve-library-id",
+        "context7_query-docs"
+      ],
+      "browser_grant": true,
+      "can_delegate_to": [],
+      "recursive_delegation": false
+    },
+    "data-pipeline-engineer": {
+      "mode": "subagent",
+      "skills": [
+        "domain-modeling",
+        "tdd",
+        "database-engineering"
+      ],
+      "mcp_tools": [
+        "context7_resolve-library-id",
+        "context7_query-docs"
+      ],
+      "browser_grant": false,
+      "can_delegate_to": [],
+      "recursive_delegation": false
+    },
+    "factory-director": {
+      "mode": "primary",
+      "skills": [
+        "factory-delegation",
+        "engineering-workflow",
+        "git-worktree-isolation",
+        "prove-it-works",
+        "recall"
+      ],
+      "mcp_tools": [
+        "github_get_me",
+        "github_search_repositories",
+        "github_list_commits",
+        "github_get_commit",
+        "github_get_file_contents",
+        "context7_resolve-library-id",
+        "context7_query-docs",
+        "codegraph_codegraph_explore",
+        "firecrawl_firecrawl_scrape",
+        "firecrawl_firecrawl_search",
+        "supermemory_recall",
+        "markitdown_convert_to_markdown"
+      ],
+      "browser_grant": false,
+      "can_delegate_to": [
+        "frontend-specialist",
+        "backend-specialist",
+        "principal-reviewer",
+        "chief-architect",
+        "research-scientist",
+        "qa-lead",
+        "creative-director",
+        "security-officer",
+        "platform-ops",
+        "performance-engineer",
+        "ml-scientist",
+        "ai-systems-architect",
+        "data-pipeline-engineer",
+        "intelligence-analyst"
+      ],
+      "recursive_delegation": false
+    },
+    "frontend-specialist": {
+      "mode": "subagent",
+      "skills": [
+        "tdd",
+        "accessibility-audit",
+        "browser-verification",
+        "modern-web-guidance",
+        "visual-parity",
+        "prototype",
+        "animate",
+        "gestures",
+        "choreograph",
+        "interrupt-ui",
+        "fix-layout-shift",
+        "break-ui"
+      ],
+      "mcp_tools": [
+        "playwright_browser_navigate",
+        "playwright_browser_snapshot",
+        "playwright_browser_click",
+        "playwright_browser_type",
+        "playwright_browser_take_screenshot",
+        "playwright_browser_resize",
+        "playwright_browser_wait_for",
+        "playwright_browser_find",
+        "context7_resolve-library-id",
+        "context7_query-docs"
+      ],
+      "browser_grant": true,
+      "can_delegate_to": [],
+      "recursive_delegation": false
+    },
+    "intelligence-analyst": {
+      "mode": "subagent",
+      "skills": [
+        "domain-modeling"
+      ],
+      "mcp_tools": [
+        "context7_query-docs"
+      ],
+      "browser_grant": false,
+      "can_delegate_to": [],
+      "recursive_delegation": false
+    },
+    "ml-scientist": {
+      "mode": "subagent",
+      "skills": [
+        "domain-modeling",
+        "tdd"
+      ],
+      "mcp_tools": [
+        "context7_resolve-library-id",
+        "context7_query-docs"
+      ],
+      "browser_grant": false,
+      "can_delegate_to": [],
+      "recursive_delegation": false
+    },
+    "performance-engineer": {
+      "mode": "subagent",
+      "skills": [
+        "benchmark-checklist",
+        "diagnosing-bugs",
+        "prove-it-works",
+        "animation-performance"
+      ],
+      "mcp_tools": [],
+      "browser_grant": true,
+      "can_delegate_to": [],
+      "recursive_delegation": false
+    },
+    "platform-ops": {
+      "mode": "subagent",
+      "skills": [
+        "release-checklist",
+        "blast-radius",
+        "reliability-engineering"
+      ],
+      "mcp_tools": [
+        "github_get_me",
+        "github_search_repositories",
+        "github_list_commits",
+        "github_get_commit",
+        "github_get_file_contents"
+      ],
+      "browser_grant": false,
+      "can_delegate_to": [],
+      "recursive_delegation": false
+    },
+    "principal-reviewer": {
+      "mode": "subagent",
+      "skills": [
+        "code-review",
+        "security-review",
+        "review-animations"
+      ],
+      "mcp_tools": [
+        "github_get_file_contents",
+        "github_list_commits",
+        "github_get_commit",
+        "github_search_repositories",
+        "playwright_browser_navigate",
+        "playwright_browser_snapshot",
+        "playwright_browser_take_screenshot"
+      ],
+      "browser_grant": false,
+      "can_delegate_to": [],
+      "recursive_delegation": false
+    },
+    "qa-lead": {
+      "mode": "subagent",
+      "skills": [
+        "tdd",
+        "test-audit",
+        "browser-verification",
+        "diagnosing-bugs",
+        "feature-map-statechart",
+        "prove-it-works",
+        "checklist-design",
+        "break-ui",
+        "interrupt-ui"
+      ],
+      "mcp_tools": [
+        "playwright_browser_navigate",
+        "playwright_browser_snapshot",
+        "playwright_browser_click",
+        "playwright_browser_type",
+        "playwright_browser_take_screenshot",
+        "playwright_browser_resize",
+        "playwright_browser_wait_for",
+        "playwright_browser_find"
+      ],
+      "browser_grant": true,
+      "can_delegate_to": [],
+      "recursive_delegation": false
+    },
+    "research-scientist": {
+      "mode": "subagent",
+      "skills": [
+        "research",
+        "source-audit"
+      ],
+      "mcp_tools": [
+        "firecrawl_firecrawl_scrape",
+        "firecrawl_firecrawl_search",
+        "context7_resolve-library-id",
+        "context7_query-docs",
+        "markitdown_convert_to_markdown"
+      ],
+      "browser_grant": false,
+      "can_delegate_to": [],
+      "recursive_delegation": false
+    },
+    "security-officer": {
+      "mode": "subagent",
+      "skills": [
+        "threat-model",
+        "security-review",
+        "privacy-review"
+      ],
+      "mcp_tools": [
+        "github_get_me",
+        "github_search_repositories",
+        "github_list_commits",
+        "github_get_commit",
+        "github_get_file_contents"
+      ],
+      "browser_grant": false,
+      "can_delegate_to": [],
+      "recursive_delegation": false
+    }
+  }
+}

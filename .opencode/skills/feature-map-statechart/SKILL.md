@@ -7,7 +7,7 @@ metadata:
 
 # Feature Map & Statechart (documentary)
 
-Original V19 skill. Upstream evaluation (2026-12-16): cursor/plugins `pstack/skills/statechart` is a TLA+/Lean formal-verification visualizer requiring TLC/Java or Lean 4.34.1 toolchains — evaluated and **not adopted** (heavyweight, network installs); this skill captures its state-machine modeling idea in lightweight documentary form that links to executable tests instead of provers. See docs/SKILL_CATALOG.md.
+Original V19 skill. Upstream evaluation (2026-12-16): cursor/plugins `pstack/skills/statechart` is a TLA+/Lean formal-verification visualizer requiring TLC/Java or Lean 4.34.1 toolchains — evaluated and **not adopted** (heavyweight, network installs); this skill captures its state-machine modeling idea in lightweight documentary form that links to executable tests instead of provers. See docs/reference/skill-catalog.md.
 
 ## When to load
 Specifying or reviewing any feature with lifecycle states (create→active→done/archived, pending→paid/failed…), error/recovery paths, or persisted state.

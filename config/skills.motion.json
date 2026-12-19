@@ -1,0 +1,128 @@
+{
+  "schema": 1,
+  "recorded": "2026-12-19",
+  "source": "https://github.com/emilkowalski/skills",
+  "commit": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
+  "commit_date": "2026-12-17T15:15:43Z",
+  "license": {
+    "spdx": "MIT",
+    "copyright": "Copyright (c) 2026 Emil Kowalski",
+    "source_path": "LICENSE",
+    "sha256": "4ff5bdb7887ec1435c9cab0e8d1a7caee704d894d65c2a008ccc68b1cc2f260b",
+    "install_to_each_skill": true
+  },
+  "hash_method": "sha256 over UTF-8 text with LF line endings (git checkout line endings do not affect it)",
+  "provenance_method": "All 17 SKILL.md character lengths equal upstream at the pinned commit; 3 files additionally matched by exact content prefix. Every listed file is hash-pinned with the method above.",
+  "install_policy": "Fetch only at the pinned commit, verify every hash, never execute upstream files.",
+  "skills": [
+    {
+      "id": "animate",
+      "files": {
+        "RECIPES.md": "129cddcba35dedacd307ef2de7f2c71e6d23efd9c1756dde44168241207581f9",
+        "SKILL.md": "939215f29270167564e16538112ab4c4a344427665afe4c8d30cbf5b1d7c5e79"
+      }
+    },
+    {
+      "id": "gestures",
+      "files": {
+        "SKILL.md": "7fc38441b4ee9b1cb23c19f57ea879c26c043a247d289979ac91368b1787a6ea"
+      }
+    },
+    {
+      "id": "animation-performance",
+      "files": {
+        "SKILL.md": "dbe7b3e2291ca5aeab851f846d5de8a10792e8f191f77c64e9b2c957c529fea0"
+      }
+    },
+    {
+      "id": "improve-animations",
+      "files": {
+        "AUDIT.md": "90312d201cd8ce7dc8add4147570cd47cdb6c901e9980951d9f7b4851b738524",
+        "PLAN-TEMPLATE.md": "971f98370af32932e93fac489e0b7a504dc7a95b82280c70c8327d7108485fbf",
+        "SKILL.md": "d85710d9046371d32fe11f7694ddea7f28d3af92bccf50dd0bb13f11626befb4"
+      }
+    },
+    {
+      "id": "review-animations",
+      "files": {
+        "SKILL.md": "1b883627bc5b1fc7ed0b37dd5277ca37195b678e0474429af91129a179235d2f",
+        "STANDARDS.md": "2d2c28e9fe98dd55a879bafa1684827c812eb31f6b63fe578141d3978ddc664e"
+      }
+    },
+    {
+      "id": "interrupt-ui",
+      "files": {
+        "SKILL.md": "b59edeb59f36e892500a279f3cc51f5b5ef4ed227ebfc3e63b223ac97eecc906"
+      }
+    },
+    {
+      "id": "emil-design-eng",
+      "files": {
+        "SKILL.md": "4227d85116f3aedbfaf59bead116ce21dbb7071d5134551ae8cca5dc2a52c6a8"
+      }
+    },
+    {
+      "id": "fix-layout-shift",
+      "files": {
+        "CATALOG.md": "f283431a0660940023155c79b1d09257567083a3ad64cc8be68e98d2972ffd05",
+        "SKILL.md": "b94972d62d55869c9ca6c69bcc24f5f00f5d8bd21051f6f76fab54cf46c39d87"
+      }
+    },
+    {
+      "id": "choreograph",
+      "files": {
+        "RECIPES.md": "c256ff760f42d905b19f97becd2c0caaf40a95b41b49770c973281374c9600cf",
+        "SKILL.md": "3e59090b754b2782e4a12d1f592f972b631d2c7718934e9b5ae27bb3a0276072"
+      }
+    },
+    {
+      "id": "apple-design",
+      "files": {
+        "SKILL.md": "9f2bcfe67110632119406acc2582a13a7c3d5e04f92cb71f6c67edac2bae7ed1"
+      }
+    },
+    {
+      "id": "break-ui",
+      "files": {
+        "CATALOG.md": "c1781f8966a05438e8923b589db5818fe78686ac9f6a01cda470466394da17bf",
+        "SKILL.md": "350dec2a6b65dfa36d247e2d7091cb8a9fd121254b0a9a6f11f54c04f3de0683"
+      }
+    },
+    {
+      "id": "find-animation-opportunities",
+      "files": {
+        "SKILL.md": "ad03701cf21e0400f6f207ba30e4deed5258a77fb5f649e41bded6efdcdad3d4"
+      }
+    },
+    {
+      "id": "remove-animations",
+      "files": {
+        "SKILL.md": "92604ae1de1f390253b9ddf8287e761df2408d66b458cae3d7a1ecf7a6816792"
+      }
+    },
+    {
+      "id": "learn-taste",
+      "files": {
+        "SKILL.md": "adb601981b0b5da94fddff3138d8d3b65ba704a3c6f4a7058ac7c63aab32f1fd"
+      }
+    },
+    {
+      "id": "mobile-native",
+      "files": {
+        "SKILL.md": "153a52f33f1dbe992404a05139616fb9e1c227fee4e81d5a0513780a5caf0331"
+      }
+    },
+    {
+      "id": "ui-research",
+      "files": {
+        "SKILL.md": "1b1694284005af7a90751904d1e2710964b83d8694d67c64b89e5eb13499bb89"
+      }
+    },
+    {
+      "id": "animation-vocabulary",
+      "files": {
+        "SKILL.md": "223da1a4a53b65ee3ef4d070ee733c807a00040c35708f3e0252fdf2f5cfad64"
+      }
+    }
+  ]
+}

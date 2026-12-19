@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "updated": "2026-12-18",
+  "runtime": {
+    "opencode": {
+      "package": "@opencode/cli",
+      "manager": "npm",
+      "install": "npm install -g @opencode/cli",
+      "upstream": "https://github.com/anomalyco/opencode",
+      "supported": ">=2 <3",
+      "tested": ["2.5.1", "2.6.3"],
+      "note": "Windows package managers are not supported upstream; use npm."
+    }
+  },
+  "required": {
+    "git": "https://git-scm.com",
+    "python": ">=3.10 (https://python.org)",
+    "node": ">=18 (https://nodejs.org)"
+  },
+  "optional": {
+    "uv": "only when using the MarkItDown MCP (uvx markitdown-mcp)",
+    "npm": "needed to install/refresh the OpenCode CLI and npm plugins"
+  },
+  "plugins": [
+    { "name": "factory-runtime", "source": "repo:.opencode/plugins/factory-runtime", "dependencies": "none (Node built-ins only)" },
+    { "name": "opencode-supermemory", "source": "npm", "version": "recorded in existing V18 profile; verify locally", "note": "optional; only if you use Supermemory. Add to the plugins list after installing." }
+  ],
+  "mcp_servers_external": [
+    "context7", "github", "supermemory", "markitdown", "playwright", "firecrawl", "codegraph"
+  ],
+  "mcp_note": "MCP servers are external, user-global assets; their endpoints and credentials are NOT stored in this repository. See docs/integrations/mcp-auth.md and configure them in your OpenCode config or environment."
+}

@@ -47,6 +47,18 @@ permissions:
   - action: github_search_repositories
     resource: "*"
     effect: allow
+  - action: playwright_browser_navigate
+    resource: "*"
+    effect: allow
+  - action: playwright_browser_snapshot
+    resource: "*"
+    effect: allow
+  - action: playwright_browser_take_screenshot
+    resource: "*"
+    effect: allow
+  - action: skill
+    resource: "review-animations"
+    effect: allow
 ---
 
 # principal-reviewer

@@ -3,8 +3,11 @@
 - verifies each backup file's hash BEFORE copying it onto the target (never destroys good data for a corrupt backup),
 - refuses linked or escaping manifest paths and accepts only installer backup stamps,
 - removes "added" files only if their current hash still matches what install recorded
-  (files edited since install are kept and reported, never silently deleted).
-Usage: python scripts/rollback.py --target <config-dir> [--backup <stamp>] [--dry-run]
+  (files edited since install are kept and reported, never silently deleted),
+- when the install recorded a transaction.json, restores the merged opencode.json too - only if
+  it is unchanged since install (post hash). A config edited afterwards is kept and reported
+  with its recovery copy path. --no-config skips this step.
+Usage: python scripts/rollback.py --target <config-dir> [--backup <stamp>] [--dry-run] [--no-config]
 Default: latest backup. Exit 0 = all restores/removals verified, with no unresolved kept files.
 """
 import hashlib, json, re, shutil, stat, sys
@@ -55,8 +58,65 @@ def linked(path):
         getattr(attr, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT
     )
 
+
+def restore_config(target, backup_dir, dry):
+    """Restore the merged config recorded by bootstrap's transaction.json.
+
+    Conflict rule: only the exact post-install bytes are reverted. Anything else is
+    user work and is kept, with the pre-install copy path reported for manual recovery.
+    """
+    tx_path = safe_path(target, f".factory-backup/{backup_dir.name}/transaction.json")
+    if tx_path is None:
+        print("  REFUSE unsafe transaction path"); return False
+    if not tx_path.is_file():
+        print("  config: no transaction record (manual restore from pre-bootstrap backup if needed)")
+        return True
+    try:
+        tx = json.loads(tx_path.read_text(encoding="utf-8-sig"))
+        cfg_rel = tx["config"]
+        post = str(tx["post_hash"]).lower()
+        pre = str(tx["pre_hash"]).lower() if tx.get("pre_hash") else None
+        pre_absent = bool(tx.get("pre_absent"))
+    except (OSError, ValueError, KeyError, TypeError):
+        print("  REFUSE malformed transaction record"); return False
+    cfg = safe_path(target, cfg_rel)
+    if cfg is None:
+        print("  REFUSE unsafe config path in transaction"); return False
+    current = sha(cfg) if cfg.is_file() else None
+    if pre_absent:
+        if current is None:
+            print(f"  config already absent: {cfg_rel}"); return True
+        if current != post:
+            print(f"  KEEP (config changed since install, not deleting; recovery copy not needed): {cfg_rel}")
+            return False
+        print(f"{'WOULD REMOVE' if dry else 'REMOVE'} {cfg_rel} (created by install, unmodified)")
+        if not dry:
+            cfg.unlink()
+        return True
+    src = safe_path(backup_dir, tx.get("restore_file") or "")
+    if src is None or not src.is_file():
+        print("  REFUSE missing/unsafe config restore copy"); return False
+    if sha(src) != pre:
+        print("  REFUSE corrupt config restore copy (hash mismatch)"); return False
+    if current == pre:
+        print(f"  config already restored: {cfg_rel}"); return True
+    if current != post:
+        print(f"  KEEP (config changed since install; recovery copy: {src})")
+        return False
+    print(f"{'WOULD RESTORE' if dry else 'RESTORE'} {cfg_rel} (transaction hash verified)")
+    if not dry:
+        shutil.copy2(src, cfg)
+        if sha(cfg) != pre:
+            print("  FAIL restored config hash mismatch"); return False
+    return True
+
 def main():
     args = sys.argv[1:]
+    known = {"--target", "--backup", "--dry-run", "--no-config"}
+    unknown = [a for a in args if a.startswith("-") and a not in known]
+    if unknown:
+        print(f"FAIL unknown option(s): {' '.join(unknown)} (supported: --target, --backup, --dry-run, --no-config)")
+        return 2
     t = opt(args, "--target")
     if t is None:
         print(__doc__); return 2
@@ -135,6 +195,8 @@ def main():
         print(f"{'WOULD REMOVE' if dry else 'REMOVE'} {rel} (added by install, unmodified)")
         if not dry:
             dst.unlink()
+    if "--no-config" not in args and not restore_config(target, backup_dir, dry):
+        ok = False
     print("rollback had FAILURES (see above)" if not ok else
           ("dry-run: nothing changed" if dry else "rollback verified"))
     return 0 if ok else 1

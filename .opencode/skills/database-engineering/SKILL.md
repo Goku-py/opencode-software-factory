@@ -7,7 +7,7 @@ metadata:
 
 # Database Engineering
 
-Original V19 skill (general engineering practice; complements `database-migration-safety` for change execution). See docs/SKILL_CATALOG.md.
+Original V19 skill (general engineering practice; complements `database-migration-safety` for change execution). See docs/reference/skill-catalog.md.
 
 ## When to load
 Choosing a database/engine, changing consistency or transaction requirements, adding caches/replicas/shards/queues, or revising schema relationships at scale.

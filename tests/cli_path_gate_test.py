@@ -249,7 +249,7 @@ def main():
                   "harness_additional_inherited_keys": ["COMSPEC"],
               },
               "baseline_hashes_recorded": True,
-              "path_only_documentation": "research/OPENCODE_MIGRATION_MECHANISMS.md:197-198"})
+              "path_only_documentation": "docs/getting-started/recovery.md"})
         probes = {}
         versions = {}
         for kind, exe in installed:

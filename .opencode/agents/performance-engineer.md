@@ -50,10 +50,13 @@ permissions:
   - action: skill
     resource: "diagnosing-bugs"
     effect: allow
-  - action: chrome-devtools_performance_start_trace
-    resource: "*"
+  - action: skill
+    resource: "prove-it-works"
     effect: allow
-  - action: chrome-devtools_take_snapshot
+  - action: skill
+    resource: "animation-performance"
+    effect: allow
+  - action: browser
     resource: "*"
     effect: allow
 ---

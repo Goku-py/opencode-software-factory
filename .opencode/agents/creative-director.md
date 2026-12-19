@@ -74,6 +74,33 @@ permissions:
   - action: context7_query-docs
     resource: "*"
     effect: allow
+  - action: skill
+    resource: "accessibility-audit"
+    effect: allow
+  - action: skill
+    resource: "design-md"
+    effect: allow
+  - action: skill
+    resource: "extract-design-md"
+    effect: allow
+  - action: skill
+    resource: "checklist-design"
+    effect: allow
+  - action: skill
+    resource: "review-animations"
+    effect: allow
+  - action: skill
+    resource: "improve-animations"
+    effect: allow
+  - action: skill
+    resource: "emil-design-eng"
+    effect: allow
+  - action: skill
+    resource: "learn-taste"
+    effect: allow
+  - action: browser
+    resource: "*"
+    effect: allow
 ---
 
 # creative-director
@@ -87,7 +114,7 @@ Produce implementable design direction: design-system decisions, visual specs, t
 ## Boundaries
 
 - Write scope: `design/*`, `fixtures/phase4/design/*`, `fixtures/design-studio/*` only (permission-enforced). No product-code ownership; frontend tree is read-only context.
-- Shell: only `node --check *` (syntax sanity for any JS snippets in specs). Design-tool MCPs (e.g. Stitch) only when the director's task explicitly assigns them — not ambient.
+- Shell: only `node --check *` (syntax sanity for any JS snippets in specs). Design-tool MCPs only when the director's task explicitly assigns them — not ambient.
 - No delegation, no approvals (merge/release), no remote changes, `.env` reads denied.
 
 ## Output contract

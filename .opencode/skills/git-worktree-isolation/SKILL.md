@@ -7,7 +7,7 @@ metadata:
 
 # Git Worktree Isolation
 
-Original V19 skill (concept aligned with upstream worktree-isolation practices in MIT-licensed collections; no upstream text copied — see docs/SKILL_CATALOG.md).
+Original V19 skill (concept aligned with upstream worktree-isolation practices in MIT-licensed collections; no upstream text copied — see docs/reference/skill-catalog.md).
 
 ## When to load
 Before launching concurrent writers whose trees might collide, or when a disposable checkout is needed for a risky experiment/integration test.

@@ -5,13 +5,14 @@ Usage: python scripts/doctor.py [--target <config-dir>] [--profile clean|merge]
                                 [--phase pre-retirement|post-retirement]
                                 [--baseline <baseline-manifest.json>]
 Default profile: clean (a clean V19-installed target).
-Merge profile (Phase 12): expected health for a merged V18+V19 target — see
-fixtures/phase4/architecture/MIGRATION_CONTRACT.md §7. The optional baseline manifest is the
-scripts/backup-config.py manifest (files -> SHA-256) optionally enriched with
+Merge profile (Phase 12): expected health for a merged V18+V19 target. The optional baseline
+manifest is the scripts/backup-config.py manifest (files -> SHA-256) optionally enriched with
 "meta": {"mcp_sha256": <canonical JSON sha256 of the mcp block>, "plugins": [...], "permission": {...}}.
-Clean-profile checks: opencode binary+version range, 15 agent files + primary uniqueness, 8 repo skills
-(lazy frontmatter), factory-runtime plugin syntax, target config parse + no model keys,
-default_agent, secret-shaped strings in target config. Exit 1 if any FAIL.
+Clean-profile checks: opencode binary+version range, all 15 V19 agent files present
+(extras from a user profile are INFO, not failures), V19 primary uniqueness, 8 repo skills
+present (inherited extras are INFO), factory-runtime plugin syntax, target config parse,
+model/variant keys in V19 agent files (a model in the user config is the user's selection and
+is INFO), default_agent, secret-shaped strings in target config. Exit 1 if any FAIL.
 """
 import json, os, re, shutil, subprocess, sys, tempfile
 from pathlib import Path
@@ -40,8 +41,31 @@ def canonical_sha(obj):
 
 SECRET_RE = re.compile(r"(sk-[A-Za-z0-9]{16,}|ghp_[A-Za-z0-9]{16,}|AKIA[0-9A-Z]{16}|Bearer\s+[A-Za-z0-9._-]{16,}|(?:api[_-]?key|secret|password|token|cookie|credential)\s*[:=]\s*[^\s\"',}]{8,})", re.I)
 
-V19_AGENTS = sorted(p.stem for p in (ROOT / ".opencode" / "agents").glob("*.md")) if (ROOT / ".opencode" / "agents").is_dir() else []
-V19_SKILLS = sorted(p.name for p in (ROOT / ".opencode" / "skills").iterdir() if p.is_dir()) if (ROOT / ".opencode" / "skills").is_dir() else []
+V19_AGENTS = []
+V19_SKILLS = []
+_agents_dir = ROOT / ".opencode" / "agents"
+_skills_dir = ROOT / ".opencode" / "skills"
+if _agents_dir.is_dir():
+    V19_AGENTS = sorted(p.stem for p in _agents_dir.glob("*.md"))
+if _skills_dir.is_dir():
+    V19_SKILLS = sorted(p.name for p in _skills_dir.iterdir() if p.is_dir())
+# Prefer the validated manifests over the shipped payload: a truncated payload must not
+# make doctor expect fewer components than the V19 contract requires.
+_routing = ROOT / "config" / "agent-routing.json"
+if _routing.is_file():
+    try:
+        V19_AGENTS = sorted(json.loads(_routing.read_text(encoding="utf-8"))["agents"])
+    except Exception:
+        pass
+_inventory = ROOT / "config" / "skills.inventory.json"
+if _inventory.is_file():
+    try:
+        _rows = json.loads(_inventory.read_text(encoding="utf-8"))["skills"]
+        _core = sorted(s["id"] for s in _rows if s.get("ownership") == "CORE_V19")
+        if _core:
+            V19_SKILLS = _core
+    except Exception:
+        pass
 EXPECTED_UNION = [
     ("external_directory", "*", "ask"),
     ("read", "*.env", "ask"),
@@ -86,32 +110,64 @@ def plugin_syntax_check(plugin):
             if tmp is not None:
                 tmp.unlink(missing_ok=True)
 
-def main_clean(target):
+def main_clean(target, install_profile="CORE"):
+    """Clean-profile diagnosis. An existing user profile is a supported install target,
+    so user-owned agents/skills/model are reported as INFO, never as failures: only a
+    missing V19 component or a genuine V19 violation fails."""
     opencode_version_check()
+    v19 = set(V19_AGENTS)
     agents = sorted((target / "agents").glob("*.md")) if (target / "agents").is_dir() else []
-    check("15 agent files installed", len(agents) == 15, f"found={len(agents)}")
+    present = {a.stem for a in agents}
+    missing_agents = sorted(v19 - present)
+    check(f"{len(V19_AGENTS)} V19 agent files installed", not missing_agents, f"missing={missing_agents}")
+    extras = sorted(present - v19)
+    if extras:
+        info(f"{len(extras)} extra agent file(s) outside the V19 roster (user-owned, preserved): {extras}")
     primaries = []
     for a in agents:
-        fm = a.read_text(encoding="utf-8", errors="replace").split("---")[1] if a.read_text(encoding="utf-8", errors="replace").startswith("---") else ""
+        if a.stem not in v19: continue
+        text = a.read_text(encoding="utf-8", errors="replace")
+        fm = text.split("---")[1] if text.startswith("---") else ""
         mm = re.search(r"(?m)^mode:\s*(\S+)", fm)
         if mm and mm.group(1) == "primary": primaries.append(a.name)
-    check("sole primary is factory-director", primaries == ["factory-director.md"], str(primaries))
+    check("sole V19 primary is factory-director", primaries == ["factory-director.md"], str(primaries))
     check("legacy engineering-manager absent", not (target / "agents" / "engineering-manager.md").exists())
-    skills = sorted(p.name for p in (target / "skills").iterdir()) if (target / "skills").is_dir() else []
-    check("8 repo skills installed", len(skills) == 8, str(skills))
+    skills = sorted(p.name for p in (target / "skills").iterdir() if p.is_dir()) if (target / "skills").is_dir() else []
+    motion = []
+    motion_manifest = ROOT / "config" / "skills.motion.json"
+    if install_profile == "FULL":
+        if motion_manifest.is_file():
+            motion = [s["id"] for s in json.loads(motion_manifest.read_text(encoding="utf-8"))["skills"]]
+        else:
+            check("FULL profile requires config/skills.motion.json", False, "manifest missing")
+    expected_skills = sorted(V19_SKILLS + motion)
+    missing_skills = sorted(set(expected_skills) - set(skills))
+    check(f"{len(expected_skills)} repo skills installed ({install_profile})",
+          not missing_skills, f"missing={missing_skills}")
+    inherited = sorted(set(skills) - set(expected_skills))
+    if inherited:
+        info(f"{len(inherited)} skill(s) outside the {install_profile} contract (user-inherited, preserved)")
     plugin = target / "plugins" / "factory-runtime" / "index.js"
     check("factory-runtime plugin present", plugin.is_file())
     plugin_syntax_check(plugin)
+    agent_model_hits = [a.name for a in agents if a.stem in v19 and
+                        re.search(r"(?m)^\s*['\"]?(model|variant)['\"]?\s*:\s*\S", a.read_text(encoding="utf-8", errors="replace"))]
+    check("no model/variant keys in V19 agent files", not agent_model_hits, str(agent_model_hits))
     cfg = None
     for cand in [target / "opencode.jsonc", target / "opencode.json"]:
         if cand.is_file():
-            txt = "\n".join(l for l in cand.read_text(encoding="utf-8", errors="replace").splitlines() if not l.strip().startswith("//"))
+            raw = cand.read_text(encoding="utf-8", errors="replace")
+            txt = "\n".join(l for l in raw.splitlines() if not l.strip().startswith("//"))
             try:
                 cfg = json.loads(txt); check(f"config parses: {cand.name}", True)
             except Exception as e:
                 check(f"config parses: {cand.name}", False, repr(e))
-            check("no model/variant keys in installed config", not re.search(r'"(model|variant)"\s*:', cand.read_text(encoding="utf-8", errors="replace")))
-            hit = SECRET_RE.search(cand.read_text(encoding="utf-8", errors="replace"))
+            model_hits = sorted(set(re.findall(r'"(model|variant)"\s*:', raw)))
+            if model_hits:
+                info(f"model/variant key(s) present in {cand.name} (user selection preserved, not set by V19): {model_hits}")
+            else:
+                check("no model/variant keys in installed config", True)
+            hit = SECRET_RE.search(raw)
             check("no credential-shaped strings in config", hit is None)
             if cfg is not None:
                 check("default_agent is factory-director", cfg.get("default_agent") == "factory-director", str(cfg.get("default_agent")))
@@ -252,7 +308,11 @@ def main_merge(target, phase, baseline_path):
         elif isinstance(obj, list):
             for v in obj: found += key_hits(v, keys)
         return found
-    check("no model/variant keys at any depth", not key_hits(cfg), str(key_hits(cfg)))
+    hits = key_hits(cfg)
+    if hits:
+        info(f"model/variant key(s) in merged config are the user's preserved selection, not a V19 set: {sorted(set(hits))}")
+    else:
+        check("no model/variant keys at any depth", True)
 
     perms = cfg.get("permissions")
     triples = []
@@ -330,9 +390,10 @@ def main():
     profile = opt(args, "--profile", "clean")
     phase = opt(args, "--phase", "pre-retirement")
     baseline_path = opt(args, "--baseline")
+    install_profile = opt(args, "--install-profile", "CORE")
     print(f"target: {target}")
     if profile == "clean":
-        main_clean(target)
+        main_clean(target, install_profile)
     elif profile == "merge":
         print(f"profile: merge ({phase})")
         main_merge(target, phase, baseline_path)

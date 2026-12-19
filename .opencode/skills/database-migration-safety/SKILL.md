@@ -7,7 +7,7 @@ metadata:
 
 # Database Migration Safety
 
-Original V19 skill (inspired by migration-safety practices in MIT-licensed upstream collections; no upstream text copied — see docs/SKILL_CATALOG.md).
+Original V19 skill (inspired by migration-safety practices in MIT-licensed upstream collections; no upstream text copied — see docs/reference/skill-catalog.md).
 
 ## When to load
 Any task that adds/removes/renames columns, tables, indexes, constraints, or backfills data. Load before writing the migration, not after.

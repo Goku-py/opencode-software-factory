@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Build the deterministic V19 release tarball from the distributable payload only.
 
-Payload (machine-specific / fixture / evidence / backup material EXCLUDED):
-  .opencode/  scripts/  docs/  tests/*.py  workflows/  .github/
-  AGENTS.md README.md VERSION CHANGELOG.md PHASE_*_REPORT.md (see INCLUDE_FILES;
-  minimal fixture + evidence files included so shipped gates self-verify)
-Excluded by construction: fixtures/, evidence/, backups/, dist/, dept. working trees
-(analytics/ data/ ml/ perf/ design/ research/ ai/ security/ infra/), .git/, __pycache__.
+Payload (machine-specific / most evidence / backup / historical material EXCLUDED):
+  .opencode/  config/  scripts/  docs/  tests/*.py  tests/*.mjs  .github/
+  root documents and entrypoints: AGENTS.md README.md VERSION CHANGELOG.md dependencies.json
+  env.example *.cmd (see INCLUDE_FILES; the two living evidence records are included because
+  scripts/validate.py requires them)
+Excluded by construction: backups/, dist/, .git/, __pycache__, and non-payload material
+(evidence logs, screenshots, historical reports).
 Deterministic: sorted entries, mtime=0, uid/gid=0, gzip mtime=0 → rebuilds are bit-identical.
 Usage: python scripts/package_release.py [--out-dir dist]
 Prints: artifact path, sha256, file count.
@@ -15,22 +16,13 @@ import gzip, hashlib, io, sys, tarfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-INCLUDE_DIRS = [".opencode", "scripts", "docs", "workflows", ".github"]
-INCLUDE_FILES = ["AGENTS.md", "README.md", "VERSION", "CHANGELOG.md",
-                 "PHASE_0_2_REPORT.md",
-                 "PHASE_3_REPORT.md", "PHASE_4_REPORT.md", "PHASE_5_REPORT.md",
-                 "PHASE_6_REPORT.md", "PHASE_7_REPORT.md", "PHASE_8_REPORT.md", "PHASE_9_REPORT.md",
-                 "PHASE_10_REPORT.md", "GITHUB_PUBLICATION_REPORT.md",
-                 "PHASE_12_REPORT.md", "PHASE_12C_REPORT.md", "POST_RELEASE_VALIDATION_REPORT.md",
-                 # Minimal fixture/evidence files so the shipped gates (validate/integration/contrast) run from an extracted tarball (review M2 self-verification).
-                 "fixtures/fullstack-todo/CONTRACT.md", "fixtures/fullstack-todo/backend/server.mjs",
-                 "fixtures/fullstack-todo/frontend/index.html",
-                 "fixtures/design-studio/marketing/index.html", "fixtures/design-studio/marketing/styles.css", "fixtures/design-studio/marketing/app.js",
-                 "fixtures/design-studio/dashboard/index.html", "fixtures/design-studio/dashboard/styles.css", "fixtures/design-studio/dashboard/app.js",
-                 "fixtures/post-release-app/backend/server.mjs", "fixtures/post-release-app/frontend/index.html",
+INCLUDE_DIRS = [".opencode", "config", "scripts", "docs", ".github"]
+INCLUDE_FILES = ["AGENTS.md", "README.md", "VERSION", "CHANGELOG.md", "dependencies.json", "env.example",
+                 "install.cmd", "update.cmd", "backup.cmd", "restore.cmd", "sync.cmd", "doctor.cmd", "init-project.cmd",
+                 # Living evidence records required by scripts/validate.py in a shipped payload.
                  "evidence/DELEGATION_EXCEPTIONS.md", "evidence/SESSION_LOG.md"]
 # H2 hardening: extension allowlist + secret-name denylist + symlink refusal (fail build, never silently package).
-ALLOWED_SUFFIXES = {".md", ".py", ".js", ".mjs", ".jsonc", ".yml", ".yaml", ".sh", ".ps1", ".html", ".css", ".txt"}
+ALLOWED_SUFFIXES = {".md", ".py", ".js", ".mjs", ".json", ".jsonc", ".yml", ".yaml", ".sh", ".ps1", ".cmd", ".html", ".css", ".txt", ".example"}
 EXTENSIONLESS_OK = {"VERSION"}
 DENY_NAMES = ("node_modules",)
 DENY_GLOBS = (".env", ".env.*", "*.pem", "*.key", "*.jsonl", "*.bak", "*credentials*", "*token*")
@@ -44,7 +36,7 @@ def payload_files():
     files += [ROOT / f for f in INCLUDE_FILES if (ROOT / f).is_file()]
     tests = ROOT / "tests"
     if tests.is_dir():
-        files += [p for p in tests.glob("*.py")]
+        files += [p for p in tests.glob("*.py")] + [p for p in tests.glob("*.mjs")]
     out = []
     import fnmatch
     for p in files:
@@ -120,6 +112,13 @@ def find_violations(files):
 def build(out_dir):
     version = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
     files = payload_files()
+    present = {str(p.relative_to(ROOT)).replace("\\", "/") for p in files}
+    missing = [f for f in INCLUDE_FILES if f not in present]
+    if missing:
+        # A suffix/deny filter must never silently drop a required payload file.
+        for f in missing:
+            print(f"FAIL required payload file excluded by filters: {f}")
+        sys.exit(2)
     problems = find_violations(files)
     if problems:
         for prob in problems:

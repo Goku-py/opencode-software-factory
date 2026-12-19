@@ -7,7 +7,7 @@ metadata:
 
 # Reliability Engineering
 
-Original V19 skill (general engineering practice; see docs/SKILL_CATALOG.md).
+Original V19 skill (general engineering practice; see docs/reference/skill-catalog.md).
 
 ## When to load
 Changes touching request paths, retries/timeouts, background jobs/queues, caches, failover, deployment, or recovery procedures. Also for post-incident reviews.

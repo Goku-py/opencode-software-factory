@@ -1,0 +1,5 @@
+{
+  "configuration": "V19",
+  "installer": "1.0.0",
+  "note": "Three independent versions: the OpenCode application (detected dynamically), this custom configuration (V19), and the portable installer (SemVer). Installer fixes never bump the configuration version, and configuration changes never bump the installer version."
+}
