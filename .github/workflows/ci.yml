@@ -5,24 +5,30 @@ permissions:
 jobs:
   gates:
     strategy:
+      # The two OS jobs are independent: a Linux failure must not cancel Windows.
+      fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: "20"
       - name: Config + permission semantics (exact sets, canonical formats, lazy skills, secrets scan)
         run: python scripts/validate.py
       - name: Portable toolkit regressions (merge, backup, restore, rollback, live guard)
+        # Windows-only: drives Windows PowerShell, robocopy and Windows path semantics.
+        if: runner.os == 'Windows'
         run: python tests/portable_toolkit_regression.py
       - name: Fetch-skills regressions (pinned checkout, hashes, idempotence, tamper)
         run: python tests/fetch_skills_regression.py
       - name: CLI path gate (isolated path form, rejecting mutation)
+        # Windows-only: the test reports NOT_TESTED (exit 2) on other platforms by design.
+        if: runner.os == 'Windows'
         run: python tests/cli_path_gate_test.py
       - name: Plugin log containment
         run: node tests/plugin_log_containment_test.mjs
@@ -54,8 +60,8 @@ jobs:
   package:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Build deterministic release tarball
@@ -67,7 +73,7 @@ jobs:
           python scripts/package_release.py >/dev/null
           sha256sum dist/*.tar.gz > /tmp/h2
           diff /tmp/h1 /tmp/h2 && echo "deterministic rebuild OK"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: opencode-software-factory-rc
           path: dist/*.tar.gz
