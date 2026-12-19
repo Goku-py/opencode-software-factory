@@ -26,6 +26,13 @@ jobs:
         run: python tests/portable_toolkit_regression.py
       - name: Fetch-skills regressions (pinned checkout, hashes, idempotence, tamper)
         run: python tests/fetch_skills_regression.py
+      - name: Install OpenCode CLI (required by the CLI path gate)
+        # The gate probes the real installed CLI's path isolation; runners ship without it.
+        # Same approved method as dependencies.json: npm, never a Windows package manager.
+        if: runner.os == 'Windows'
+        run: |
+          npm install -g @opencode/cli
+          opencode --version
       - name: CLI path gate (isolated path form, rejecting mutation)
         # Windows-only: the test reports NOT_TESTED (exit 2) on other platforms by design.
         if: runner.os == 'Windows'
