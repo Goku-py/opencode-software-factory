@@ -56,11 +56,8 @@ jobs:
             python scripts/install.py --target "$RUNNER_TEMP/v19-clean/.config/opencode"
             cd "$RUNNER_TEMP/v19-clean"
             HOME="$RUNNER_TEMP/v19-clean" USERPROFILE="$RUNNER_TEMP/v19-clean" XDG_CONFIG_HOME="$RUNNER_TEMP/v19-clean/.config" opencode --standalone debug agents > agents.json
-            for a in factory-director frontend-specialist backend-specialist principal-reviewer chief-architect research-scientist qa-lead creative-director security-officer platform-ops performance-engineer ml-scientist ai-systems-architect data-pipeline-engineer intelligence-analyst; do
-              grep -q "\"id\": \"$a\"" agents.json || { echo "FAIL: $a missing in clean discovery"; exit 1; }
-            done
-            if grep -q engineering-manager agents.json; then echo "FAIL: legacy manager inherited in clean env"; exit 1; fi
-            echo "clean-env discovery OK (15 V19 ids, manager absent, cwd=clean home)"
+            # Structural ID check: a name mentioned inside a prompt is not a registered agent.
+            python "$GITHUB_WORKSPACE/tests/clean_discovery_check.py" agents.json
           else
             echo "::warning::opencode not installed in runner; clean discovery NOT_TESTED in CI (guarded step, not a passing gate)"
           fi
