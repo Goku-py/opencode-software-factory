@@ -33,9 +33,40 @@ TEMPLATE = ROOT / "config" / "opencode.template.json"
 results = []
 
 
-def check(name, ok, detail=""):
+def check(name, ok, detail="", context=None):
     results.append((name, ok))
     print(f"{'PASS' if ok else 'FAIL'}  {name}  {detail}".rstrip())
+    if not ok and context:
+        print(f"      {context}")
+
+
+def tail(text, n=8):
+    """Last meaningful lines of captured output, for failure diagnostics only."""
+    lines = [l for l in (text or "").replace("\r", "").splitlines() if l.strip()]
+    return (" | ".join(lines[-n:]) or "(empty)")[:800]
+
+
+def proc_context(proc, cmd):
+    return f"cmd={cmd} rc={proc.returncode} stdout={tail(proc.stdout)} stderr={tail(proc.stderr)}"
+
+
+_SHIM_DIR = None
+
+
+def opencode_shim():
+    """Directory with a stub `opencode` so the suite never depends on a real CLI install.
+
+    bootstrap.ps1 requires the CLI to be discoverable even with -SkipDependencies; these
+    tests exercise installer mechanics, not the CLI. The double keeps the suite hermetic on
+    CI runners (which have no opencode) without changing production behavior.
+    """
+    global _SHIM_DIR
+    if _SHIM_DIR is None:
+        _SHIM_DIR = Path(tempfile.mkdtemp(prefix="opencode-shim-"))
+        ( _SHIM_DIR / "opencode.cmd").write_text(
+            "@echo off\r\nif \"%1\"==\"--version\" (echo 2.0.0-test& exit /b 0)\r\nexit /b 0\r\n",
+            encoding="ascii")
+    return _SHIM_DIR
 
 
 def powershell_exe():
@@ -52,6 +83,8 @@ def powershell(*args, env_extra=None):
         [str(pshome / "Modules")] + [p for p in os.environ.get("PSModulePath", "").split(os.pathsep) if p])
     if env_extra:
         env.update(env_extra)
+    if "PATH" not in (env_extra or {}):
+        env["PATH"] = str(opencode_shim()) + os.pathsep + env.get("PATH", "")
     return subprocess.run([exe, "-NoProfile", "-ExecutionPolicy", "Bypass", *args],
                           capture_output=True, text=True, encoding="utf-8", errors="replace",
                           cwd=ROOT, timeout=180, env=env)
@@ -159,7 +192,8 @@ def test_live_write_protection(base):
     # no file may be added or changed by the dry run.
     check("dry-run allowed on live profile and modifies no files",
           dry.returncode == 0 and tree_hashes(target) == before,
-          f"rc={dry.returncode} files_unchanged={tree_hashes(target) == before}")
+          f"rc={dry.returncode} files_unchanged={tree_hashes(target) == before}",
+          context=proc_context(dry, "bootstrap.ps1 -SkipDependencies -DryRun (fake live profile)"))
     maint = powershell("-File", "scripts\\maintenance.ps1", "-Action", "update",
                        "-Target", str(target), env_extra=env)
     check("maintenance live write refused without -Live", maint.returncode != 0)
@@ -174,7 +208,8 @@ def test_dryrun_no_writes(base):
     r = powershell("-File", "scripts\\bootstrap.ps1", "-Target", str(target),
                    "-SkipDependencies", "-DryRun")
     check("dry-run leaves an existing target byte-identical",
-          r.returncode == 0 and tree_hashes(target) == before)
+          r.returncode == 0 and tree_hashes(target) == before,
+          context=proc_context(r, "bootstrap.ps1 -SkipDependencies -DryRun"))
 
 
 def test_junction_not_followed(base):
@@ -268,7 +303,8 @@ def test_rollback_restores_config(base):
     check("rollback restores merged config to its pre-install bytes",
           inst.returncode == 0 and merged.get("default_agent") == "factory-director"
           and rb.returncode == 0 and restored_hash == seed_hash,
-          f"install={inst.returncode} rollback={rb.returncode} restored={restored_hash == seed_hash}")
+          f"install={inst.returncode} rollback={rb.returncode} restored={restored_hash == seed_hash}",
+          context=proc_context(inst, "bootstrap.ps1 install") + " || " + proc_context(rb, "rollback.py"))
 
 
 def test_rollback_keeps_edited_config(base):
@@ -286,7 +322,13 @@ def test_rollback_keeps_edited_config(base):
     check("rollback keeps config edited after install and reports the recovery copy",
           inst.returncode == 0 and rb.returncode == 1 and after.get("userEditAfterInstall") is True
           and "recovery copy" in (rb.stdout + rb.stderr),
-          f"install={inst.returncode} rollback={rb.returncode}")
+          f"install={inst.returncode} rollback={rb.returncode}",
+          context=proc_context(inst, "bootstrap.ps1 install") + " || " + proc_context(rb, "rollback.py"))
+
+
+def load_jsonc(text):
+    """Parse JSONC with the same line-comment rule as scripts/merge-template.py."""
+    return json.loads("\n".join(l for l in text.splitlines() if not l.strip().startswith("//")))
 
 
 def test_jsonc_only_bootstrap_merges(base):
@@ -295,12 +337,17 @@ def test_jsonc_only_bootstrap_merges(base):
     target.mkdir(parents=True)
     (target / "opencode.jsonc").write_text('{\n  // keep me\n  "keep": 3\n}\n', encoding="utf-8")
     r = powershell("-File", "scripts\\bootstrap.ps1", "-Target", str(target), "-SkipDependencies")
-    merged = json.loads((target / "opencode.jsonc").read_text(encoding="utf-8"))
-    backups = list((target / ".factory-backup").glob("pre-jsonc-merge-*/*"))
-    check("JSONC-only profile merges with a backup",
+    raw = (target / "opencode.jsonc").read_text(encoding="utf-8")
+    merged = load_jsonc(raw)
+    backups = [p for p in (target / ".factory-backup").glob("pre-jsonc-merge-*/*") if p.is_file()]
+    comment_in_backup = any("keep me" in p.read_text(encoding="utf-8", errors="replace") for p in backups)
+    check("JSONC-only profile merges with a backup (comments handled, user + factory keys)",
           r.returncode == 0 and merged.get("keep") == 3
           and merged.get("default_agent") == "factory-director" and bool(backups),
-          f"rc={r.returncode} backups={len(backups)}")
+          f"rc={r.returncode} backups={len(backups)} keep={merged.get('keep')} default={merged.get('default_agent')}",
+          context=proc_context(r, "bootstrap.ps1 -SkipDependencies (JSONC-only target)"))
+    check("JSONC pre-merge comments preserved in the backup", comment_in_backup,
+          f"comment_in_backup={comment_in_backup}")
 
 
 def test_strict_doctor_rolls_back(base):
@@ -395,7 +442,8 @@ def test_rollback_fresh_install_removes_config(base):
     check("rollback of a fresh install removes the installer-created config",
           inst.returncode == 0 and created and rb.returncode == 0
           and not (target / "opencode.json").exists(),
-          f"install={inst.returncode} rollback={rb.returncode} removed={not (target / 'opencode.json').exists()}")
+          f"install={inst.returncode} rollback={rb.returncode} removed={not (target / 'opencode.json').exists()}",
+          context=proc_context(inst, "bootstrap.ps1 install") + " || " + proc_context(rb, "rollback.py"))
 
 
 def test_bootstrap_transaction(base):
@@ -413,33 +461,49 @@ def test_bootstrap_transaction(base):
           f"rc={r.returncode} tree_restored={after == before} no_v19={no_v19}")
 
 
+TESTS = [
+    test_merge_idempotent,
+    test_merge_template_refuses_model,
+    test_restore_excludes_manifest,
+    test_nested_backup_terminates,
+    test_live_write_protection,
+    test_dryrun_no_writes,
+    test_junction_not_followed,
+    test_jsonc_merge,
+    test_retention,
+    test_failure_injection,
+    test_bootstrap_transaction,
+    test_rollback_restores_config,
+    test_rollback_keeps_edited_config,
+    test_rollback_fresh_install_removes_config,
+    test_jsonc_only_bootstrap_merges,
+    test_strict_doctor_rolls_back,
+    test_strict_doctor_rolls_back_jsonc,
+    test_existing_profile_doctor_ok,
+    test_dependency_failure_is_clean,
+]
+
+
 def main():
     base = Path(tempfile.mkdtemp(prefix="portable-regress-"))
     try:
-        test_merge_idempotent(base)
-        test_merge_template_refuses_model(base)
-        test_restore_excludes_manifest(base)
-        test_nested_backup_terminates(base)
-        test_live_write_protection(base)
-        test_dryrun_no_writes(base)
-        test_junction_not_followed(base)
-        test_jsonc_merge(base)
-        test_retention(base)
-        test_failure_injection(base)
-        test_bootstrap_transaction(base)
-        test_rollback_restores_config(base)
-        test_rollback_keeps_edited_config(base)
-        test_rollback_fresh_install_removes_config(base)
-        test_jsonc_only_bootstrap_merges(base)
-        test_strict_doctor_rolls_back(base)
-        test_strict_doctor_rolls_back_jsonc(base)
-        test_existing_profile_doctor_ok(base)
-        test_dependency_failure_is_clean(base)
+        for test in TESTS:
+            try:
+                test(base)
+            except Exception as exc:  # one crash must not hide the remaining checks
+                check(f"{test.__name__}: crashed", False, f"{type(exc).__name__}: {exc}")
     finally:
         shutil.rmtree(base, ignore_errors=True)
+        if _SHIM_DIR is not None:
+            shutil.rmtree(_SHIM_DIR, ignore_errors=True)
     passed = sum(1 for _, ok in results if ok)
+    failed = [name for name, ok in results if not ok]
     print(f"summary: {passed}/{len(results)} regressions passed")
-    return 0 if passed == len(results) else 1
+    if failed:
+        print("failed checks:")
+        for name in failed:
+            print(f"  - {name}")
+    return 0 if not failed else 1
 
 
 if __name__ == "__main__":
