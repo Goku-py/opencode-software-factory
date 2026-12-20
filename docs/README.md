@@ -21,6 +21,7 @@ superseded snapshots are deliberately kept outside this repository.
 | [overview](architecture/overview.md) | What the factory is, runtime backstops, layout |
 | [agents](architecture/agent-capabilities.md) | The 15-agent roster: responsibilities, skills, tools, boundaries |
 | [orchestration](architecture/orchestration.md) | Why factory-director is the sole primary |
+| [v20](architecture/v20.md) | V20 delegation contract: root cause, mapping, ten-card decisions, run evidence, install/rollback |
 | [routing](architecture/routing.md) | Agent → skill → MCP routing |
 | [autonomy levels](architecture/autonomy-levels.md) | L0-L4 trust ladder |
 | [decisions](architecture/decisions.md) | Architecture decisions |

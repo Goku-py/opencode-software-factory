@@ -1,18 +1,20 @@
 #!/usr/bin/env python3
-"""DOCTOR: diagnose an installed V19 target config dir (read-only).
+"""DOCTOR: diagnose an installed V20 target config dir (read-only).
 
 Usage: python scripts/doctor.py [--target <config-dir>] [--profile clean|merge]
                                 [--phase pre-retirement|post-retirement]
                                 [--baseline <baseline-manifest.json>]
-Default profile: clean (a clean V19-installed target).
-Merge profile (Phase 12): expected health for a merged V18+V19 target. The optional baseline
+Default profile: clean (a clean V20-installed target).
+Merge profile (Phase 12): expected health for a merged V18+V19+V20 target. The optional baseline
 manifest is the scripts/backup-config.py manifest (files -> SHA-256) optionally enriched with
 "meta": {"mcp_sha256": <canonical JSON sha256 of the mcp block>, "plugins": [...], "permission": {...}}.
-Clean-profile checks: opencode binary+version range, all 15 V19 agent files present
-(extras from a user profile are INFO, not failures), V19 primary uniqueness, 8 repo skills
-present (inherited extras are INFO), factory-runtime plugin syntax, target config parse,
-model/variant keys in V19 agent files (a model in the user config is the user's selection and
-is INFO), default_agent, secret-shaped strings in target config. Exit 1 if any FAIL.
+Clean-profile checks: opencode binary+version range, the installed configuration version detected
+from the agent inventory (a V19 inventory FAILS even when all 15 agent names are present), all 15
+V20 agent files present with the V20 content markers (extras from a user profile are INFO, not
+failures), V20 primary uniqueness, 8 repo skills present (inherited extras are INFO), factory-runtime
+plugin syntax, target config parse, model/variant keys in V20 agent files (a model in the user config
+is the user's selection and is INFO), default_agent, secret-shaped strings in target config.
+Exit 1 if any FAIL.
 """
 import json, os, re, shutil, subprocess, sys, tempfile
 from pathlib import Path
@@ -41,20 +43,20 @@ def canonical_sha(obj):
 
 SECRET_RE = re.compile(r"(sk-[A-Za-z0-9]{16,}|ghp_[A-Za-z0-9]{16,}|AKIA[0-9A-Z]{16}|Bearer\s+[A-Za-z0-9._-]{16,}|(?:api[_-]?key|secret|password|token|cookie|credential)\s*[:=]\s*[^\s\"',}]{8,})", re.I)
 
-V19_AGENTS = []
-V19_SKILLS = []
+REQUIRED_AGENTS = []
+REQUIRED_SKILLS = []
 _agents_dir = ROOT / ".opencode" / "agents"
 _skills_dir = ROOT / ".opencode" / "skills"
 if _agents_dir.is_dir():
-    V19_AGENTS = sorted(p.stem for p in _agents_dir.glob("*.md"))
+    REQUIRED_AGENTS = sorted(p.stem for p in _agents_dir.glob("*.md"))
 if _skills_dir.is_dir():
-    V19_SKILLS = sorted(p.name for p in _skills_dir.iterdir() if p.is_dir())
+    REQUIRED_SKILLS = sorted(p.name for p in _skills_dir.iterdir() if p.is_dir())
 # Prefer the validated manifests over the shipped payload: a truncated payload must not
-# make doctor expect fewer components than the V19 contract requires.
+# make doctor expect fewer components than the V20 contract requires.
 _routing = ROOT / "config" / "agent-routing.json"
 if _routing.is_file():
     try:
-        V19_AGENTS = sorted(json.loads(_routing.read_text(encoding="utf-8"))["agents"])
+        REQUIRED_AGENTS = sorted(json.loads(_routing.read_text(encoding="utf-8"))["agents"])
     except Exception:
         pass
 _inventory = ROOT / "config" / "skills.inventory.json"
@@ -63,7 +65,7 @@ if _inventory.is_file():
         _rows = json.loads(_inventory.read_text(encoding="utf-8"))["skills"]
         _core = sorted(s["id"] for s in _rows if s.get("ownership") == "CORE_V19")
         if _core:
-            V19_SKILLS = _core
+            REQUIRED_SKILLS = _core
     except Exception:
         pass
 EXPECTED_UNION = [
@@ -73,6 +75,45 @@ EXPECTED_UNION = [
     ("shell", "git push *", "deny"),
     ("shell", "*deploy*", "ask"),
 ]
+
+# The configuration version this doctor belongs to (repo manifest, not the target's claim).
+CONFIG_VERSION = "unknown"
+_versions = ROOT / "config" / "versions.json"
+if _versions.is_file():
+    try:
+        CONFIG_VERSION = str(json.loads(_versions.read_text(encoding="utf-8")).get("configuration") or "unknown")
+    except Exception:
+        pass
+
+# Content markers that distinguish a V20 agent inventory from a V19 one. Names are
+# identical across versions, so name-only checks are not enough.
+V20_MARKERS = {
+    "factory-director": ["V20 dispatch rules"],
+    "frontend-specialist": ['resource: "src/pages/*"', 'resource: "app/*"'],
+    "backend-specialist": ['resource: "src/api/*"'],
+    "platform-ops": ['resource: "python scripts/verify.py *"'],
+}
+
+def detect_configuration(target):
+    """Return (detected_version, missing_requirement_list) from the installed agent inventory."""
+    agents_dir = target / "agents"
+    if not agents_dir.is_dir():
+        return "none", ["agents/ directory missing"]
+    present = {p.stem for p in agents_dir.glob("*.md")}
+    missing = [f"{a}.md missing" for a in REQUIRED_AGENTS if a not in present]
+    for name, markers in V20_MARKERS.items():
+        f = agents_dir / f"{name}.md"
+        if not f.is_file():
+            continue  # already reported as missing
+        text = f.read_text(encoding="utf-8", errors="replace")
+        missing.extend(f"{name}.md: missing {m!r}" for m in markers if m not in text)
+    if missing:
+        director = agents_dir / "factory-director.md"
+        dtext = director.read_text(encoding="utf-8", errors="replace") if director.is_file() else ""
+        if "V19" in dtext and "V20 dispatch rules" not in dtext:
+            return "V19", missing
+        return "V20-incomplete", missing
+    return "V20", missing
 
 def _run_opencode(args, timeout=60, cwd=None):
     exe = shutil.which("opencode") or "opencode"
@@ -113,24 +154,29 @@ def plugin_syntax_check(plugin):
 def main_clean(target, install_profile="CORE"):
     """Clean-profile diagnosis. An existing user profile is a supported install target,
     so user-owned agents/skills/model are reported as INFO, never as failures: only a
-    missing V19 component or a genuine V19 violation fails."""
+    missing V20 component or a genuine V20 violation fails."""
     opencode_version_check()
-    v19 = set(V19_AGENTS)
+    detected, missing_req = detect_configuration(target)
+    check(f"installed configuration version is {CONFIG_VERSION}", detected == CONFIG_VERSION,
+          f"detected={detected}")
+    check(f"{CONFIG_VERSION} agent requirements present", not missing_req,
+          f"missing={missing_req[:6]}" + (" ..." if len(missing_req) > 6 else ""))
+    required = set(REQUIRED_AGENTS)
     agents = sorted((target / "agents").glob("*.md")) if (target / "agents").is_dir() else []
     present = {a.stem for a in agents}
-    missing_agents = sorted(v19 - present)
-    check(f"{len(V19_AGENTS)} V19 agent files installed", not missing_agents, f"missing={missing_agents}")
-    extras = sorted(present - v19)
+    missing_agents = sorted(required - present)
+    check(f"{len(REQUIRED_AGENTS)} V20 agent files installed", not missing_agents, f"missing={missing_agents}")
+    extras = sorted(present - required)
     if extras:
-        info(f"{len(extras)} extra agent file(s) outside the V19 roster (user-owned, preserved): {extras}")
+        info(f"{len(extras)} extra agent file(s) outside the V20 roster (user-owned, preserved): {extras}")
     primaries = []
     for a in agents:
-        if a.stem not in v19: continue
+        if a.stem not in required: continue
         text = a.read_text(encoding="utf-8", errors="replace")
         fm = text.split("---")[1] if text.startswith("---") else ""
         mm = re.search(r"(?m)^mode:\s*(\S+)", fm)
         if mm and mm.group(1) == "primary": primaries.append(a.name)
-    check("sole V19 primary is factory-director", primaries == ["factory-director.md"], str(primaries))
+    check("sole V20 primary is factory-director", primaries == ["factory-director.md"], str(primaries))
     check("legacy engineering-manager absent", not (target / "agents" / "engineering-manager.md").exists())
     skills = sorted(p.name for p in (target / "skills").iterdir() if p.is_dir()) if (target / "skills").is_dir() else []
     motion = []
@@ -140,7 +186,7 @@ def main_clean(target, install_profile="CORE"):
             motion = [s["id"] for s in json.loads(motion_manifest.read_text(encoding="utf-8"))["skills"]]
         else:
             check("FULL profile requires config/skills.motion.json", False, "manifest missing")
-    expected_skills = sorted(V19_SKILLS + motion)
+    expected_skills = sorted(REQUIRED_SKILLS + motion)
     missing_skills = sorted(set(expected_skills) - set(skills))
     check(f"{len(expected_skills)} repo skills installed ({install_profile})",
           not missing_skills, f"missing={missing_skills}")
@@ -150,9 +196,9 @@ def main_clean(target, install_profile="CORE"):
     plugin = target / "plugins" / "factory-runtime" / "index.js"
     check("factory-runtime plugin present", plugin.is_file())
     plugin_syntax_check(plugin)
-    agent_model_hits = [a.name for a in agents if a.stem in v19 and
+    agent_model_hits = [a.name for a in agents if a.stem in required and
                         re.search(r"(?m)^\s*['\"]?(model|variant)['\"]?\s*:\s*\S", a.read_text(encoding="utf-8", errors="replace"))]
-    check("no model/variant keys in V19 agent files", not agent_model_hits, str(agent_model_hits))
+    check("no model/variant keys in V20 agent files", not agent_model_hits, str(agent_model_hits))
     cfg = None
     for cand in [target / "opencode.jsonc", target / "opencode.json"]:
         if cand.is_file():
@@ -164,7 +210,7 @@ def main_clean(target, install_profile="CORE"):
                 check(f"config parses: {cand.name}", False, repr(e))
             model_hits = sorted(set(re.findall(r'"(model|variant)"\s*:', raw)))
             if model_hits:
-                info(f"model/variant key(s) present in {cand.name} (user selection preserved, not set by V19): {model_hits}")
+                info(f"model/variant key(s) present in {cand.name} (user selection preserved, not set by V20): {model_hits}")
             else:
                 check("no model/variant keys in installed config", True)
             hit = SECRET_RE.search(raw)
@@ -186,7 +232,7 @@ def _runtime_agents(target):
             if m: cfgpath = m.group(1).strip()
         if not cfgpath or Path(cfgpath).resolve() != Path(target).resolve():
             return None, f"config path ({cfgpath}) != target; run with isolated HOME/USERPROFILE/XDG_CONFIG_HOME"
-        tmpdir = tempfile.mkdtemp(prefix="v19-doctor-")
+        tmpdir = tempfile.mkdtemp(prefix="v20-doctor-")
         try:
             ag = _run_opencode(["--standalone", "debug", "agents"], timeout=120, cwd=tmpdir)
             out = ag.stdout.strip()
@@ -228,17 +274,17 @@ def main_merge(target, phase, baseline_path):
     agents_dir = target / "agents"
     agent_md = sorted(p.name for p in agents_dir.glob("*.md")) if agents_dir.is_dir() else []
     agent_stems = {n[:-3] for n in agent_md}
-    missing_v19 = [a for a in V19_AGENTS if a not in agent_stems]
-    check(f"all {len(V19_AGENTS)} V19 agent files present", not missing_v19, f"missing={missing_v19}")
+    missing_v20 = [a for a in REQUIRED_AGENTS if a not in agent_stems]
+    check(f"all {len(REQUIRED_AGENTS)} V20 agent files present", not missing_v20, f"missing={missing_v20}")
     baseline_agent_md = [rel for rel in baseline_files if re.fullmatch(r"agents/[^/]+\.md", rel.replace("\\", "/"))]
     if baseline:
         # Stage 1 collision moves one V18 performance-engineer.md out of agents/ before install;
         # post-retirement also moves engineering-manager.md out of agents/.
         moved = 2 if phase == "post-retirement" else 1
-        expected_total = len(baseline_agent_md) - moved + len(V19_AGENTS)
-        check(f"agents/*.md total == baseline({len(baseline_agent_md)})-{moved}+{len(V19_AGENTS)} == {expected_total}", len(agent_md) == expected_total, f"found={len(agent_md)}")
+        expected_total = len(baseline_agent_md) - moved + len(REQUIRED_AGENTS)
+        check(f"agents/*.md total == baseline({len(baseline_agent_md)})-{moved}+{len(REQUIRED_AGENTS)} == {expected_total}", len(agent_md) == expected_total, f"found={len(agent_md)}")
     else:
-        check(f"agents/*.md total >= {len(V19_AGENTS)}", len(agent_md) >= len(V19_AGENTS), f"found={len(agent_md)}")
+        check(f"agents/*.md total >= {len(REQUIRED_AGENTS)}", len(agent_md) >= len(REQUIRED_AGENTS), f"found={len(agent_md)}")
     em = agents_dir / "engineering-manager.md"
     if phase == "pre-retirement":
         check("legacy engineering-manager present (pre-retirement)", em.is_file())
@@ -249,35 +295,35 @@ def main_merge(target, phase, baseline_path):
             arch = target / "retired" / "engineering-manager.md"
             check("archived engineering-manager hash equals baseline", arch.is_file() and sha(arch) == baseline_files["agents/engineering-manager.md"])
     primaries = []
-    for a in V19_AGENTS:
+    for a in REQUIRED_AGENTS:
         f = agents_dir / (a + ".md")
         if f.is_file():
             txt = f.read_text(encoding="utf-8", errors="replace")
             fm = txt.split("---")[1] if txt.startswith("---") else ""
             mm = re.search(r"(?m)^mode:\s*(\S+)", fm)
             if mm and mm.group(1) == "primary": primaries.append(a + ".md")
-    check("sole V19 primary is factory-director", primaries == ["factory-director.md"], str(primaries))
+    check("sole V20 primary is factory-director", primaries == ["factory-director.md"], str(primaries))
     # collision handling
     retired_perf = target / "retired" / "performance-engineer.v18.md"
     check("V18 performance-engineer archived at retired/performance-engineer.v18.md", retired_perf.is_file())
     active_perf = agents_dir / "performance-engineer.md"
     repo_perf = ROOT / ".opencode" / "agents" / "performance-engineer.md"
     if repo_perf.is_file():
-        check("active performance-engineer.md equals V19 repo file", active_perf.is_file() and sha(active_perf) == sha(repo_perf))
+        check("active performance-engineer.md equals V20 repo file", active_perf.is_file() and sha(active_perf) == sha(repo_perf))
     if baseline and "agents/performance-engineer.md" in baseline_files:
         check("archived performance-engineer.v18 hash equals baseline", retired_perf.is_file() and sha(retired_perf) == baseline_files["agents/performance-engineer.md"])
 
     # --- skills ---
     skills_dir = target / "skills"
     skill_names = sorted(p.name for p in skills_dir.iterdir() if p.is_dir()) if skills_dir.is_dir() else []
-    missing_sk = [s for s in V19_SKILLS if s not in skill_names]
-    check(f"all {len(V19_SKILLS)} V19 skills present", not missing_sk, f"missing={missing_sk}")
+    missing_sk = [s for s in REQUIRED_SKILLS if s not in skill_names]
+    check(f"all {len(REQUIRED_SKILLS)} V20 skills present", not missing_sk, f"missing={missing_sk}")
     baseline_skills = sorted({rel.replace("\\", "/").split("/")[1] for rel in baseline_files if rel.replace("\\", "/").startswith("skills/") and rel.replace("\\", "/").count("/") >= 2})
-    collided = sorted(set(baseline_skills) & set(V19_SKILLS))
-    check("no V19 skill name collides with baseline skills", not collided, str(collided))
+    collided = sorted(set(baseline_skills) & set(REQUIRED_SKILLS))
+    check("no V20 skill name collides with baseline skills", not collided, str(collided))
     if baseline:
-        extra = sorted(set(skill_names) - set(baseline_skills) - set(V19_SKILLS))
-        check(f"skills/ dirs == baseline({len(baseline_skills)}) + {len(V19_SKILLS)}", len(skill_names) == len(baseline_skills) + len(V19_SKILLS), f"found={len(skill_names)} extra={extra[:5]}")
+        extra = sorted(set(skill_names) - set(baseline_skills) - set(REQUIRED_SKILLS))
+        check(f"skills/ dirs == baseline({len(baseline_skills)}) + {len(REQUIRED_SKILLS)}", len(skill_names) == len(baseline_skills) + len(REQUIRED_SKILLS), f"found={len(skill_names)} extra={extra[:5]}")
 
     # --- plugin ---
     plugin = target / "plugins" / "factory-runtime" / "index.js"
@@ -310,7 +356,7 @@ def main_merge(target, phase, baseline_path):
         return found
     hits = key_hits(cfg)
     if hits:
-        info(f"model/variant key(s) in merged config are the user's preserved selection, not a V19 set: {sorted(set(hits))}")
+        info(f"model/variant key(s) in merged config are the user's preserved selection, not a V20 set: {sorted(set(hits))}")
     else:
         check("no model/variant keys at any depth", True)
 
@@ -375,10 +421,10 @@ def main_merge(target, phase, baseline_path):
     # --- runtime discovery (isolated only) ---
     names, mode = _runtime_agents(target)
     if names is None:
-        check("runtime discovery finds all 15 V19 agents", False, f"NOT_TESTED: {mode}")
+        check("runtime discovery finds all 15 V20 agents", False, f"NOT_TESTED: {mode}")
     else:
-        missing = [a for a in V19_AGENTS if a not in names]
-        check("runtime discovery finds all 15 V19 agents", not missing, f"missing={missing}")
+        missing = [a for a in REQUIRED_AGENTS if a not in names]
+        check("runtime discovery finds all 15 V20 agents", not missing, f"missing={missing}")
         if phase == "pre-retirement":
             check("runtime discovery still sees legacy engineering-manager (pre-retirement)", "engineering-manager" in names)
         else:

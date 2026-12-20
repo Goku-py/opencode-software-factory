@@ -24,12 +24,12 @@ Three independent versions are reported by the installer and `doctor.cmd`:
 | System | Current | Source |
 |---|---|---|
 | OpenCode application | detected dynamically (`opencode --version`) | upstream |
-| Custom OpenCode configuration | **V19** | `config/versions.json` |
+| Custom OpenCode configuration | **V20** | `config/versions.json` |
 | Portable installer | **1.0.0** (SemVer) | `config/versions.json` |
 
 Installer fixes never bump the configuration version, and configuration changes never bump the
-installer version. "V19" refers only to the custom configuration - not to OpenCode itself or to
-the installer.
+installer version. "V20" refers only to the custom configuration - not to OpenCode itself or to
+the installer. See [the V20 decision record](docs/architecture/v20.md).
 
 ## Quick start
 

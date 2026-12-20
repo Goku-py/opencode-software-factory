@@ -35,6 +35,13 @@ permissions:
   - action: edit
     resource: "*/fixtures/fullstack-todo/frontend/*"
     effect: deny
+  # V20: never write the frontend owner's project tree.
+  - action: edit
+    resource: "frontend/*"
+    effect: deny
+  - action: edit
+    resource: "*/frontend/*"
+    effect: deny
   - action: edit
     resource: "fixtures/phase4/backend/*"
     effect: allow
@@ -46,6 +53,39 @@ permissions:
     effect: allow
   - action: edit
     resource: "*/fixtures/post-release-app/backend/*"
+    effect: allow
+  # V20: own the project's backend/ tree (not only fixtures), so real project
+  # work can be delegated instead of absorbed by the director.
+  - action: edit
+    resource: "backend/*"
+    effect: allow
+  - action: edit
+    resource: "*/backend/*"
+    effect: allow
+  # V20 single-src layout: the service owner owns its product subtrees.
+  - action: edit
+    resource: "src/api/*"
+    effect: allow
+  - action: edit
+    resource: "*/src/api/*"
+    effect: allow
+  - action: edit
+    resource: "src/server/*"
+    effect: allow
+  - action: edit
+    resource: "*/src/server/*"
+    effect: allow
+  - action: edit
+    resource: "src/services/*"
+    effect: allow
+  - action: edit
+    resource: "*/src/services/*"
+    effect: allow
+  - action: edit
+    resource: "src/db/*"
+    effect: allow
+  - action: edit
+    resource: "*/src/db/*"
     effect: allow
   - action: edit
     resource: "fixtures/post-release-app/frontend/*"

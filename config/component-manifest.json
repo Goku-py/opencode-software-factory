@@ -8,7 +8,7 @@
     "dependencies.json",
     "config/versions.json"
   ],
-  "configuration_version": "V19",
+  "configuration_version": "V20",
   "agents": {
     "total": 15,
     "primary": [

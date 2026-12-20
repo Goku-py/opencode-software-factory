@@ -3,7 +3,7 @@
 ## Versioning
 
 Three independent versions (reported by `install.cmd` and `doctor.cmd`): the OpenCode
-application (detected), the custom configuration (**V19**, `config/versions.json`) and the
+application (detected), the custom configuration (**V20**, `config/versions.json`) and the
 installer (SemVer, `config/versions.json`).
 
 ## Build the distributable package

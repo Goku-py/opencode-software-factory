@@ -7,6 +7,25 @@ metadata:
 
 # Factory Delegation Protocol
 
+## V20 ownership plan (write before implementation)
+
+For every substantial task, create `docs/contracts/<task>-ownership.md`:
+
+```
+| # | Assignment | Owner agent | Workspace / write scope | Expected artifact | Acceptance test | Depends on | Status |
+```
+
+Rules: one owner per change surface; simultaneous writers get disjoint files or worktrees; the shared
+contract (API/data shape) is written by the director before dependent work starts; the ready frontier
+(no unmet dependencies) launches first. "Substantial" is structural: >1 file in a specialist domain,
+a new feature, or an agreement between owners. A dashboard is never FAST.
+
+## V20 delegation record (required in the final report)
+
+For each launched worker: agent name, child session ID returned by the `subagent` tool, task title,
+artifact path read back, and check + exit code. If there is no child session ID, write "no delegation".
+A child's `completed` state is not acceptance: the artifact is inspected by the director first.
+
 1. Classify complexity (trivial/small/substantial), risk, and domain. Trivial → do directly. Substantial/specialist-owned → delegate. (Director permissions: subagent allowlist = all 14 V19 specialists incl. principal-reviewer for verification; specialist fixture trees are edit-denied to the director. Unactivated domains are BLOCKED — the exceptions log never applies to them.)
 2. Establish the shared contract before delegating interdependent work. Put it in the project repo (e.g. `docs/contracts/<name>.md`); reference its path in every delegation prompt.
 3. Build a dependency DAG: task → owner → owned paths → dependencies → acceptance check. Ready frontier = tasks whose dependencies are met. **Dedupe before parallelizing (Trust Ladder):** group issues by root cause (`tests/issue_dedupe.py`); duplicates of one root cause get ONE owner/task carrying all member ids — only distinct root-cause groups are parallel candidates.

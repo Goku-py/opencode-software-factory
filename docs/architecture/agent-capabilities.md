@@ -1,5 +1,10 @@
 # V19 Agent Capability & Dependency Manifest (Phase 4 — 15-agent roster)
 
+> **V20 amendment (2026-12-20):** delegation contract hardened; the director is edit-denied on
+> project `frontend/`, `backend/`, `src/` and `styles/` trees, which `frontend-specialist`/
+> `backend-specialist` now own by subtree, and the director shell is deny-by-default with exact
+> read-only allows. See [v20](v20.md). The rest of this document describes the retained roster.
+
 > **2026-12-19 amendments:** motion/design skill grants were synchronized from the approved
 > global profile (frontend 8, creative 8, qa 4, principal-reviewer 1, performance 2), and the MCP
 > set is now seven (context7, github, supermemory, markitdown, playwright, firecrawl, codegraph):
@@ -63,16 +68,16 @@ project the factory works in - this installer repository itself ships no fixture
 
 | Agent | Edit-owned trees | Shell allows | MCP/web |
 |---|---|---|---|
-| factory-director (primary) | repo-wide except specialist fixture trees `fixtures/fullstack-todo/{frontend,backend}` + `fixtures/phase4/*` (edit deny + shell tree-ref deny, fwd+backslash); department trees (ml/, data/, …) procedural | default (deny: push, nested run) | subagent allowlist: all 14 specialists |
-| frontend-specialist | fixtures/fullstack-todo/frontend/, fixtures/phase4/frontend/ | `node --check *` | none allowlisted |
-| backend-specialist | fixtures/fullstack-todo/backend/, fixtures/phase4/backend/ | `node --check *` | none allowlisted |
+| factory-director (primary) | repo-wide except worker trees: project `frontend/`, `backend/`, `src/`, `styles/` (V20) and `fixtures/fullstack-todo/{frontend,backend}` + `fixtures/phase4/*` (edit deny + shell tree-ref deny, fwd+backslash); department trees (ml/, data/, …) procedural | default (deny: push, nested run; V20 exact read-only allowlist) | subagent allowlist: all 14 specialists |
+| frontend-specialist | `frontend/`, `src/pages/`, `src/components/`, `src/data/`, `src/styles*` (project trees, V20; `backend/` denied), fixtures/fullstack-todo/frontend/, fixtures/phase4/frontend/ | `node --check *` | none allowlisted |
+| backend-specialist | `backend/`, `src/api/`, `src/server/`, `src/services/`, `src/db/` (project trees, V20; `frontend/` denied), fixtures/fullstack-todo/backend/, fixtures/phase4/backend/ | `node --check *` | none allowlisted |
 | principal-reviewer | — (read-only) | none | none |
 | chief-architect | docs/architecture/, fixtures/phase4/architecture/ | none | none |
 | research-scientist | research/, fixtures/phase4/research/ | none | webfetch, websearch |
 | qa-lead | tests/, fixtures/phase4/qa/ | `node --check *` only (script execution removed H1; director runs suites) | none allowlisted |
 | creative-director | design/, fixtures/phase4/design/ | `node --check *` | none allowlisted (design MCPs would require a permission change first) |
 | security-officer | security/, fixtures/phase4/security/ | none | none |
-| platform-ops | infra/, .github/workflows/, fixtures/phase4/infra/ | `python scripts/validate.py *` | none allowlisted (cloud CLIs would require a permission change first) |
+| platform-ops | infra/, .github/workflows/, fixtures/phase4/infra/ | `python scripts/validate.py *`, `python scripts/verify.py *` | none allowlisted (cloud CLIs would require a permission change first) |
 | performance-engineer | perf/, fixtures/phase4/perf/ | `node --check *` only (benchmark execution by director, H1) | none |
 | ml-scientist | ml/, fixtures/phase4/ml/ | none (experiment execution by director, H1) | external data only per explicit task |
 | ai-systems-architect | ai/, fixtures/phase4/ai/ | `node --check *` only (execution by director, H1) | AI services only per explicit authorized task |

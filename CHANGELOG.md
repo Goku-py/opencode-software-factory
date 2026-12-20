@@ -1,4 +1,57 @@
-# Changelog - OpenCode Software Factory V19
+# Changelog - OpenCode Software Factory V20
+
+## V20 delegation contract (2026-12-20)
+
+Root cause of the V19 absorption failure (measured from the local Timex dashboard session: the
+director made 169 file writes vs 58 by its frontend children, and its exceptions log admitted
+direct fixes because specialists could not write the project tree):
+
+- `factory-director`: added the V20 dispatch rules - ownership plan before implementation,
+  structural definition of "substantial", no self-approved exceptions, delegation proof via child
+  session IDs, one accountable dispatch path per run, a negative permission test, disjoint
+  writers, and a failed-worker protocol. Added edit denies for project `frontend/` and `backend/`
+  trees so the director cannot absorb worker-owned implementation.
+- `frontend-specialist` / `backend-specialist`: own project `frontend/` / `backend/` trees in
+  addition to fixtures, so real project work can be delegated.
+- `factory-delegation` skill: V20 ownership-plan and delegation-record formats.
+- Docs: `docs/architecture/v20.md` (root cause, mapping, ten-card decision table, run evidence,
+  install/rollback, residual risks); contracts in `docs/contracts/`.
+- `scripts/validate.py`: exact permission sets updated for the new scopes, plus two release gates:
+  single-`src/` ownership (director denies + each worker's required subtrees) and the write-route
+  contract (shell deny-by-default, exact read-only allows only, no wildcard allow).
+
+### Follow-up: single-src ownership and write-route closure (2026-12-20)
+
+- Director edit-denied on `src/*`, `*/src/*`, `styles/*`, `*/styles/*` in addition to
+  `frontend/`, `backend/`.
+- `frontend-specialist` owns `src/pages/`, `src/components/`, `src/data/`, `src/styles*`;
+  `backend-specialist` owns `src/api/`, `src/server/`, `src/services/`, `src/db/`; cross-tree denies.
+- Director shell is deny-by-default with eight exact read-only allows (`git status|diff|log|show|
+  branch`, `git worktree list`, `opencode debug agents`, `python scripts/validate.py`); no wildcard
+  allow remains. Runtime write attempts through edit, shell (direct/chained/redirect/python/node),
+  and Code Mode `execute` were refused; the plugin route was inspected as log-only.
+- Timex-shaped single-`src/` fixture built by the frontend owner and verified by QA (12 rows,
+  3 KPI cards, `$9,640`, 6 active); 375px measurement and console NOT_TESTED.
+- Ten pictured roles mapped to the 15 retained agents (no renames claimed).
+
+### Follow-up 3: live-install archive collision + doctor version gate (2026-12-20)
+
+- Root cause: `bootstrap.ps1` assumed any `agents/performance-engineer.md` differing from the repo version was V18. The live file was a prior V19 revision (`60f8240c…a61d`) while `retired/performance-engineer.v18.md` already held the true V18 (`17360e2f…8bd3`), so the fixed-name archive check threw.
+- Fix: the existing V18 archive is never overwritten; differing live content is preserved as `retired/performance-engineer.pre-v20.<sha256>.md` with provenance in `retired/ARCHIVE_PROVENANCE.md`, and the live file is left for `install.py`'s verified rollback backup. Idempotent; a hash-named collision with different content is a hard error.
+- Doctor now detects the installed configuration version from agent content markers and fails a V19 inventory even when all 15 names are present, reporting missing V20 requirements.
+- Regression suite extended (2 tests, 7 checks). Authorized worker `ses_d6d4d5deeffeca8aB2ZAjY3tQ4`: `verify.py` 5/5 gates, portable toolkit 31/31, validate ALL CHECKS PASSED.
+- Live profile untouched; resume with `.\install.cmd -Live`.
+
+### Follow-up 2: Next.js layout, validator route, post-lockdown suite (2026-12-20)
+
+- Director edit-denied on `app/*`, `components/*`, `lib/*`; `frontend-specialist` owns them.
+- The director could edit `scripts/validate.py` and run the formerly allowed
+  `python scripts/validate.py`, writing an implementation file transitorily. Demonstrated with a
+  temporary probe (written to `src/pages/TRANSITIVE_PROBE.txt`, then the probe was removed), and
+  closed by removing that command from the director's shell allowlist. Workers/CI keep the gate
+  (`platform-ops`: `python scripts/validate.py *`, `python scripts/verify.py *`).
+- `python scripts/verify.py` is run on the final post-lockdown configuration by `platform-ops`;
+  its result is recorded in `evidence/v20-dashboard/follow-up-2-evidence.md`.
 
 ## Installer repository finalization (2026-12-19)
 

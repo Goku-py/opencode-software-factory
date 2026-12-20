@@ -1,5 +1,10 @@
 # V19 Agent-Skill-MCP Routing (2026-12-19)
 
+> **V20 amendment (2026-12-20):** `frontend-specialist` now also owns `src/pages`, `src/components`,
+> `src/data`, `src/styles*` and `frontend/` trees; `backend-specialist` owns `src/api`, `src/server`,
+> `src/services`, `src/db` and `backend/` trees; the director is edit-denied there and its shell is
+> deny-by-default with exact read-only allows. See [v20](v20.md).
+
 Derived from the approved agent files: `config/agent-routing.json`
 (`python scripts/export-routing.py --check` → PASS). Exact permission sets are enforced by
 `scripts/validate.py` (ALL CHECKS PASSED). MCP desired set: 7 servers in

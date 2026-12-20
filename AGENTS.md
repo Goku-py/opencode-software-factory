@@ -1,8 +1,9 @@
-# OpenCode Software Factory V19 — repo instructions
+# OpenCode Software Factory V20 — repo instructions
 
 - Primary orchestrator in this repo: `factory-director` (`.opencode/agents/`).
 - Fourteen specialists are defined in `.opencode/agents/` (see `docs/architecture/agent-capabilities.md`). One owner per change surface.
-- Director classifies by complexity/risk, delegates substantial specialist-owned work, integrates and verifies outcomes. Trivial tasks may be done directly.
+- Director classifies by complexity/risk, writes an ownership plan, delegates substantial specialist-owned work **before implementing**, integrates and verifies outcomes. Trivial single-file tasks may be done directly; a dashboard or multi-file feature is never trivial. See `docs/architecture/v20.md`.
+- Substantial direct implementation by the director requires the user's explicit approval recorded in `evidence/DELEGATION_EXCEPTIONS.md`; the director never self-approves.
 - Never overwrite the live global config (`~/.config/opencode`) during development. Installers must back up first and support rollback; test installs go to a sandbox target.
 - Preserve the user's selected model/provider: project config sets no `model` field.
 - Secrets never enter source control, logs, or reports. Redact credential-bearing config keys.

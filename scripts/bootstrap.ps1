@@ -227,25 +227,53 @@ if (Test-Path (Join-Path $Target 'opencode.json')) {
 }
 
 # Name collision: a V18 performance-engineer.md must be archived, never overwritten.
+# The live agents file may instead be a *prior V19 revision* (different from the current
+# repo version). The true V18 archive can already exist with different content, so both
+# distinct contents are preserved:
+#   retired/performance-engineer.v18.md                  (existing archive - never touched)
+#   retired/performance-engineer.pre-v20.<sha256>.md     (deterministic second archive)
 $perfExisting = Join-Path $Target 'agents\performance-engineer.md'
+$preservedPerf = $null
 if (Test-Path $perfExisting) {
   $perfHash = (Get-FileHash $perfExisting -Algorithm SHA256).Hash
   $perfRepo = (Get-FileHash (Join-Path $Root '.opencode\agents\performance-engineer.md') -Algorithm SHA256).Hash
   if ($perfHash -ne $perfRepo) {
     $retiredDir = Join-Path $Target 'retired'
     $archive = Join-Path $retiredDir 'performance-engineer.v18.md'
-    if ((Test-Path $archive) -and ((Get-FileHash $archive -Algorithm SHA256).Hash -ne $perfHash)) {
-      throw 'retired/performance-engineer.v18.md exists with a different hash - resolve manually.'
-    }
-    if (-not $DryRun) {
-      New-Item -ItemType Directory -Force -Path $retiredDir | Out-Null
-      Copy-Item $perfExisting $archive -Force
-      if ((Get-FileHash $archive -Algorithm SHA256).Hash -ne $perfHash) { throw 'archive hash verification failed.' }
-      Remove-Item $perfExisting
-      $archivedPerf = $archive
-      Info "Archived V18 performance-engineer.md -> retired\performance-engineer.v18.md"
+    if (-not (Test-Path $archive)) {
+      # First legacy collision: move the V18 file into the archive (existing behavior).
+      if (-not $DryRun) {
+        New-Item -ItemType Directory -Force -Path $retiredDir | Out-Null
+        Copy-Item $perfExisting $archive
+        if ((Get-FileHash $archive -Algorithm SHA256).Hash -ne $perfHash) { throw 'archive hash verification failed.' }
+        Remove-Item $perfExisting
+        $archivedPerf = $archive
+        Info "Archived V18 performance-engineer.md -> retired\performance-engineer.v18.md"
+      } else {
+        Info 'Would archive existing V18 performance-engineer.md before install.'
+      }
     } else {
-      Info 'Would archive existing V18 performance-engineer.md before install.'
+      # The V18 archive already exists: never overwrite it. Preserve the live content
+      # under a deterministic hash-named copy and leave the live file in place so
+      # install.py's own backup lets an explicit rollback restore it exactly.
+      $existingHash = (Get-FileHash $archive -Algorithm SHA256).Hash
+      if ($existingHash -eq $perfHash) {
+        Info 'performance-engineer.md already preserved at retired\performance-engineer.v18.md (identical hash).'
+      } else {
+        $secondary = Join-Path $retiredDir ("performance-engineer.pre-v20." + $perfHash.ToLowerInvariant() + ".md")
+        if ((Test-Path $secondary) -and ((Get-FileHash $secondary -Algorithm SHA256).Hash -ne $perfHash)) {
+          throw "archive collision: $secondary exists with different content (expected $perfHash)."
+        }
+        if (-not $DryRun) {
+          New-Item -ItemType Directory -Force -Path $retiredDir | Out-Null
+          if (-not (Test-Path $secondary)) { Copy-Item $perfExisting $secondary }
+          if ((Get-FileHash $secondary -Algorithm SHA256).Hash -ne $perfHash) { throw 'secondary archive hash verification failed.' }
+          $preservedPerf = $secondary
+          Info "Preserved prior performance-engineer.md -> retired\$((Split-Path -Leaf $secondary)) (existing V18 archive untouched)"
+        } else {
+          Info 'Would preserve existing performance-engineer.md under a hash-named archive.'
+        }
+      }
     }
   }
 }
@@ -426,6 +454,22 @@ if (-not $DryRun) {
   Step 'Doctor (read-only target diagnosis)'
   & $py.Source (Join-Path $PSScriptRoot 'doctor.py') --target $Target --install-profile $Profile
   Info "doctor exit: $LASTEXITCODE"
+}
+
+# Provenance for a preserved prior performance-engineer.md (idempotent by content hash).
+if ($preservedPerf -and -not $DryRun) {
+  $prov = Join-Path (Split-Path -Parent $preservedPerf) 'ARCHIVE_PROVENANCE.md'
+  $entryHash = $perfHash.ToLowerInvariant()
+  if (-not (Test-Path $prov) -or -not (Select-String -Path $prov -SimpleMatch $entryHash -Quiet)) {
+    $v18 = Join-Path (Split-Path -Parent $preservedPerf) 'performance-engineer.v18.md'
+    $note = if ((Test-Path $v18) -and ((Get-FileHash $v18 -Algorithm SHA256).Hash -ne $perfHash)) {
+      'existing performance-engineer.v18.md preserved with different content'
+    } else {
+      'no conflicting prior archive'
+    }
+    Add-Content -Path $prov -Value ("- {0} | source: agents/performance-engineer.md | sha256: {1} | archived: {2} | {3}" -f (Get-Date -Format o), $entryHash, (Split-Path -Leaf $preservedPerf), $note)
+    Info 'Archive provenance recorded: retired\ARCHIVE_PROVENANCE.md'
+  }
 }
 
 Step 'Summary'

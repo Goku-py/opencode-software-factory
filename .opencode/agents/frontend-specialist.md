@@ -35,6 +35,13 @@ permissions:
   - action: edit
     resource: "*/fixtures/fullstack-todo/backend/*"
     effect: deny
+  # V20: never write the backend owner's project tree.
+  - action: edit
+    resource: "backend/*"
+    effect: deny
+  - action: edit
+    resource: "*/backend/*"
+    effect: deny
   - action: edit
     resource: "fixtures/phase4/frontend/*"
     effect: allow
@@ -52,6 +59,58 @@ permissions:
     effect: allow
   - action: edit
     resource: "*/fixtures/post-release-app/frontend/*"
+    effect: allow
+  # V20: own the project's frontend/ tree (not only fixtures), so real project
+  # work can be delegated instead of absorbed by the director.
+  - action: edit
+    resource: "frontend/*"
+    effect: allow
+  - action: edit
+    resource: "*/frontend/*"
+    effect: allow
+  # V20 single-src layout: the UI owner owns its product subtrees.
+  - action: edit
+    resource: "src/pages/*"
+    effect: allow
+  - action: edit
+    resource: "*/src/pages/*"
+    effect: allow
+  - action: edit
+    resource: "src/components/*"
+    effect: allow
+  - action: edit
+    resource: "*/src/components/*"
+    effect: allow
+  - action: edit
+    resource: "src/data/*"
+    effect: allow
+  - action: edit
+    resource: "*/src/data/*"
+    effect: allow
+  - action: edit
+    resource: "src/styles*"
+    effect: allow
+  - action: edit
+    resource: "*/src/styles*"
+    effect: allow
+  # V20 Next.js layout: app router, shared components, client utilities.
+  - action: edit
+    resource: "app/*"
+    effect: allow
+  - action: edit
+    resource: "*/app/*"
+    effect: allow
+  - action: edit
+    resource: "components/*"
+    effect: allow
+  - action: edit
+    resource: "*/components/*"
+    effect: allow
+  - action: edit
+    resource: "lib/*"
+    effect: allow
+  - action: edit
+    resource: "*/lib/*"
     effect: allow
   - action: edit
     resource: "fixtures/post-release-app/backend/*"

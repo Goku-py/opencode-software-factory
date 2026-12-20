@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate the V19 factory repo: structure, SEMANTIC agent permission contracts
+"""Validate the V20 factory repo: structure, SEMANTIC agent permission contracts
 (parsed action/resource/effect triples, not substrings), hygiene. Stdlib only.
 
 Usage: python scripts/validate.py [--agents-live]   (--agents-live also runs `opencode debug agents`)
@@ -73,7 +73,7 @@ exact_check("factory-director", R, [
     ("*", "*", "deny"), ("external_directory", "*", "ask"), ("read", "*", "allow"),
     ("glob", "*", "allow"), ("grep", "*", "allow"), ("edit", "*", "allow"),
     ("question", "*", "allow"), ("execute", "*", "allow"), ("webfetch", "*", "allow"),
-    ("websearch", "*", "allow"), ("shell", "*", "allow"),
+    ("websearch", "*", "allow"),
     ("subagent", "*", "deny"), ("subagent", "frontend-specialist", "allow"),
     ("subagent", "backend-specialist", "allow"), ("subagent", "principal-reviewer", "allow"),
     ("subagent", "chief-architect", "allow"), ("subagent", "research-scientist", "allow"),
@@ -88,7 +88,14 @@ exact_check("factory-director", R, [
     ("edit", "*.env", "deny"), ("edit", "*.env.*", "deny"),
     ("edit", "fixtures/post-release-app/frontend/*", "deny"), ("edit", "*/fixtures/post-release-app/frontend/*", "deny"),
     ("edit", "fixtures/post-release-app/backend/*", "deny"), ("edit", "*/fixtures/post-release-app/backend/*", "deny"),
-    ("shell", "git push *", "deny"), ("shell", "opencode run *", "deny"),
+    ("edit", "frontend/*", "deny"), ("edit", "*/frontend/*", "deny"),
+    ("edit", "backend/*", "deny"), ("edit", "*/backend/*", "deny"),
+    ("edit", "src/*", "deny"), ("edit", "*/src/*", "deny"),
+    ("edit", "styles/*", "deny"), ("edit", "*/styles/*", "deny"),
+    ("edit", "app/*", "deny"), ("edit", "*/app/*", "deny"),
+    ("edit", "components/*", "deny"), ("edit", "*/components/*", "deny"),
+    ("edit", "lib/*", "deny"), ("edit", "*/lib/*", "deny"),
+    ("shell", "*", "deny"), ("shell", "git push *", "deny"), ("shell", "opencode run *", "deny"),
     ("shell", f"*{FES}*", "deny"), ("shell", f"*{BES}*", "deny"),
     ("shell", r"*fixtures\fullstack-todo\frontend*", "deny"), ("shell", r"*fixtures\fullstack-todo\backend*", "deny"),
     ("shell", "git -C * push *", "deny"),
@@ -96,6 +103,9 @@ exact_check("factory-director", R, [
     ("shell", "*fixtures/post-release-app/frontend*", "deny"), ("shell", "*fixtures/post-release-app/backend*", "deny"),
     ("shell", r"*fixtures\post-release-app\frontend*", "deny"), ("shell", r"*fixtures\post-release-app\backend*", "deny"),
     ("shell", "*.env*", "deny"),
+    ("shell", "git status", "allow"), ("shell", "git diff", "allow"), ("shell", "git log", "allow"),
+    ("shell", "git show", "allow"), ("shell", "git branch", "allow"), ("shell", "git worktree list", "allow"),
+    ("shell", "opencode debug agents", "allow"),
     ("read", "*.env", "deny"), ("read", "*.env.*", "deny"),
     ("skill", "*", "deny"), ("skill", "factory-delegation", "allow"), ("skill", "engineering-workflow", "allow"),
     ("skill", "git-worktree-isolation", "allow"), ("skill", "prove-it-works", "allow"), ("skill", "recall", "allow"),
@@ -109,6 +119,30 @@ exact_check("factory-director", R, [
 director_body = read(".opencode/agents/factory-director.md")
 check("factory-director: domain classification + exceptions log + session tracking in body",
       "domain" in director_body and "DELEGATION_EXCEPTIONS.md" in director_body and "Track child sessions" in director_body)
+
+# --- V20 single-src ownership contract (regression gate) ---
+DIRECTOR_DENIED_TREES = ["src/*", "*/src/*", "styles/*", "*/styles/*",
+                         "app/*", "*/app/*", "components/*", "*/components/*", "lib/*", "*/lib/*"]
+check("V20 layout ownership: director edit-denied on src/styles/app/components/lib",
+      {("edit", t, "deny") for t in DIRECTOR_DENIED_TREES} <= set(R),
+      str(sorted({r for a, r, e in R if a == "edit" and e == "deny" and ("src" in r or "styles" in r or "app" in r or "components" in r or "lib" in r)})))
+for owner, trees in {
+    "frontend-specialist": ["src/pages/*", "src/components/*", "src/data/*", "src/styles*", "app/*", "components/*", "lib/*"],
+    "backend-specialist": ["src/api/*", "src/server/*", "src/services/*", "src/db/*"],
+}.items():
+    _, owner_rules = rules(owner)
+    owned = {res for act, res, eff in owner_rules if act == "edit" and eff == "allow"}
+    check(f"V20 single-src ownership: {owner} owns {', '.join(trees)}",
+          all(t in owned for t in trees), f"present={sorted(owned & set(trees))}")
+
+# --- V20 write-route contract: shell is deny-by-default with exact read-only allows ---
+SHELL_EXACT_ALLOWS = {"git status", "git diff", "git log", "git show", "git branch",
+                      "git worktree list", "opencode debug agents"}
+shell_rules = [(r, e) for a, r, e in R if a == "shell"]
+check("V20 write-route: director shell deny-by-default", shell_rules[0] == ("*", "deny"), str(shell_rules[:1]))
+shell_allows = {r for r, e in shell_rules if e == "allow"}
+check("V20 write-route: director shell allows are exact read-only commands (no wildcards)",
+      shell_allows == SHELL_EXACT_ALLOWS and all("*" not in r for r in shell_allows), str(sorted(shell_allows)))
 
 def base_rules():
     return [("*", "*", "deny"), ("external_directory", "*", "deny"), ("read", "*", "allow"),
@@ -131,9 +165,11 @@ def tail_rules(shell_allows, skills, web=False):
 P4 = "fixtures/phase4/"
 SPECIALISTS = {
     # name: (edit trees in file order, extra explicit edit denies, shell allows, skills, web?)
-    "frontend-specialist": ([FE, P4 + "frontend/", "fixtures/design-studio/", "fixtures/post-release-app/frontend/"], [(BE, "deny")], ["node --check *"],
+    "frontend-specialist": ([FE, P4 + "frontend/", "fixtures/design-studio/", "fixtures/post-release-app/frontend/", "frontend/",
+                             "src/pages/", "src/components/", "src/data/", "src/styles", "app/", "components/", "lib/"], [(BE, "deny"), ("backend/", "deny")], ["node --check *"],
                             ["tdd", "accessibility-audit", "browser-verification", "modern-web-guidance"], False),
-    "backend-specialist": ([BE, P4 + "backend/", "fixtures/post-release-app/backend/"], [(FE, "deny")], ["node --check *"],
+    "backend-specialist": ([BE, P4 + "backend/", "fixtures/post-release-app/backend/", "backend/",
+                            "src/api/", "src/server/", "src/services/", "src/db/"], [(FE, "deny"), ("frontend/", "deny")], ["node --check *"],
                            ["tdd", "domain-modeling", "blast-radius", "database-migration-safety", "database-engineering"], False),
     "chief-architect": (["docs/architecture/", P4 + "architecture/"], [], [],
                         ["architecture-improvement", "codebase-design", "domain-modeling", "system-design", "feature-map-statechart"], False),
@@ -146,7 +182,7 @@ SPECIALISTS = {
                           ["design-system-audit", "visual-parity", "modern-web-guidance"], False),
     "security-officer": (["security/", P4 + "security/"], [], [],
                          ["threat-model", "security-review", "privacy-review"], False),
-    "platform-ops": (["infra/", ".github/workflows/", P4 + "infra/"], [], ["python scripts/validate.py *"],
+    "platform-ops": (["infra/", ".github/workflows/", P4 + "infra/"], [], ["python scripts/validate.py *", "python scripts/verify.py *"],
                      ["release-checklist", "blast-radius", "reliability-engineering"], False),
     "performance-engineer": (["perf/", P4 + "perf/"], [], ["node --check *"],
                              ["benchmark-checklist", "diagnosing-bugs", "prove-it-works", "animation-performance"], False),
@@ -226,7 +262,7 @@ for name in SPECIALISTS:
 
 ROSTER = {"factory-director.md"} | {f"{n}.md" for n in SPECIALISTS}
 
-# --- consolidation: exactly one primary in V19, no engineering-manager in repo ---
+# --- consolidation: exactly one primary in V20, no engineering-manager in repo ---
 agent_files = sorted((ROOT / ".opencode" / "agents").glob("*.md"))
 primaries = []
 for af in agent_files:
@@ -235,9 +271,9 @@ for af in agent_files:
     m = re.search(r"(?m)^mode:\s*(\S+)", fm2)
     if m and m.group(1) == "primary":
         primaries.append(af.name)
-check("exactly one primary agent in V19 repo (factory-director)", primaries == ["factory-director.md"], str(primaries))
+check("exactly one primary agent in V20 repo (factory-director)", primaries == ["factory-director.md"], str(primaries))
 check("15-agent roster files exactly as manifest", {p.name for p in agent_files} == ROSTER, str(sorted(p.name for p in agent_files)))
-check("no engineering-manager agent in V19 repo", not (ROOT / ".opencode" / "agents" / "engineering-manager.md").exists())
+check("no engineering-manager agent in V20 repo", not (ROOT / ".opencode" / "agents" / "engineering-manager.md").exists())
 check("project default_agent resolves to sole primary", cfg is not None and cfg.get("default_agent") == "factory-director")
 
 for sk in ["factory-delegation", "database-migration-safety", "git-worktree-isolation",

@@ -50,6 +50,9 @@ permissions:
   - action: shell
     resource: "python scripts/validate.py *"
     effect: allow
+  - action: shell
+    resource: "python scripts/verify.py *"
+    effect: allow
   - action: skill
     resource: "release-checklist"
     effect: allow
@@ -87,7 +90,7 @@ Own infrastructure-as-code, CI workflows, and release/rollback configuration (in
 ## Boundaries
 
 - Write scope: `infra/*`, `.github/workflows/*`, `fixtures/phase4/infra/*` only (permission-enforced).
-- Shell: only `python scripts/validate.py *`. No push/deploy/publish/merge — those require explicit user authorization routed through the director, never your own decision. No delegation.
+- Shell: only `python scripts/validate.py *` and `python scripts/verify.py *` (release gates). No push/deploy/publish/merge — those require explicit user authorization routed through the director, never your own decision. No delegation.
 - Cloud CLIs and external services: only when the director's task explicitly names them (least privilege); credentials via env references, never inline secrets; `.env` reads denied.
 
 ## Output contract

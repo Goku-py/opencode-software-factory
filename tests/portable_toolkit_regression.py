@@ -14,6 +14,9 @@ Covers:
   10. rollback restores an unmodified merged config to its exact pre-install bytes.
   11. rollback keeps a config edited after install and reports the recovery copy.
   12. rollback of a fresh install removes the installer-created config.
+  13. a differing pre-existing retired performance-engineer archive is preserved (deterministic
+      second archive + provenance), the install is idempotent, and rollback restores the live file.
+  14. doctor rejects a V19 agent inventory for a V20 configuration and passes a complete V20 one.
 
 Run from anywhere: python tests/portable_toolkit_regression.py
 Exit 0 only when every regression passes. Uses only disposable Temp directories.
@@ -461,6 +464,92 @@ def test_bootstrap_transaction(base):
           f"rc={r.returncode} tree_restored={after == before} no_v19={no_v19}")
 
 
+def test_perf_archive_preserved(base):
+    """A differing live performance-engineer.md must not overwrite the existing V18 archive.
+
+    The live file can be a prior V19 revision. Both contents are preserved under
+    deterministic names, a re-run is idempotent, and rollback restores the live file.
+    """
+    target = base / "perf-archive" / ".config" / "opencode"
+    (target / "agents").mkdir(parents=True)
+    (target / "retired").mkdir()
+    backups_before = {p.name for p in (target / ".factory-backup").iterdir() if p.is_dir()} \
+        if (target / ".factory-backup").is_dir() else set()
+    live = target / "agents" / "performance-engineer.md"
+    v18 = target / "retired" / "performance-engineer.v18.md"
+    live_text = "PRIOR-V19-VARIANT-CONTENT\n"
+    v18_text = "TRUE-V18-ARCHIVE-CONTENT\n"
+    live.write_text(live_text, encoding="utf-8")
+    v18.write_text(v18_text, encoding="utf-8")
+    live_hash = hashlib.sha256(live.read_bytes()).hexdigest()
+    secondary = target / "retired" / f"performance-engineer.pre-v20.{live_hash}.md"
+    provenance = target / "retired" / "ARCHIVE_PROVENANCE.md"
+    repo_perf = (ROOT / ".opencode" / "agents" / "performance-engineer.md").read_bytes()
+
+    first = powershell("-File", "scripts\\bootstrap.ps1", "-Target", str(target), "-SkipDependencies")
+    installed = (target / "agents" / "performance-engineer.md")
+    archives1 = {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
+                 for p in (target / "retired").glob("*.md")}
+    check("installer preserves the existing V18 archive and completes V20 install",
+          first.returncode == 0 and v18.read_text(encoding="utf-8") == v18_text
+          and installed.read_bytes() == repo_perf,
+          f"rc={first.returncode} v18_intact={v18.read_text(encoding='utf-8') == v18_text} installed_v20={installed.read_bytes() == repo_perf}",
+          context=proc_context(first, "bootstrap.ps1 install (pre-existing retired file)"))
+    check("differing live file preserved under a deterministic hash-named archive",
+          secondary.is_file() and secondary.read_text(encoding="utf-8") == live_text,
+          f"secondary={secondary.name} exists={secondary.is_file()}")
+    check("archive provenance recorded once",
+          provenance.is_file() and provenance.read_text(encoding="utf-8").count("sha256: " + live_hash) == 1,
+          f"entries={provenance.read_text(encoding='utf-8').count('sha256: ' + live_hash) if provenance.is_file() else 0}")
+
+    second = powershell("-File", "scripts\\bootstrap.ps1", "-Target", str(target), "-SkipDependencies")
+    archives2 = {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
+                 for p in (target / "retired").glob("*.md")}
+    check("re-running installation is idempotent for the archives",
+          second.returncode == 0 and archives2 == archives1,
+          f"rc={second.returncode} unchanged={archives2 == archives1}")
+
+    stamps = sorted({p.name for p in (target / ".factory-backup").iterdir() if p.is_dir()} - backups_before)
+    rb = subprocess.run([sys.executable, str(ROOT / "scripts" / "rollback.py"),
+                         "--target", str(target), "--backup", stamps[0]] if stamps else
+                        [sys.executable, str(ROOT / "scripts" / "rollback.py"), "--target", str(target)],
+                        capture_output=True, text=True)
+    check("rollback restores the prior performance-engineer.md and keeps the V18 archive",
+          rb.returncode == 0 and installed.read_text(encoding="utf-8") == live_text
+          and v18.read_text(encoding="utf-8") == v18_text,
+          f"rollback={rb.returncode} restored={installed.read_text(encoding='utf-8') == live_text} v18_intact={v18.read_text(encoding='utf-8') == v18_text}",
+          context=proc_context(rb, "rollback.py"))
+
+
+def test_doctor_version_detection(base):
+    """A V19 agent inventory must not report a clean V20 install."""
+    if not shutil.which("opencode"):
+        print("SKIP doctor version test: opencode absent (NOT_TESTED)")
+        return
+    target = base / "doctor-version" / ".config" / "opencode"
+    target.mkdir(parents=True)
+    inst = powershell("-File", "scripts\\bootstrap.ps1", "-Target", str(target), "-SkipDependencies")
+    ok = subprocess.run([sys.executable, str(ROOT / "scripts" / "doctor.py"), "--target", str(target)],
+                        capture_output=True, text=True)
+    check("doctor passes a complete V20 install",
+          inst.returncode == 0 and ok.returncode == 0 and "DOCTOR OK" in (ok.stdout + ok.stderr),
+          f"install={inst.returncode} doctor={ok.returncode}",
+          context=proc_context(ok, "doctor.py (complete)"))
+
+    # Same 15 names, V19 director content: the inventory, not the names, must decide.
+    (target / "agents" / "factory-director.md").write_text(
+        "---\ndescription: v19 director\nmode: primary\n---\n"
+        "# factory-director\n\nSole primary agent in V19.\n\n"
+        "domain DELEGATION_EXCEPTIONS.md Track child sessions\n", encoding="utf-8")
+    bad = subprocess.run([sys.executable, str(ROOT / "scripts" / "doctor.py"), "--target", str(target)],
+                         capture_output=True, text=True)
+    out = bad.stdout + bad.stderr
+    check("doctor rejects V19 agent inventory instead of reporting a clean V20 install",
+          bad.returncode != 0 and "detected=V19" in out and "requirements present" in out and "missing" in out,
+          f"doctor={bad.returncode} detected_v19={'detected=V19' in out}",
+          context=tail(out))
+
+
 TESTS = [
     test_merge_idempotent,
     test_merge_template_refuses_model,
@@ -481,6 +570,8 @@ TESTS = [
     test_strict_doctor_rolls_back_jsonc,
     test_existing_profile_doctor_ok,
     test_dependency_failure_is_clean,
+    test_perf_archive_preserved,
+    test_doctor_version_detection,
 ]
 
 

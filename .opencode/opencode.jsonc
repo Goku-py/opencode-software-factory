@@ -1,6 +1,6 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  // V19 project config. No "model" field on purpose: preserve the user's selected model/provider.
+  // V20 project config. No "model" field on purpose: preserve the user's selected model/provider.
   // No "mcp" duplication: inherit the user's global MCP servers.
   "default_agent": "factory-director",
   "permissions": [
