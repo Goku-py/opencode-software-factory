@@ -15,8 +15,8 @@
 | Taste Skill | Audit only, do not install | Requires approval for upstream package execution; contains scripts and a hook | PENDING APPROVAL |
 | AI Templates skills | Audit sample only | Claude Code-origin; per-item license/compat review required | PENDING |
 | PowerShell module-path quirk | Work around in-process | Environment issue, not a repo defect; no system change | FIXED (session-scoped) |
-| Repo VERSION mismatch (0.9.0-rc.2 vs installer 1.0.0) | Report, do not edit | Uncommitted user-owned metadata; no authorization to change | NOTE |
-| Permission enforcement claims | Do not claim runtime enforcement | Only static frontmatter was verified; no negative runtime tests | UNVERIFIED |
+| Repo VERSION mismatch (0.9.0-rc.2 vs installer 1.0.0) | Resolved in V21: VERSION mirrors `config/versions.json` and is validated | The V21 rebuild authorized version management; one authoritative source per version | FIXED |
+| Permission enforcement claims | Structural probes of the documented last-match-wins model; no live per-path write test | Runtime semantics not exercised in CI; claims stay bounded | PARTIALLY VERIFIED |
 
 ## Evidence boundaries
 

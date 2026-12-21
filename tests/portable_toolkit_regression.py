@@ -522,7 +522,7 @@ def test_perf_archive_preserved(base):
 
 
 def test_doctor_version_detection(base):
-    """A V19 agent inventory must not report a clean V20 install."""
+    """A V19/V20 agent inventory must not report a clean V21 install."""
     if not shutil.which("opencode"):
         print("SKIP doctor version test: opencode absent (NOT_TESTED)")
         return
@@ -531,7 +531,7 @@ def test_doctor_version_detection(base):
     inst = powershell("-File", "scripts\\bootstrap.ps1", "-Target", str(target), "-SkipDependencies")
     ok = subprocess.run([sys.executable, str(ROOT / "scripts" / "doctor.py"), "--target", str(target)],
                         capture_output=True, text=True)
-    check("doctor passes a complete V20 install",
+    check("doctor passes a complete V21 install",
           inst.returncode == 0 and ok.returncode == 0 and "DOCTOR OK" in (ok.stdout + ok.stderr),
           f"install={inst.returncode} doctor={ok.returncode}",
           context=proc_context(ok, "doctor.py (complete)"))
@@ -544,7 +544,7 @@ def test_doctor_version_detection(base):
     bad = subprocess.run([sys.executable, str(ROOT / "scripts" / "doctor.py"), "--target", str(target)],
                          capture_output=True, text=True)
     out = bad.stdout + bad.stderr
-    check("doctor rejects V19 agent inventory instead of reporting a clean V20 install",
+    check("doctor rejects V19 agent inventory instead of reporting a clean V21 install",
           bad.returncode != 0 and "detected=V19" in out and "requirements present" in out and "missing" in out,
           f"doctor={bad.returncode} detected_v19={'detected=V19' in out}",
           context=tail(out))

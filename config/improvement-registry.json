@@ -1,0 +1,5 @@
+{
+  "schema": 1,
+  "policy": "Evidence-gated and human-reviewed. No automatic permission expansion, no test weakening, no live-profile edits. Promotion requires --human-approved.",
+  "proposals": []
+}

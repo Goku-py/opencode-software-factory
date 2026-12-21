@@ -2,14 +2,16 @@
 
 ## Versioning
 
-Three independent versions (reported by `install.cmd` and `doctor.cmd`): the OpenCode
-application (detected), the custom configuration (**V20**, `config/versions.json`) and the
-installer (SemVer, `config/versions.json`).
+Four independent versions: the OpenCode application (detected at runtime), the custom
+configuration (**V21**, `config/versions.json`), the installer (SemVer, `config/versions.json`,
+mirrored by the `VERSION` file) and the release artifact
+(`opencode-software-factory-V21-1.0.0`, composed by the packager). Installer fixes never bump
+the configuration version and configuration changes never bump the installer version.
 
 ## Build the distributable package
 
 ```powershell
-python scripts/package_release.py        # -> dist/opencode-software-factory-<version>.tar.gz
+python scripts/package_release.py        # -> dist/opencode-software-factory-<config>-<installer>.tar.gz
 ```
 
 Deterministic (sorted entries, zeroed metadata): two rebuilds are bit-identical. The payload

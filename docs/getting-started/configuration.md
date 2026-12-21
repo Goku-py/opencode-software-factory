@@ -26,9 +26,9 @@ Replace mode (`-Replace`) is the opt-in reset described in [installation](instal
 ## Permissions
 
 Agent permissions are declared per agent in `.opencode/agents/*.md` as ordered
-`action`/`resource`/`effect` triples. The first matching rule wins, with deny precedence for
-multi-resource operations. `scripts/validate.py` enforces the exact expected sets - the
-machine-enforced source of truth is the agent files plus that validator, and
+`action`/`resource`/`effect` triples. OpenCode uses the **last matching rule**, so broad rules
+must come before exceptions (a later `allow` overrides an earlier `deny`). `scripts/validate.py` resolves the rules and probes their effective outcome -
+the machine-enforced source of truth is the agent files plus that validator, and
 [agent capabilities](../architecture/agent-capabilities.md) must match them.
 
 Project-level safe defaults in `.opencode/opencode.jsonc` deny `git push`, ask on deploy and on

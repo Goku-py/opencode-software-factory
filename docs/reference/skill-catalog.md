@@ -1,3 +1,5 @@
+> **V21 update (2026-12-21):** `config/skills.inventory.json` is the machine-readable authority (80 entries: 10 repo-owned CORE skills, 17 pinned motion skills, 53 user-inherited). V21 adds the repo-owned `product-specification` and `project-verification` skills; see [v21](../architecture/v21.md). The V19 audit below is retained as history.
+
 # V19 Canonical Skill Catalog, Source Audit & Deduplication (Phase 5)
 
 Status date: 2026-12-16. Statuses: PLANNED · CREATED (repo-local, unproven) · DISCOVERED (registered/visible to agents) ·

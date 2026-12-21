@@ -1,18 +1,20 @@
 {
-  "schema": 2,
-  "generated": "2026-12-19",
+  "schema": 3,
+  "generated": "2026-12-21",
   "counting_rule": "exactly one primary ownership per skill; capability groups are secondary and may overlap",
   "reference_environment": {
     "global_skills_dir": "~/.config/opencode/skills",
-    "total": 78,
-    "motion_pin": "82d613b20ae1ef6e8c1951232d8f8edabf784f95"
+    "total": 80,
+    "motion_pin": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
+    "repo_owned_total": 10
   },
   "primary_ownership_totals": {
     "CORE_V19": 8,
+    "CORE_V21": 2,
     "FETCHED_THIRD_PARTY": 17,
     "USER_INHERITED": 53
   },
-  "redistribution_rule": "Only CORE_V19 entries are redistributed. FETCHED_THIRD_PARTY and USER_INHERITED entries are not copied until provenance and license are recorded.",
+  "redistribution_rule": "Only CORE_V19 and CORE_V21 entries are redistributed. FETCHED_THIRD_PARTY and USER_INHERITED entries are not copied until provenance and license are recorded.",
   "skills": [
     {
       "id": "a11y-debugging",
@@ -44,8 +46,11 @@
         "design-studio"
       ],
       "authorized_agents": [
-        "creative-director",
-        "frontend-specialist"
+        "accessibility-reviewer",
+        "design-researcher",
+        "design-reviewer",
+        "frontend-engineer",
+        "ui-state-engineer"
       ],
       "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
     },
@@ -64,7 +69,8 @@
         "design-studio"
       ],
       "authorized_agents": [
-        "frontend-specialist"
+        "frontend-engineer",
+        "ui-state-engineer"
       ],
       "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
     },
@@ -133,8 +139,13 @@
       "expected_path": "~/.config/opencode/skills/architecture-improvement",
       "capability_groups": [],
       "authorized_agents": [
-        "ai-systems-architect",
-        "chief-architect"
+        "ai-workflow-engineer",
+        "dependency-reviewer",
+        "domain-analyst",
+        "model-evaluator",
+        "prompt-engineer",
+        "requirements-analyst",
+        "solution-architect"
       ],
       "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
     },
@@ -182,8 +193,10 @@
         "security"
       ],
       "authorized_agents": [
-        "backend-specialist",
-        "platform-ops"
+        "backend-engineer",
+        "observability-engineer",
+        "platform-engineer",
+        "reliability-reviewer"
       ],
       "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
     },
@@ -202,8 +215,11 @@
         "design-studio"
       ],
       "authorized_agents": [
-        "frontend-specialist",
-        "qa-lead"
+        "bug-reproducer",
+        "frontend-engineer",
+        "qa-verifier",
+        "test-engineer",
+        "ui-state-engineer"
       ],
       "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
     },
@@ -221,8 +237,11 @@
         "browser"
       ],
       "authorized_agents": [
-        "frontend-specialist",
-        "qa-lead"
+        "bug-reproducer",
+        "frontend-engineer",
+        "qa-verifier",
+        "test-engineer",
+        "ui-state-engineer"
       ],
       "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
     },
@@ -240,8 +259,12 @@
         "design-studio"
       ],
       "authorized_agents": [
-        "creative-director",
-        "qa-lead"
+        "accessibility-reviewer",
+        "bug-reproducer",
+        "design-researcher",
+        "design-reviewer",
+        "qa-verifier",
+        "test-engineer"
       ],
       "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
     },
@@ -260,7 +283,8 @@
         "design-studio"
       ],
       "authorized_agents": [
-        "frontend-specialist"
+        "frontend-engineer",
+        "ui-state-engineer"
       ],
       "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
     },
@@ -276,7 +300,9 @@
       "expected_path": "~/.config/opencode/skills/code-review",
       "capability_groups": [],
       "authorized_agents": [
-        "principal-reviewer"
+        "code-reviewer",
+        "integration-engineer",
+        "release-reviewer"
       ],
       "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
     },
@@ -292,8 +318,13 @@
       "expected_path": "~/.config/opencode/skills/codebase-design",
       "capability_groups": [],
       "authorized_agents": [
-        "ai-systems-architect",
-        "chief-architect"
+        "ai-workflow-engineer",
+        "dependency-reviewer",
+        "domain-analyst",
+        "model-evaluator",
+        "prompt-engineer",
+        "requirements-analyst",
+        "solution-architect"
       ],
       "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
     },
@@ -309,8 +340,9 @@
       "expected_path": ".opencode/skills/database-engineering",
       "capability_groups": [],
       "authorized_agents": [
-        "backend-specialist",
-        "data-pipeline-engineer"
+        "backend-engineer",
+        "data-engineer",
+        "migration-reviewer"
       ],
       "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
     },
@@ -326,7 +358,7 @@
       "expected_path": ".opencode/skills/database-migration-safety",
       "capability_groups": [],
       "authorized_agents": [
-        "backend-specialist"
+        "backend-engineer"
       ],
       "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
     },
@@ -360,7 +392,9 @@
         "design-studio"
       ],
       "authorized_agents": [
-        "creative-director"
+        "accessibility-reviewer",
+        "design-researcher",
+        "design-reviewer"
       ],
       "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
     },
@@ -378,7 +412,9 @@
         "design-studio"
       ],
       "authorized_agents": [
-        "creative-director"
+        "accessibility-reviewer",
+        "design-researcher",
+        "design-reviewer"
       ],
       "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
     },
@@ -394,8 +430,10 @@
       "expected_path": "~/.config/opencode/skills/diagnosing-bugs",
       "capability_groups": [],
       "authorized_agents": [
+        "bug-reproducer",
         "performance-engineer",
-        "qa-lead"
+        "qa-verifier",
+        "test-engineer"
       ],
       "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
     },
@@ -411,11 +449,15 @@
       "expected_path": "~/.config/opencode/skills/domain-modeling",
       "capability_groups": [],
       "authorized_agents": [
-        "backend-specialist",
-        "chief-architect",
-        "data-pipeline-engineer",
-        "intelligence-analyst",
-        "ml-scientist"
+        "backend-engineer",
+        "data-engineer",
+        "dependency-reviewer",
+        "domain-analyst",
+        "migration-reviewer",
+        "model-evaluator",
+        "requirements-analyst",
+        "run-analyst",
+        "solution-architect"
       ],
       "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
     },
@@ -434,7 +476,9 @@
         "design-studio"
       ],
       "authorized_agents": [
-        "creative-director"
+        "accessibility-reviewer",
+        "design-researcher",
+        "design-reviewer"
       ],
       "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
     },
@@ -484,7 +528,9 @@
         "design-studio"
       ],
       "authorized_agents": [
-        "creative-director"
+        "accessibility-reviewer",
+        "design-researcher",
+        "design-reviewer"
       ],
       "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
     },
@@ -518,8 +564,13 @@
       "expected_path": ".opencode/skills/feature-map-statechart",
       "capability_groups": [],
       "authorized_agents": [
-        "chief-architect",
-        "qa-lead"
+        "bug-reproducer",
+        "dependency-reviewer",
+        "domain-analyst",
+        "qa-verifier",
+        "requirements-analyst",
+        "solution-architect",
+        "test-engineer"
       ],
       "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
     },
@@ -571,7 +622,8 @@
         "design-studio"
       ],
       "authorized_agents": [
-        "frontend-specialist"
+        "frontend-engineer",
+        "ui-state-engineer"
       ],
       "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
     },
@@ -606,7 +658,8 @@
         "design-studio"
       ],
       "authorized_agents": [
-        "frontend-specialist"
+        "frontend-engineer",
+        "ui-state-engineer"
       ],
       "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
     },
@@ -703,7 +756,9 @@
         "design-studio"
       ],
       "authorized_agents": [
-        "creative-director"
+        "accessibility-reviewer",
+        "design-researcher",
+        "design-reviewer"
       ],
       "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
     },
@@ -738,8 +793,11 @@
         "design-studio"
       ],
       "authorized_agents": [
-        "frontend-specialist",
-        "qa-lead"
+        "bug-reproducer",
+        "frontend-engineer",
+        "qa-verifier",
+        "test-engineer",
+        "ui-state-engineer"
       ],
       "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
     },
@@ -806,7 +864,9 @@
         "design-studio"
       ],
       "authorized_agents": [
-        "creative-director"
+        "accessibility-reviewer",
+        "design-researcher",
+        "design-reviewer"
       ],
       "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
     },
@@ -841,8 +901,11 @@
         "design-studio"
       ],
       "authorized_agents": [
-        "creative-director",
-        "frontend-specialist"
+        "accessibility-reviewer",
+        "design-researcher",
+        "design-reviewer",
+        "frontend-engineer",
+        "ui-state-engineer"
       ],
       "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
     },
@@ -874,7 +937,57 @@
         "security"
       ],
       "authorized_agents": [
-        "security-officer"
+        "policy-auditor",
+        "security-reviewer"
+      ],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "product-specification",
+      "ownership": "CORE_V21",
+      "provenance": "VERIFIED_LOCAL",
+      "source": "repo:.opencode/skills/product-specification",
+      "pin": null,
+      "license": "V21 repository",
+      "install_mode": "bundled",
+      "required": true,
+      "expected_path": ".opencode/skills/product-specification",
+      "capability_groups": [
+        "workflow"
+      ],
+      "authorized_agents": [
+        "dependency-reviewer",
+        "domain-analyst",
+        "factory-director",
+        "requirements-analyst",
+        "solution-architect"
+      ],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "project-verification",
+      "ownership": "CORE_V21",
+      "provenance": "VERIFIED_LOCAL",
+      "source": "repo:.opencode/skills/project-verification",
+      "pin": null,
+      "license": "V21 repository",
+      "install_mode": "bundled",
+      "required": true,
+      "expected_path": ".opencode/skills/project-verification",
+      "capability_groups": [
+        "verification"
+      ],
+      "authorized_agents": [
+        "backend-engineer",
+        "bug-reproducer",
+        "factory-director",
+        "frontend-engineer",
+        "observability-engineer",
+        "platform-engineer",
+        "qa-verifier",
+        "reliability-reviewer",
+        "test-engineer",
+        "ui-state-engineer"
       ],
       "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
     },
@@ -890,7 +1003,8 @@
       "expected_path": "~/.config/opencode/skills/prototype",
       "capability_groups": [],
       "authorized_agents": [
-        "frontend-specialist"
+        "frontend-engineer",
+        "ui-state-engineer"
       ],
       "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
     },
@@ -906,9 +1020,11 @@
       "expected_path": "~/.config/opencode/skills/prove-it-works",
       "capability_groups": [],
       "authorized_agents": [
+        "bug-reproducer",
         "factory-director",
         "performance-engineer",
-        "qa-lead"
+        "qa-verifier",
+        "test-engineer"
       ],
       "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
     },
@@ -940,7 +1056,9 @@
       "expected_path": "~/.config/opencode/skills/release-checklist",
       "capability_groups": [],
       "authorized_agents": [
-        "platform-ops"
+        "observability-engineer",
+        "platform-engineer",
+        "reliability-reviewer"
       ],
       "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
     },
@@ -956,7 +1074,9 @@
       "expected_path": ".opencode/skills/reliability-engineering",
       "capability_groups": [],
       "authorized_agents": [
-        "platform-ops"
+        "observability-engineer",
+        "platform-engineer",
+        "reliability-reviewer"
       ],
       "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
     },
@@ -989,7 +1109,7 @@
       "expected_path": "~/.config/opencode/skills/research",
       "capability_groups": [],
       "authorized_agents": [
-        "research-scientist"
+        "research-triager"
       ],
       "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
     },
@@ -1022,8 +1142,12 @@
         "design-studio"
       ],
       "authorized_agents": [
-        "creative-director",
-        "principal-reviewer"
+        "accessibility-reviewer",
+        "code-reviewer",
+        "design-researcher",
+        "design-reviewer",
+        "integration-engineer",
+        "release-reviewer"
       ],
       "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
     },
@@ -1055,8 +1179,11 @@
         "security"
       ],
       "authorized_agents": [
-        "principal-reviewer",
-        "security-officer"
+        "code-reviewer",
+        "integration-engineer",
+        "policy-auditor",
+        "release-reviewer",
+        "security-reviewer"
       ],
       "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
     },
@@ -1104,7 +1231,7 @@
         "security"
       ],
       "authorized_agents": [
-        "research-scientist"
+        "research-triager"
       ],
       "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
     },
@@ -1134,7 +1261,10 @@
       "expected_path": ".opencode/skills/system-design",
       "capability_groups": [],
       "authorized_agents": [
-        "chief-architect"
+        "dependency-reviewer",
+        "domain-analyst",
+        "requirements-analyst",
+        "solution-architect"
       ],
       "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
     },
@@ -1152,11 +1282,15 @@
         "workflow"
       ],
       "authorized_agents": [
-        "backend-specialist",
-        "data-pipeline-engineer",
-        "frontend-specialist",
-        "ml-scientist",
-        "qa-lead"
+        "backend-engineer",
+        "bug-reproducer",
+        "data-engineer",
+        "frontend-engineer",
+        "migration-reviewer",
+        "model-evaluator",
+        "qa-verifier",
+        "test-engineer",
+        "ui-state-engineer"
       ],
       "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
     },
@@ -1172,7 +1306,9 @@
       "expected_path": "~/.config/opencode/skills/test-audit",
       "capability_groups": [],
       "authorized_agents": [
-        "qa-lead"
+        "bug-reproducer",
+        "qa-verifier",
+        "test-engineer"
       ],
       "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
     },
@@ -1190,7 +1326,8 @@
         "security"
       ],
       "authorized_agents": [
-        "security-officer"
+        "policy-auditor",
+        "security-reviewer"
       ],
       "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
     },
@@ -1303,8 +1440,11 @@
         "design-studio"
       ],
       "authorized_agents": [
-        "creative-director",
-        "frontend-specialist"
+        "accessibility-reviewer",
+        "design-researcher",
+        "design-reviewer",
+        "frontend-engineer",
+        "ui-state-engineer"
       ],
       "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
     },

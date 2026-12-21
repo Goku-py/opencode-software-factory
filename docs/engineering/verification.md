@@ -19,7 +19,10 @@ Principle: **observed evidence outranks reported success.** A claim without an i
 ## Gates inventory (executable, in-repo)
 | Gate | Command | Scope |
 |---|---|---|
-| Permission/roster exactness | `python scripts/validate.py --agents-live` | 15 agents exact permission sets, canonical formats, lazy skills, discovery, secret scan |
+| Catalog/roster consistency | `python scripts/generate-agents.py --check` + `python tests/roster_regression.py` | 36 catalog agents, one primary, V20 mapping, generated files, disjoint ownership, routing |
+| Effective permissions | `python scripts/validate.py --agents-live` + `python tests/permission_regression.py` | last-match-wins over the merged global+agent policy, Director read-only, child limits, path equivalence, lazy skills, discovery, secret scan |
+| Dispatch and ownership | `python tests/dispatch_regression.py` | dependency order, concurrency caps, overlapping writers, traversal, bounded retries, evidence gate |
+| Self-improvement | `python tests/improvement_regression.py` | evidence, human review, rollback, rejection of permission expansion and test weakening |
 | Installer/rollback regressions | `python tests/portable_toolkit_regression.py` | merge preservation + idempotence, backup/restore, retention, live-profile guard, dry-run byte-identity, junction refusal, rollback semantics |
 | Fetch-skills | `python tests/fetch_skills_regression.py` | pinned checkout, hash verification, idempotence, tamper conflict, destination refusal (offline) |
 | CLI path gate | `python tests/cli_path_gate_test.py` | isolated OpenCode CLI path form + rejecting mutation |

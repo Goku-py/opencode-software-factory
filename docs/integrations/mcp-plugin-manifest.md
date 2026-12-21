@@ -5,6 +5,10 @@
 > playwright, firecrawl, codegraph. Stitch and Chrome DevTools MCP were removed from the desired
 > configuration; rows mentioning them below are retained as historical audit evidence only.
 > `opencode-browse` is an OpenCode-native browser tool (not an MCP server).
+>
+> **V21 supersession (2026-12-21):** the seven-server inventory still applies, but the per-agent
+> routing rows below are V19 history. Current grants are in [agent catalog](../architecture/agent-catalog.md)
+> and `config/agent-routing.json`; agents grant MCP tools explicitly with no wildcard.
 
 Status date: 2026-12-16. All integrations below are **already present in the user's global config** (Phase 0
 inventory); Phase 6 added **no** new packages, servers, or global config changes. V19 repo-side changes are

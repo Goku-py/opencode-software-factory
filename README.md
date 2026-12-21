@@ -2,16 +2,17 @@
 
 # Portable OpenCode Development Environment
 
-A reproducible, version-controlled OpenCode setup: one orchestrator agent, fourteen specialists,
-eight bundled skills (plus 17 pinned motion skills in the FULL profile), the seven approved MCP
+A reproducible, version-controlled OpenCode setup: one orchestrator agent, thirty-five specialists,
+ten bundled skills (plus 17 pinned motion skills in the FULL profile), the seven approved MCP
 integrations, runtime plugins and a one-command Windows installer. Clone it on a fresh
 machine, run `install.cmd -Live`, authenticate, and keep developing.
 
 ## Features
 
-- **15 specialized agents** - one orchestrating Factory Director plus 14 specialist subagents.
+- **36 specialized agents** - one non-writing Factory Director plus 35 specialist subagents,
+  generated from `config/agent-catalog.json`.
 - **Automatic Windows installation** - host inspection, dependency detection/install, backup, health check.
-- **CORE and FULL profiles** - 8 bundled engineering skills, or 25 with the 17 pinned motion skills.
+- **CORE and FULL profiles** - 10 bundled engineering skills, or 27 with the 17 pinned motion skills.
 - **MCP integration** - 7 approved servers: Context7, GitHub, Firecrawl, Supermemory, MarkItDown, Playwright, CodeGraph.
 - **Engineering skills and Design Studio** - delegation protocol, design-first workflow, execution modes.
 - **Project orchestration** - dependency-aware plans, parallel child sessions, one owner per change surface.
@@ -21,17 +22,18 @@ machine, run `install.cmd -Live`, authenticate, and keep developing.
 
 ## Versioning
 
-Three independent versions are reported by the installer and `doctor.cmd`:
+Four independent versions are reported by the installer, the packager and `doctor.cmd`:
 
 | System | Current | Source |
 |---|---|---|
 | OpenCode application | detected dynamically (`opencode --version`) | upstream |
-| Custom OpenCode configuration | **V20** | `config/versions.json` |
-| Portable installer | **1.0.0** (SemVer) | `config/versions.json` |
+| Custom OpenCode configuration | **V21** | `config/versions.json` |
+| Portable installer | **1.0.0** (SemVer) | `config/versions.json` + `VERSION` |
+| Release artifact | **opencode-software-factory-V21-1.0.0** | composed by `scripts/package_release.py` |
 
 Installer fixes never bump the configuration version, and configuration changes never bump the
-installer version. "V20" refers only to the custom configuration - not to OpenCode itself or to
-the installer. See [the V20 decision record](docs/architecture/v20.md).
+installer version. "V21" refers only to the custom configuration - not to OpenCode itself or to
+the installer. See [the V21 decision record](docs/architecture/v21.md).
 
 ## Quick start
 
@@ -95,14 +97,15 @@ profile additionally require `-Live`. Backups default to `%USERPROFILE%\opencode
 
 ## Agent hierarchy and routing
 
-`factory-director` is the single primary orchestrator. It classifies a task, runs simple work
-directly, and delegates specialist work through OpenCode's native subagent mechanism - in
-parallel child sessions when tasks are independent. Specialists are subagents and cannot spawn
-further agents, so there is no manager-to-manager chain. Routing comes from `default_agent`
-(project `.opencode/opencode.jsonc` overrides global) plus each agent's own permission set.
-`principal-reviewer` is available for substantial or risky work; it is not mandatory for routine
-tasks. See [routing](docs/architecture/routing.md) and
-[agent capabilities](docs/architecture/agent-capabilities.md).
+`factory-director` is the single primary orchestrator. It classifies a task, records a contract
+and delegates specialist work through OpenCode's native subagent mechanism - in parallel child
+sessions when tasks are independent (1 active worker for QUICK, 2 for STANDARD, 4 for EXTENDED).
+Its own edit, shell and Code Mode execute permissions are denied, so it cannot absorb the work.
+Specialists are subagents and cannot spawn further agents, so there is no manager-to-manager chain.
+Routing comes from `default_agent` (project `.opencode/opencode.jsonc` overrides global) plus each
+agent's own permission set. See [the 36-agent catalog](docs/architecture/agent-catalog.md),
+[dispatch and ownership](docs/architecture/dispatch-and-ownership.md) and
+[routing](docs/architecture/routing.md).
 
 ## Repository layout
 
@@ -125,7 +128,9 @@ installer, not a project workspace. Create projects outside it (`init-project.cm
 
 Start at [docs/README.md](docs/README.md). Key entries:
 
-- [Architecture overview](docs/architecture/overview.md) · [Orchestration](docs/architecture/orchestration.md)
+- [Architecture overview](docs/architecture/overview.md) · [Orchestration](docs/architecture/orchestration.md) · [V21 decision record](docs/architecture/v21.md)
+- [36-agent catalog](docs/architecture/agent-catalog.md) · [Dispatch and ownership](docs/architecture/dispatch-and-ownership.md) · [Self-improvement](docs/architecture/self-improvement.md)
+- [Migrating V20 to V21](docs/getting-started/migration-v20-v21.md)
 - [Engineering workflow](docs/engineering/workflow.md) · [Execution modes](docs/engineering/execution-modes.md) · [Verification](docs/engineering/verification.md)
 - [Design Studio](docs/design/design-studio.md)
 - [MCP auth](docs/integrations/mcp-auth.md) · [MCP & plugin manifest](docs/integrations/mcp-plugin-manifest.md) · [Browser tooling](docs/integrations/browser.md)
@@ -153,6 +158,7 @@ backup back. Backups may contain credentials: keep them outside source control.
 
 ```powershell
 python scripts/verify.py      # validate + installer/config regression gates
+python scripts/verify_project.py --root <project>   # verify an application you built
 ```
 
 ## Troubleshooting

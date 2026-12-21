@@ -8,49 +8,92 @@
     "dependencies.json",
     "config/versions.json"
   ],
-  "configuration_version": "V20",
+  "configuration_version": "V21",
   "agents": {
-    "total": 15,
+    "total": 36,
     "primary": [
       "factory-director"
     ],
     "specialists": [
-      "ai-systems-architect",
-      "backend-specialist",
-      "chief-architect",
-      "creative-director",
-      "data-pipeline-engineer",
-      "frontend-specialist",
-      "intelligence-analyst",
-      "ml-scientist",
+      "accessibility-reviewer",
+      "ai-workflow-engineer",
+      "api-contract-reviewer",
+      "backend-engineer",
+      "benchmark-engineer",
+      "bug-reproducer",
+      "code-reviewer",
+      "data-engineer",
+      "dependency-reviewer",
+      "design-researcher",
+      "design-reviewer",
+      "documentation-engineer",
+      "domain-analyst",
+      "factory-maintainer",
+      "frontend-engineer",
+      "integration-engineer",
+      "migration-reviewer",
+      "model-evaluator",
+      "observability-engineer",
       "performance-engineer",
-      "platform-ops",
-      "principal-reviewer",
-      "qa-lead",
-      "research-scientist",
-      "security-officer"
+      "platform-engineer",
+      "policy-auditor",
+      "prompt-engineer",
+      "qa-verifier",
+      "release-reviewer",
+      "reliability-reviewer",
+      "requirements-analyst",
+      "research-triager",
+      "routing-evaluator",
+      "run-analyst",
+      "security-reviewer",
+      "skill-maintainer",
+      "solution-architect",
+      "test-engineer",
+      "ui-state-engineer"
     ],
     "subagent_delegation_denied": [
-      "ai-systems-architect",
-      "backend-specialist",
-      "chief-architect",
-      "creative-director",
-      "data-pipeline-engineer",
-      "frontend-specialist",
-      "intelligence-analyst",
-      "ml-scientist",
+      "accessibility-reviewer",
+      "ai-workflow-engineer",
+      "api-contract-reviewer",
+      "backend-engineer",
+      "benchmark-engineer",
+      "bug-reproducer",
+      "code-reviewer",
+      "data-engineer",
+      "dependency-reviewer",
+      "design-researcher",
+      "design-reviewer",
+      "documentation-engineer",
+      "domain-analyst",
+      "factory-maintainer",
+      "frontend-engineer",
+      "integration-engineer",
+      "migration-reviewer",
+      "model-evaluator",
+      "observability-engineer",
       "performance-engineer",
-      "platform-ops",
-      "principal-reviewer",
-      "qa-lead",
-      "research-scientist",
-      "security-officer"
+      "platform-engineer",
+      "policy-auditor",
+      "prompt-engineer",
+      "qa-verifier",
+      "release-reviewer",
+      "reliability-reviewer",
+      "requirements-analyst",
+      "research-triager",
+      "routing-evaluator",
+      "run-analyst",
+      "security-reviewer",
+      "skill-maintainer",
+      "solution-architect",
+      "test-engineer",
+      "ui-state-engineer"
     ]
   },
   "skills": {
-    "reference_inventory_total": 78,
+    "reference_inventory_total": 80,
     "ownership_totals": {
       "CORE_V19": 8,
+      "CORE_V21": 2,
       "FETCHED_THIRD_PARTY": 17,
       "USER_INHERITED": 53
     },
@@ -60,12 +103,14 @@
       "factory-delegation",
       "feature-map-statechart",
       "git-worktree-isolation",
+      "product-specification",
+      "project-verification",
       "recall",
       "reliability-engineering",
       "system-design"
     ],
     "manifest": "config/skills.inventory.json",
-    "redistribution_rule": "Only CORE_V19 entries are redistributed. FETCHED_THIRD_PARTY and USER_INHERITED entries are not copied until provenance and license are recorded."
+    "redistribution_rule": "Only CORE_V19 and CORE_V21 entries are redistributed. FETCHED_THIRD_PARTY and USER_INHERITED entries are not copied until provenance and license are recorded."
   },
   "mcp": {
     "desired_count": 7,
@@ -116,12 +161,7 @@
   "browser": {
     "native": "opencode-browse (OpenCode-native browser tool, not an MCP)",
     "verification": "Playwright MCP",
-    "agent_grants": [
-      "creative-director",
-      "frontend-specialist",
-      "performance-engineer",
-      "qa-lead"
-    ]
+    "agent_grants": []
   },
   "plugins": [
     {
@@ -138,13 +178,15 @@
   ],
   "profiles": {
     "CORE": {
-      "agents": "all 15 approved V19 agents",
+      "agents": "all 36 approved V21 agents",
       "skills": [
         "database-engineering",
         "database-migration-safety",
         "factory-delegation",
         "feature-map-statechart",
         "git-worktree-isolation",
+        "product-specification",
+        "project-verification",
         "recall",
         "reliability-engineering",
         "system-design"

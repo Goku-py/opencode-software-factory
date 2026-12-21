@@ -1,5 +1,9 @@
 # V19 Agent-Skill-MCP Routing (2026-12-19)
 
+> **V21 supersession (2026-12-21):** the roster is now the 36-agent catalog. The V19 table below is
+> history; the current routing is [agent catalog](agent-catalog.md) and the generated
+> `config/agent-routing.json`. The Director is non-writing and can reach only catalog specialists.
+>
 > **V20 amendment (2026-12-20):** `frontend-specialist` now also owns `src/pages`, `src/components`,
 > `src/data`, `src/styles*` and `frontend/` trees; `backend-specialist` owns `src/api`, `src/server`,
 > `src/services`, `src/db` and `backend/` trees; the director is edit-denied there and its shell is

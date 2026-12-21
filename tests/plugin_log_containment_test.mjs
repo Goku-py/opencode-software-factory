@@ -10,6 +10,7 @@ import {
 import { join, resolve } from "node:path";
 import { homedir, tmpdir } from "node:os";
 import { openLogSink, projectKey, trustedStateBase } from "../.opencode/plugins/factory-runtime/index.js";
+import factoryRuntime from "../.opencode/plugins/factory-runtime/index.js";
 
 const root = join(tmpdir(), `factory-runtime-test-${process.pid}-${Date.now()}`);
 const base = join(root, "state");
@@ -222,6 +223,58 @@ try {
     assert.equal(trustedStateBase({ XDG_STATE_HOME: "relative-dir" }), resolve("relative-dir"));
     assert.equal(trustedStateBase({ XDG_STATE_HOME: "x".repeat(5000) }),
       resolve(join(homedir(), ".local", "state")));
+  });
+
+  // --- hook layer: supported hooks only, malformed events, bounded fields, size cap ---
+  const hookBase = join(root, "hook-state");
+  mkdirSync(hookBase, { recursive: true });
+  const previousXdg = process.env.XDG_STATE_HOME;
+  process.env.XDG_STATE_HOME = hookBase;
+  const toolCallbacks = [];
+  const forkCallbacks = [];
+  const fakeCtx = {
+    location: { directory: project },
+    tool: { hook: async (name, cb) => { toolCallbacks.push(cb); } },
+    session: { hook: async (name, cb) => { forkCallbacks.push(cb); } },
+    event: { subscribe: async function* () { return; } },
+  };
+  const dispose = await factoryRuntime.setup(fakeCtx);
+  check("plugin registers the supported hook callbacks", () => {
+    assert.equal(toolCallbacks.length, 1);
+    assert.equal(forkCallbacks.length, 1);
+  });
+  check("malformed tool events never throw", () => {
+    for (const event of [{}, { tool: 123, status: null }, { properties: {} },
+                         { tool: "x".repeat(500), status: "y".repeat(500),
+                           sessionID: "z".repeat(500), agentID: "a".repeat(500),
+                           secret: "SHOULD-NOT-BE-LOGGED" }]) {
+      assert.doesNotThrow(() => toolCallbacks[0](event));
+    }
+  });
+  check("malformed session events never throw", () => {
+    assert.doesNotThrow(() => forkCallbacks[0]({}));
+    assert.doesNotThrow(() => forkCallbacks[0]({ sessionID: 42 }));
+  });
+  for (let i = 0; i < 10050; i += 1) toolCallbacks[0]({ tool: "read", status: "ok" });
+  dispose();
+  if (previousXdg === undefined) delete process.env.XDG_STATE_HOME;
+  else process.env.XDG_STATE_HOME = previousXdg;
+  check("log is capped and carries only bounded metadata (no payload text)", () => {
+    const hookLines = lines(join(hookBase, "opencode", "factory-runtime",
+      projectKey(project), "runtime-events.jsonl"));
+    assert.ok(hookLines.length > 0 && hookLines.length <= 10000, `lines=${hookLines.length}`);
+    const text = hookLines.join("\n");
+    assert.ok(!text.includes("SHOULD-NOT-BE-LOGGED"));
+    for (const line of hookLines) {
+      const entry = JSON.parse(line);
+      assert.ok(Object.keys(entry).every((key) =>
+        ["ts", "kind", "tool", "status", "sessionID", "agent", "type"].includes(key)));
+      for (const value of Object.values(entry)) {
+        if (typeof value === "string" && !/^\d{4}-\d{2}-\d{2}T/.test(value)) {
+          assert.ok(value.length <= 80, `unbounded field: ${value.length}`);
+        }
+      }
+    }
   });
 
   console.log(`SUMMARY PASS ${passed} NOTE ${notes.length}${notes.length ? " " + notes.join("; ") : ""}`);

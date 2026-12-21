@@ -36,9 +36,27 @@ TIMEOUT = 15
 
 
 def installed_executables():
-    """Ambient PATH is used for discovery only; children receive isolated PATH."""
+    """Ambient PATH is used for discovery only; children receive isolated PATH.
+
+    The npm shim form (opencode.cmd) is validated when present. On machines where
+    OpenCode is installed as a direct executable (e.g. WinGet), the same isolation
+    probes run against it and the shim form is reported NOT_TESTED - never assumed.
+    """
     found = shutil.which("opencode.cmd", path=os.environ.get("PATH"))
     if not found:
+        for name in ("opencode.exe", "opencode"):
+            direct = shutil.which(name, path=os.environ.get("PATH"))
+            if not direct:
+                continue
+            candidate = Path(direct)
+            if (not candidate.is_absolute()
+                    or candidate.name.lower() not in {"opencode.exe", "opencode"}
+                    or not SAFE_EXE.fullmatch(str(candidate))):
+                raise ValueError("unsafe direct executable discovery")
+            candidate = candidate.resolve(strict=True)
+            if (not candidate.is_file() or not SAFE_EXE.fullmatch(str(candidate))):
+                raise ValueError("unsafe resolved direct executable")
+            return [("exe", candidate)]
         return None
     candidate = Path(found)
     if (not candidate.is_absolute() or candidate.name.lower() != "opencode.cmd"
@@ -282,10 +300,14 @@ def main():
                 probes[(kind, standalone)] = bool(exact and not
                                                    record["db_or_service_artifact_changed"])
         # Do not trust direct .exe success as proof that the migration harness shim works.
+        has_cmd_shim = any(kind == "cmd" for kind, _ in installed)
+        if not has_cmd_shim:
+            emit({"result": "NOTE", "check": "npm-shim-form", "status": "NOT_TESTED",
+                  "reason": "no opencode.cmd on PATH; validated the direct executable form only"})
         choice = next(((kind, exe, stand) for kind, exe in installed
                        for stand in (True, False) if probes.get((kind, stand))
                        and versions.get(kind)), None)
-        if choice is None or not any(probes.get(("cmd", stand)) for stand in (True, False)):
+        if choice is None or (has_cmd_shim and not any(probes.get(("cmd", stand)) for stand in (True, False))):
             emit({"result": "FAIL", "check": "supported-shim-config"})
             return 1
         kind, exe, stand = choice

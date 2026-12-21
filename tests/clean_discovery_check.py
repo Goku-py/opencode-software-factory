@@ -1,26 +1,29 @@
 #!/usr/bin/env python3
-"""Structural assertion for the CI clean-environment agent discovery.
+"""Structural assertion for CI clean-environment agent discovery.
 
 Reads the JSON emitted by ``opencode --standalone debug agents`` and validates
-REGISTERED AGENT IDS - never arbitrary text. A historical name mentioned inside
-an agent's prompt or description (e.g. factory-director's retirement note) is
-not a registered agent and must not fail the check.
+REGISTERED AGENT IDS against the V21 routing manifest - never against arbitrary
+text. A historical name mentioned inside an agent's prompt or description is not
+a registered agent and must not fail the check.
 
 Usage: python tests/clean_discovery_check.py <agents.json>
-Exit 0 = all 15 V19 agents registered, no engineering-manager id, sole V19 primary.
+Exit 0 = all 36 V21 agents registered, no engineering-manager id, sole V21 primary.
 OpenCode's own built-in agents are preserved and reported, not rejected.
 """
 import json
 import sys
 from pathlib import Path
 
-V19_AGENTS = [
-    "factory-director", "frontend-specialist", "backend-specialist", "principal-reviewer",
-    "chief-architect", "research-scientist", "qa-lead", "creative-director",
-    "security-officer", "platform-ops", "performance-engineer", "ml-scientist",
-    "ai-systems-architect", "data-pipeline-engineer", "intelligence-analyst",
-]
+ROOT = Path(__file__).resolve().parent.parent
 LEGACY = "engineering-manager"
+
+
+def expected_agents():
+    routing = ROOT / "config" / "agent-routing.json"
+    if routing.is_file():
+        return sorted(json.loads(routing.read_text(encoding="utf-8"))["agents"])
+    catalog = ROOT / "config" / "agent-catalog.json"
+    return sorted(a["id"] for a in json.loads(catalog.read_text(encoding="utf-8"))["agents"])
 
 
 def main(argv):
@@ -39,20 +42,24 @@ def main(argv):
     if not all(isinstance(i, str) for i in ids):
         print("FAIL an agent entry has no string id")
         return 1
-    missing = sorted(set(V19_AGENTS) - set(ids))
+    expected = expected_agents()
+    if len(expected) != 36:
+        print(f"FAIL expected 36 V21 agents from the manifest, got {len(expected)}")
+        return 1
+    missing = sorted(set(expected) - set(ids))
     if missing:
         print(f"FAIL missing in clean discovery: {missing}")
         return 1
     if LEGACY in ids:
         print(f"FAIL legacy manager registered in clean env: {LEGACY}")
         return 1
-    primaries = sorted(a["id"] for a in data if a.get("mode") == "primary" and a.get("id") in V19_AGENTS)
+    primaries = sorted(a["id"] for a in data if a.get("mode") == "primary" and a.get("id") in expected)
     if primaries != ["factory-director"]:
-        print(f"FAIL sole V19 primary expected ['factory-director'], got {primaries}")
+        print(f"FAIL sole V21 primary expected ['factory-director'], got {primaries}")
         return 1
-    extras = sorted(set(ids) - set(V19_AGENTS))
-    print(f"clean-env discovery OK: {len(V19_AGENTS)} V19 ids registered, no {LEGACY} id, "
-          f"sole V19 primary; OpenCode built-in/other ids preserved: {extras}")
+    extras = sorted(set(ids) - set(expected))
+    print(f"clean-env discovery OK: {len(expected)} V21 ids registered, no {LEGACY} id, "
+          f"sole V21 primary; OpenCode built-in/other ids preserved: {extras}")
     return 0
 
 

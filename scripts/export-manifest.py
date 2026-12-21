@@ -54,7 +54,7 @@ def main():
         "skills": {
             "reference_inventory_total": skills["reference_environment"]["total"],
             "ownership_totals": skills["primary_ownership_totals"],
-            "bundled": sorted(e["id"] for e in skills["skills"] if e["ownership"] == "CORE_V19"),
+            "bundled": sorted(e["id"] for e in skills["skills"] if str(e["ownership"]).startswith("CORE")),
             "manifest": "config/skills.inventory.json",
             "redistribution_rule": skills["redistribution_rule"],
         },
@@ -71,8 +71,8 @@ def main():
         ],
         "profiles": {
             "CORE": {
-                "agents": "all 15 approved V19 agents",
-                "skills": sorted(e["id"] for e in skills["skills"] if e["ownership"] == "CORE_V19"),
+                "agents": f"all {len(agents)} approved {versions.get('configuration')} agents",
+                "skills": sorted(e["id"] for e in skills["skills"] if str(e["ownership"]).startswith("CORE")),
                 "mcp_servers": sorted(mcp),
                 "plugins": ["factory-runtime", "opencode-supermemory"],
                 "routing": "config/agent-routing.json",

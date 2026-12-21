@@ -1,4 +1,10 @@
-// Factory Runtime plugin (V19) — delegation/evidence event logging.
+// Factory Runtime plugin (V21) - delegation/evidence event logging.
+// V21 evaluation: retained because it uses only supported hooks (tool execute.after,
+// session fork, event subscribe), has no unsupported timing/verification/permission
+// diagnostics invented into it, and its containment is covered by
+// tests/plugin_log_containment_test.mjs. Unimplemented prompt capabilities (run timing,
+// verification reporting, repeated-failure detection, permission diagnostics, run
+// summaries) would need a supported runtime hook and are deliberately absent.
 // Logs ONLY: timestamp, event kind, tool name, session id, status. Never tool inputs,
 // results, prompt text, or secrets. All failures are swallowed: a logging plugin
 // must never break tool execution. Local plugins under .opencode/plugins/ load automatically.
@@ -18,6 +24,12 @@ import { join, resolve, sep } from "node:path";
 
 const MAX_EVENTS = 10000;
 const LOG_FILE = "runtime-events.jsonl";
+
+// Bounded identifier: only opaque IDs are logged, never prompts, paths or payloads.
+function bounded(value, max = 80) {
+  if (value === undefined || value === null) return undefined;
+  return String(value).slice(0, max);
+}
 
 function statOrNull(path) {
   try {
@@ -136,9 +148,10 @@ export default {
           if (++toolLogged > MAX_EVENTS) return; // cap tool-event volume (L5)
           log({
             kind: "tool",
-            tool: String(event.tool ?? "unknown").slice(0, 80),
-            status: String(event.status ?? "unknown").slice(0, 40),
-            sessionID: (event.sessionID ?? event.properties?.sessionID) ? String(event.sessionID ?? event.properties.sessionID).slice(0, 80) : undefined,
+            tool: bounded(event.tool ?? "unknown"),
+            status: bounded(event.status ?? "unknown", 40),
+            sessionID: bounded(event.sessionID ?? event.properties?.sessionID),
+            agent: bounded(event.agentID ?? event.agent ?? event.properties?.agentID),
           });
         } catch (_) {}
       });
@@ -146,17 +159,18 @@ export default {
     try {
       await ctx.session.hook("fork", (event) => {
         try {
-          const raw = event?.sessionID ?? event?.properties?.sessionID;
-          log({ kind: "session.fork", sessionID: raw ? String(raw).slice(0, 80) : undefined });
+          log({
+            kind: "session.fork",
+            sessionID: bounded(event?.sessionID ?? event?.properties?.sessionID),
+            agent: bounded(event?.agentID ?? event?.properties?.agentID),
+          });
         } catch (_) {}
       });
     } catch (_) {}
     const controller = new AbortController();
     let logged = 0;
-    const sessionIDOf = (e) => {
-      const raw = e?.sessionID ?? e?.properties?.sessionID ?? e?.session?.id;
-      return raw ? String(raw).slice(0, 80) : undefined;
-    };
+    const sessionIDOf = (e) => bounded(e?.sessionID ?? e?.properties?.sessionID ?? e?.session?.id);
+    const agentOf = (e) => bounded(e?.agentID ?? e?.properties?.agentID ?? e?.session?.agentID);
     try {
       void (async () => {
         try {
@@ -165,7 +179,7 @@ export default {
             try {
               if (++logged > MAX_EVENTS) return; // hard cap against unbounded growth (M6)
               const t = String(event?.type ?? "");
-              if (t.startsWith("session")) log({ kind: "event", type: t.slice(0, 80), sessionID: sessionIDOf(event) });
+              if (t.startsWith("session")) log({ kind: "event", type: t.slice(0, 80), sessionID: sessionIDOf(event), agent: agentOf(event) });
             } catch (_) {}
           }
         } catch (_) {}

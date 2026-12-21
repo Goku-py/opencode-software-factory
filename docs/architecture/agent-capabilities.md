@@ -1,5 +1,10 @@
-# V19 Agent Capability & Dependency Manifest (Phase 4 — 15-agent roster)
+# V19 Agent Capability & Dependency Manifest (Phase 4 - historical roster)
 
+> **V21 supersession (2026-12-21):** the active roster is the 36-agent catalog in
+> [agent-catalog](agent-catalog.md). This V19 manifest is retained as history. Current contracts:
+> the Director is non-writing, specialists edit only assigned areas, reviewers and verifiers hold no
+> writable area, and no agent has a skill or MCP wildcard allow. See [v21](v21.md).
+>
 > **V20 amendment (2026-12-20):** delegation contract hardened; the director is edit-denied on
 > project `frontend/`, `backend/`, `src/` and `styles/` trees, which `frontend-specialist`/
 > `backend-specialist` now own by subtree, and the director shell is deny-by-default with exact

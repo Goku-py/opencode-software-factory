@@ -1,8 +1,9 @@
 # Orchestration Consolidation (Phase 3, Step 2)
 
-> **Record status (2026-12-19):** This is the Phase 3 consolidation decision record. The roster and routing
-> described here have since expanded to the full 15-agent set - current state:
-> [agent capabilities](agent-capabilities.md), [routing](routing.md), [execution modes](../engineering/execution-modes.md).
+> **Record status (2026-12-21):** This is the Phase 3 consolidation decision record. The active roster is
+> now the 36-agent V21 catalog and the Director is non-writing - current state:
+> [agent catalog](agent-catalog.md), [dispatch and ownership](dispatch-and-ownership.md),
+> [execution modes](../engineering/execution-modes.md). The V19 narrative below is history.
 
 ## Decision
 
@@ -62,7 +63,7 @@ See [agent capabilities](agent-capabilities.md) and [routing](routing.md).
 - `.opencode/opencode.jsonc`: `default_agent: factory-director`, no `model`, no MCP duplication.
 - No `engineering-manager` agent file exists in this repo (validate.py asserts).
 - Director cannot launch non-allowlisted agents (deny `*` first, specific allows after; evaluated last-match-wins per rule with any-deny precedence for multi-resource ops, per OpenCode docs). Live-tested Phase 3: launching built-in `explore` → `Permission denied: subagent`.
-- **Honest limits (review H5, V20 update):** director edit/shell denies are scoped to worker-owned trees. V20 adds project `frontend/` and `backend/` edit denies for the director with matching owner allows, so those two conventions are runtime-enforced; other layouts (e.g. a single `src/` tree) still require per-project tree-scoped permissions at activation time - not runtime-enforced generally. Outside those trees the director is broadly trusted, and the exceptions log is self-reported (validator checks its existence/format, not its completeness against git history). Duplicate-session commits are governed procedurally (single-integration-owner rule in factory-director.md), not by a runtime git-commit deny (the owning director session legitimately commits; push is denied).
+- **Honest limits (review H5, V20 update):** director edit/shell denies are scoped to worker-owned trees. V21 orders those denies after the broad allows (last-match-wins) and adds `src/`, `styles/`, `app/`, `components/` and `lib/` director denies with matching worker ownership, validated by effective-permission probes. Live per-path denials are still not exercised by CI. Outside those trees the director is broadly trusted, and the exceptions log is self-reported (validator checks its existence/format, not its completeness against git history). Duplicate-session commits are governed procedurally (single-integration-owner rule in factory-director.md), not by a runtime git-commit deny (the owning director session legitimately commits; push is denied).
 
 ## Why `engineering-manager` is still visible in this repo (Phase 6 audit, 2026-12-16)
 

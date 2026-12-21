@@ -2,6 +2,10 @@ backups/
 dist/
 evidence/runtime-events.jsonl
 .install-backups/
+# Generated browser evidence and benchmark outputs are never source.
+.playwright-mcp/
+benchmarks/results/
+bench-*.json
 __pycache__/
 *.pyc
 node_modules/

@@ -1,4 +1,104 @@
-# Changelog - OpenCode Software Factory V20
+# Changelog - OpenCode Software Factory
+
+## V21 (2026-12-21) - 36-agent catalog, enforced ownership, honest verification
+
+Configuration release. The installer contract is retained; the roster is expanded from
+15 to 36 agents from the migration plan, and the following defects were found in the
+V20 baseline and fixed.
+
+### Defects fixed
+
+- **Ownership denies were ineffective.** OpenCode resolves permissions with
+  last-match-wins (`packages/core/src/permission/policy.ts`; broad rules must precede
+  exceptions). Every agent's broad `edit * allow` came *after* its ownership denies, so
+  the director could edit worker trees and workers could edit each other's. All agent
+  permission lists are reordered, and `scripts/validate.py` now resolves the parsed
+  rules with the same model and probes the effective outcome.
+- **Incomplete cross-tree denies in single-src layouts.** `frontend-specialist` could
+  edit `src/api|server|services|db`; `backend-specialist` could edit
+  `src/pages|components|data|styles`, `app/`, `components/`, `lib/`. Both are now denied
+  after the broad allow.
+- **Reviewer could write.** `principal-reviewer` had `edit * allow` while its contract
+  says "Review only"; it is now `edit * deny`.
+- **Contradictory precedence documentation.** `configuration.md` claimed first-match;
+  the upstream semantics are last-match. The doc is corrected.
+- **VERSION disagreed with the installer version** (`0.9.0-rc.2` vs `1.0.0`).
+  `VERSION` now mirrors `config/versions.json` and is validated; the artifact name
+  composes configuration + installer versions.
+- **Dead validator code.** `exact_check` was defined but never called; removed.
+- **Independent-review findings (all fixed).** Dot segments (`src/pages/../../backend`)
+  could cross ownership under raw permission matching: every agent now ends edit rules
+  with a `*..*` deny. Nested file patterns let a root-doc owner write `tests/README.md`:
+  file ownership is now exact. The dispatcher accepted an ancestor of an owned area:
+  it now requires containment. The evidence gate was ready with no checks or checks
+  lacking the integrated revision: it now requires at least one required check whose
+  revision matches. Improvement attestations were truthy rather than boolean, had no
+  reviewer identity and could change their own judge: each is now rejected. Recursion
+  tests probed one target: they now assert no subagent allow exists for any specialist.
+  YAML quoting of backslashes and the `git -c ... push` deny pattern were corrected.
+
+### Added
+
+- **36-agent catalog** (`config/agent-catalog.json`) and generated agent files:
+  the Director plus 35 specialists covering research, domain/requirements,
+  architecture, implementation, review, verification, release and maintenance.
+  Every V20 specialist ID is mapped before retirement; the old files are archived
+  in `archive/v20-agents/`.
+- **Non-writing Director:** effective edit, shell and Code Mode execute denials;
+  subagent allowlist limited to the 35 catalog specialists.
+- **Least-privilege specialist profiles:** assigned writable areas only, no
+  `skill *` or MCP wildcard allow, shell asks per command, push denied, and every
+  child denies recursive delegation.
+- **Dependency-aware dispatch** (`scripts/dispatch_plan.py`):
+  task-contract validation, owner scoping, cycle detection, overlapping-writer
+  serialization, QUICK/STANDARD/EXTENDED concurrency caps (1/2/4), bounded retries
+  and the integrated-revision evidence gate.
+- **Reviewed self-improvement** (`scripts/improvement_registry.py`): candidates
+  need evidence, a baseline, a held-out result, rollback and human approval;
+  permission expansion and test weakening are rejected.
+- **Shared policy model** (`scripts/factory_policy.py`) used by the generator,
+  validator, dispatcher and tests so path normalization and last-match-wins
+  semantics cannot diverge.
+- Director execution modes (QUICK/STANDARD/EXTENDED), task contracts and dispatch.
+- Skills `product-specification` and `project-verification` (10 bundled total).
+- Role contracts for all 36 agents, enforced by `validate.py`.
+- Regression suites: `roster_regression.py`, `permission_regression.py`,
+  `dispatch_regression.py`, `improvement_regression.py`.
+- Plugin hook-layer tests: malformed events, bounded metadata, event cap (19 checks).
+- `scripts/verify_project.py`: reusable application verifier with structured statuses,
+  bounded timeouts, redaction and `passed|failed|skipped|blocked|not_applicable`.
+- `benchmarks/run_benchmark.py` + `benchmarks/tasks.json`: reproducible deterministic
+  tasks against any snapshot; agent tasks are explicitly NOT_RUN without credentials.
+- V21 doctor content markers; V20/V19 inventories are reported stale.
+- Documentation: `docs/architecture/agent-catalog.md`,
+  `dispatch-and-ownership.md`, `self-improvement.md`, and updated migration and
+  recovery instructions.
+
+### Verification (actual)
+
+- `python scripts/verify.py` - 14/14 gates pass: validate with live merged-policy
+  discovery, catalog generation, roster, effective permissions, dispatch, improvement,
+  portable toolkit 31/31, fetch-skills 6/6, CLI path gate on the direct executable form,
+  plugin containment 19 checks, project verifier 13/13, release artifact
+  extract+validate, exported manifest and routing drift.
+- `python scripts/validate.py --agents-live` - ALL CHECKS PASSED; all 36 agents are
+  discovered and the loaded policy shows Director edit/shell/execute denied, child
+  subagent limits and `.env` edit denies.
+- Planner fixtures: QUICK 1 round (1 worker), STANDARD 3 rounds vs 4 serial (2 workers),
+  EXTENDED 5 rounds vs 7 serial (4 workers).
+- Deterministic benchmark: 6 tasks passed; the 3 agent-execution tasks are NOT_RUN
+  (they need paid model execution and credentials).
+- Portable toolkit 31/31 includes install, doctor on the complete 36-agent target,
+  V19-inventory rejection, merge idempotence, backup/restore and rollback.
+- Release artifact `dist/opencode-software-factory-V21-1.0.0.tar.gz` built
+  deterministically, extracted and validated by the shipped validator. Separately, the
+  installer/rollback regression ran against the repository payload in an isolated
+  `-Target`; the live profile was untouched. The final sha256 is reported by the release
+  run, not stored inside the artifact.
+- Not run in this environment: a live denied tool call in a model session, real
+  delegation across the 36-agent roster (the running session's subagent catalog was
+  loaded before regeneration), browser/MCP authentication and the npm `opencode.cmd`
+  shim. They are reported as blocked or not tested, never as passed.
 
 ## V20 delegation contract (2026-12-20)
 

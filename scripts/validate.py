@@ -1,171 +1,274 @@
 #!/usr/bin/env python3
-"""Validate the V20 factory repo: structure, SEMANTIC agent permission contracts
-(parsed action/resource/effect triples, not substrings), hygiene. Stdlib only.
+"""Validate the V21 36-agent factory repo.
 
-Usage: python scripts/validate.py [--agents-live]   (--agents-live also runs `opencode debug agents`)
-Exit 0 = pass, 1 = fail. Prints one PASS/FAIL line per check.
+Checks structure, the catalog-to-agent generation contract, semantic permission
+contracts resolved with last-match-wins, ownership disjointness, routing
+completeness, version discipline, lazy skill discovery and secret hygiene.
+
+Usage: python scripts/validate.py [--agents-live]
+  --agents-live additionally reads `opencode debug agents` (the real merged
+  policy incl. global rules and the runtime default allow) and probes effective
+  decisions. It proves the loaded policy, not a live tool denial.
+Exit 0 = pass, 1 = fail. One PASS/FAIL line per check.
 """
-import json, re, subprocess, sys
+import json
+import re
+import subprocess
+import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+from factory_policy import (ROOT, catalog_agents, effective, load_catalog,
+                            ownership_conflicts, parse_rules)
+
 fails = []
+
 
 def check(name, ok, detail=""):
     print(f"{'PASS' if ok else 'FAIL'}  {name}  {detail}".rstrip())
-    if not ok: fails.append(name)
+    if not ok:
+        fails.append(name)
+
+
+def read(rel):
+    return (ROOT / rel).read_text(encoding="utf-8", errors="replace")
+
 
 def strip_jsonc(text):
-    return "\n".join(l for l in text.splitlines() if not l.strip().startswith("//"))
+    return "\n".join(line for line in text.splitlines() if not line.strip().startswith("//"))
 
-def read(p): return (ROOT / p).read_text(encoding="utf-8", errors="replace")
 
-for p in ["AGENTS.md", "README.md", "VERSION", ".opencode/opencode.jsonc",
-          ".opencode/agents/factory-director.md", ".opencode/agents/frontend-specialist.md",
-          ".opencode/agents/backend-specialist.md", ".opencode/skills/factory-delegation/SKILL.md",
-          ".opencode/skills/database-migration-safety/SKILL.md", ".opencode/skills/git-worktree-isolation/SKILL.md",
-          ".opencode/skills/system-design/SKILL.md", ".opencode/skills/reliability-engineering/SKILL.md",
-          ".opencode/skills/database-engineering/SKILL.md", ".opencode/skills/feature-map-statechart/SKILL.md",
-          ".opencode/skills/recall/SKILL.md", "scripts/verify.py",
-          "docs/engineering/verification.md", "docs/architecture/autonomy-levels.md",
-          "docs/reference/skill-catalog.md", "CHANGELOG.md", "docs/integrations/mcp-auth.md",
-          "scripts/install.py", "scripts/rollback.py", "scripts/backup-config.py",
-          "docs/architecture/overview.md", "docs/getting-started/recovery.md",
-          "docs/architecture/orchestration.md", "docs/architecture/agent-capabilities.md",
-          "docs/engineering/workflow.md", "docs/architecture/routing.md",
-          "evidence/DELEGATION_EXCEPTIONS.md", "evidence/SESSION_LOG.md",
-          ".github/workflows/ci.yml"]:
-    check(f"exists: {p}", (ROOT / p).is_file())
+REQUIRED_FILES = [
+    "AGENTS.md", "README.md", "VERSION", ".opencode/opencode.jsonc",
+    "config/agent-catalog.json", "config/agent-routing.json", "config/versions.json",
+    "config/skills.inventory.json", "config/improvement-registry.json",
+    "scripts/factory_policy.py", "scripts/generate-agents.py", "scripts/dispatch_plan.py",
+    "scripts/improvement_registry.py", "scripts/verify.py", "scripts/verify_project.py",
+    "scripts/install.py", "scripts/rollback.py", "scripts/backup-config.py",
+    "tests/roster_regression.py", "tests/permission_regression.py",
+    "tests/dispatch_regression.py", "tests/improvement_regression.py",
+    "docs/architecture/v21.md", "docs/getting-started/migration-v20-v21.md",
+    "docs/architecture/agent-catalog.md", "docs/architecture/dispatch-and-ownership.md",
+    "docs/architecture/self-improvement.md", "docs/reference/skill-catalog.md",
+    "docs/integrations/mcp-auth.md", "docs/architecture/routing.md",
+    "docs/architecture/agent-capabilities.md", "docs/architecture/orchestration.md",
+    "docs/architecture/overview.md", "docs/getting-started/recovery.md",
+    "docs/engineering/verification.md", "docs/engineering/workflow.md",
+    "CHANGELOG.md", "evidence/DELEGATION_EXCEPTIONS.md", "evidence/SESSION_LOG.md",
+    ".github/workflows/ci.yml",
+]
+for rel in REQUIRED_FILES:
+    check(f"exists: {rel}", (ROOT / rel).is_file())
 
+# --- project config --------------------------------------------------------
 cfg = None
 try:
     cfg = json.loads(strip_jsonc(read(".opencode/opencode.jsonc")))
     check("project opencode.jsonc parses as JSONC", True)
-except Exception as e:
-    check("project opencode.jsonc parses as JSONC", False, repr(e))
+except Exception as exc:
+    check("project opencode.jsonc parses as JSONC", False, repr(exc))
 if cfg is not None:
     check("no model field (user selection preserved)", "model" not in cfg)
     check("default_agent is factory-director", cfg.get("default_agent") == "factory-director")
     check("no mcp duplication in project config", "mcp" not in cfg)
 
-RULE = re.compile(r'-\s+action:\s*(\S+)\s*\n\s+resource:\s*"?([^"\n]+?)"?\s*\n\s+effect:\s*(\S+)')
-def rules(name):
-    txt = read(f".opencode/agents/{name}.md")
-    fm = txt.split("---")[1] if txt.startswith("---") else ""
-    norm = lambda s: s.strip().strip('"').strip("'")
-    return fm, [(norm(a), norm(r), norm(e)) for a, r, e in RULE.findall(fm)]
+# --- version discipline ----------------------------------------------------
+versions, manifest = {}, {}
+try:
+    versions = json.loads(read("config/versions.json"))
+    check("config/versions.json parses", True)
+    check("configuration version is V21", versions.get("configuration") == "V21")
+    check("VERSION mirrors the installer version",
+          read("VERSION").strip() == versions.get("installer"),
+          f"VERSION={read('VERSION').strip()!r} installer={versions.get('installer')!r}")
+    check("release artifact name matches configuration + installer",
+          versions.get("artifact") ==
+          f"opencode-software-factory-{versions.get('configuration')}-{versions.get('installer')}")
+except Exception as exc:
+    check("config/versions.json parses", False, repr(exc))
+try:
+    manifest = json.loads(read("config/component-manifest.json"))
+    check("component manifest parses", True)
+    check("component manifest configuration matches versions.json",
+          manifest.get("configuration_version") == versions.get("configuration"))
+except Exception as exc:
+    check("component manifest parses", False, repr(exc))
 
-FE, BE = "fixtures/fullstack-todo/frontend/", "fixtures/fullstack-todo/backend/"
-FES, BES = FE.rstrip("/"), BE.rstrip("/")
+# --- catalog and generated roster -----------------------------------------
+catalog = {}
+try:
+    doc = load_catalog()
+    agents = catalog_agents()
+    catalog = agents
+    ordered = doc["agents"]
+    check("catalog contains exactly 36 agents", len(ordered) == 36, str(len(ordered)))
+    check("catalog has exactly one primary (factory-director)",
+          [a["id"] for a in ordered if a["mode"] == "primary"] == ["factory-director"])
+    check("all agent IDs unique", len({a["id"] for a in ordered}) == len(ordered))
+    check("all profiles known",
+          {a["profile"] for a in ordered} <= {"director", "implementer", "reviewer", "verifier", "maintainer"})
+    check("no writable ownership overlaps between different owners",
+          not ownership_conflicts(agents), str(ownership_conflicts(agents)))
+    required_contract = ["inputs", "owns", "output", "verification", "escalation",
+                         "not_responsible", "decision_procedure", "acceptance_gate", "access", "handoff"]
+    missing = [f"{a['id']}:{field}" for a in ordered for field in required_contract if not a.get(field)]
+    check("every catalog entry has a complete role contract", not missing, str(missing[:6]))
+    check("every non-director agent has a handoff target",
+          all(a.get("handoff") for a in ordered if a["id"] != "factory-director"))
+    check("factory-director has no writable paths",
+          not agents["factory-director"]["write_paths"])
+    check("write-capable agents are implementers or maintainers",
+          all(a["profile"] in {"implementer", "maintainer"}
+              for a in ordered if a["write_paths"]))
+except Exception as exc:
+    check("agent catalog parses", False, repr(exc))
+    agents = {}
 
-def exact_check(name, got, want):
-    # Exact ordered-set equality (H3): any appended override or reordering fails.
-    ok = got == want
-    detail = "" if ok else f"missing={sorted(set(want)-set(got))} extra={sorted(set(got)-set(want))} order_ok={sorted(got)==sorted(want)}"
-    check(f"{name}: EXACT permission set+order ({len(want)} rules)", ok, detail)
-
-fm, R = rules("factory-director")
-check("factory-director: all rules canonical 3-line format (M6)", len(re.findall(r"(?m)^\s+-\s+action:", fm)) == len(R))
-check("factory-director mode primary", "mode: primary" in fm)
-check("factory-director: no model/variant in agent file", not re.search(r"(?m)^(model|variant):", fm))
-check("project config: no model/variant keys anywhere (text scan)", not re.search(r'"(model|variant)"\s*:', read(".opencode/opencode.jsonc")))
-
-from fnmatch import fnmatchcase
-
-def effective(rs, action, resource):
-    result = None
-    for a, r, e in rs:
-        if fnmatchcase(action, a) and fnmatchcase(resource, r):
-            result = e
-    return result
-
-agent_names = {
-    "factory-director", "frontend-specialist", "backend-specialist", "chief-architect",
-    "research-scientist", "qa-lead", "creative-director", "security-officer",
-    "platform-ops", "performance-engineer", "ml-scientist", "ai-systems-architect",
-    "data-pipeline-engineer", "intelligence-analyst", "principal-reviewer",
-}
-check("director primary", "mode: primary" in fm)
-for name in sorted(agent_names):
-    front, rs = rules(name)
-    for action, resource, expected in [
-        ("shell", "git push origin main", "ask"),
-        ("shell", "Remove-Item test.txt", "ask"),
-        ("shell", "npm run deploy", "ask"),
-        ("skill", "example-skill", "allow"),
-        ("github_get_me", "*", "allow"),
-    ]:
-        check(f"{name}: {action} {resource} = {expected}", effective(rs, action, resource) == expected)
-    for command in ["cmd /c echo ok", "powershell -NoProfile -File build.ps1",
-                    ".\\build.ps1", "git status --short", "npm test", "python -m pytest"]:
-        check(f"{name}: shell {command}", effective(rs, "shell", command) == "allow")
-    check(f"{name}: env read asks", effective(rs, "read", "project/.env") == "ask")
-    if name not in {"factory-director", "principal-reviewer"}:
-        check(f"{name}: flexible project edits", effective(rs, "edit", "packages/api/main.ts") == "allow")
-    if name != "factory-director":
-        check(f"{name}: subagent mode", "mode: subagent" in front)
-        check(f"{name}: no recursive delegation", effective(rs, "subagent", "frontend-specialist") == "deny")
-    else:
-        for child in sorted(agent_names - {"factory-director"}):
-            check(f"director can launch {child}", effective(rs, "subagent", child) == "allow")
-    check(f"{name}: no fixed model", not re.search(r"(?m)^(model|variant):", front))
-for name in sorted(agent_names):
-    _, rs = rules(name)
-    check(f"{name}: external-directory asks", effective(rs, "external_directory", "*") == "ask")
-    body = read(f".opencode/agents/{name}.md")
-    check(f"{name}: approval and repair instructions",
-          "before deleting" in body and "plan approval" in body and "repeat verification" in body)
-SPECIALISTS = agent_names - {"factory-director"}
-
-ROSTER = {"factory-director.md"} | {f"{n}.md" for n in SPECIALISTS}
-
-# --- consolidation: exactly one primary in V20, no engineering-manager in repo ---
 agent_files = sorted((ROOT / ".opencode" / "agents").glob("*.md"))
+check("agent directory contains exactly the 36 catalog files",
+      {p.stem for p in agent_files} == set(catalog), str(sorted({p.stem for p in agent_files} ^ set(catalog))))
 primaries = []
-for af in agent_files:
-    txt = af.read_text(encoding="utf-8", errors="replace")
-    fm2 = txt.split("---")[1] if txt.startswith("---") else ""
-    m = re.search(r"(?m)^mode:\s*(\S+)", fm2)
-    if m and m.group(1) == "primary":
-        primaries.append(af.name)
-check("exactly one primary agent in V20 repo (factory-director)", primaries == ["factory-director.md"], str(primaries))
-check("15-agent roster files exactly as manifest", {p.name for p in agent_files} == ROSTER, str(sorted(p.name for p in agent_files)))
-check("no engineering-manager agent in V20 repo", not (ROOT / ".opencode" / "agents" / "engineering-manager.md").exists())
-check("project default_agent resolves to sole primary", cfg is not None and cfg.get("default_agent") == "factory-director")
+for path in agent_files:
+    fm = path.read_text(encoding="utf-8", errors="replace").split("---")[1] if path.name else ""
+    if re.search(r"(?m)^mode:\s*primary", fm):
+        primaries.append(path.name)
+check("exactly one primary agent file (factory-director)", primaries == ["factory-director.md"], str(primaries))
+check("no model/variant in any agent frontmatter",
+      not any(re.search(r"(?m)^(model|variant):", p.read_text(encoding="utf-8")) for p in agent_files))
 
-for sk in ["factory-delegation", "database-migration-safety", "git-worktree-isolation",
-           "system-design", "reliability-engineering", "database-engineering", "feature-map-statechart", "recall"]:
-    txt = read(f".opencode/skills/{sk}/SKILL.md")
-    check(f"{sk}: lazy (autoinvoke false) + name matches directory",
-          "opencode/autoinvoke: false" in txt and re.search(rf"(?m)^name:\s*{sk}\s*$", txt) is not None)
+# --- permission probes on the agent files ---------------------------------
+def rules(agent_id):
+    return parse_rules(read(f".opencode/agents/{agent_id}.md"))
 
-pat = re.compile(r"(sk-[A-Za-z0-9]{16,}|ghp_[A-Za-z0-9]{16,}|AKIA[0-9A-Z]{16}|Bearer\s+[A-Za-z0-9._-]{16,}|(?:api[_-]?key|secret|password|token|cookie|credential)\s*[:=]\s*[^\s\"',}]{8,})", re.I)
+
+director = rules("factory-director")
+for action, resource in [("edit", "any/file.ts"), ("shell", "git status"),
+                         ("execute", "console.log(1)"), ("subagent", "explore"),
+                         ("skill", "unknown-skill"), ("github_create_issue", "*")]:
+    check(f"factory-director: {action} {resource} denied",
+          effective(director, action, resource) == "deny",
+          f"got={effective(director, action, resource)}")
+check("factory-director: read allowed", effective(director, "read", "src/a.ts") == "allow")
+check("factory-director: env read asks", effective(director, "read", ".env") == "ask")
+check("factory-director: every subagent launchable",
+      all(effective(director, "subagent", aid) == "allow" for aid in catalog if aid != "factory-director"))
+
+for aid, meta in sorted(catalog.items()):
+    rs = rules(aid)
+    check(f"{aid}: external-directory asks", effective(rs, "external_directory", "*") == "ask")
+    check(f"{aid}: env edit denied",
+          effective(rs, "edit", ".env") == "deny" and effective(rs, "edit", "sub/.env.local") == "deny")
+    check(f"{aid}: no skill wildcard allow",
+          not any(a == "skill" and r == "*" and e == "allow" for a, r, e in rs))
+    check(f"{aid}: no MCP wildcard allow",
+          not any(a.endswith("_*") and e == "allow" for a, r, e in rs))
+    check(f"{aid}: no broad edit allow",
+          not any(a == "edit" and r == "*" and e == "allow" for a, r, e in rs))
+    body = read(f".opencode/agents/{aid}.md")
+    contract_fields = ["## Role contract", "**Inputs:**", "**Owns:**", "**Output:**",
+                       "**Verification:**", "**Escalation:**", "**Not responsible for:**"]
+    check(f"{aid}: role contract rendered",
+          all(field in body for field in contract_fields))
+    check(f"{aid}: approval and bounded-repair instructions",
+          "before deleting" in body and "plan approval" in body and "repeat verification" in body)
+    if aid != "factory-director":
+        check(f"{aid}: subagent mode", "mode: subagent" in read(f".opencode/agents/{aid}.md"))
+        check(f"{aid}: no recursive delegation", effective(rs, "subagent", "factory-director") == "deny")
+        check(f"{aid}: no subagent allow of any kind",
+              not any(a == "subagent" and e == "allow" for a, r, e in rs))
+        if aid not in {"factory-maintainer", "skill-maintainer", "benchmark-engineer",
+                       "documentation-engineer", "test-engineer", "integration-engineer",
+                       "observability-engineer", "prompt-engineer", "performance-engineer",
+                       "ui-state-engineer", "frontend-engineer", "backend-engineer",
+                       "data-engineer", "ai-workflow-engineer", "platform-engineer"}:
+            check(f"{aid}: no writable tree", effective(rs, "edit", "src/x.ts") == "deny")
+    if meta.get("write_paths"):
+        first = meta["write_paths"][0]
+        probe = first if "." in first.rsplit("/", 1)[-1] else f"{first}/probe.txt"
+        expected_own = "ask" if meta["profile"] == "maintainer" else "allow"
+        check(f"{aid}: owns {first} ({expected_own})",
+              effective(rs, "edit", probe) == expected_own,
+              f"got={effective(rs, 'edit', probe)}")
+        others = [p for owner, m in catalog.items() if owner != aid for p in m.get("write_paths", [])]
+        other = next((p for p in others if not p.startswith(first)), None)
+        if other:
+            other_probe = other if "." in other.rsplit("/", 1)[-1] else f"{other}/probe.txt"
+            check(f"{aid}: does not own {other}", effective(rs, "edit", other_probe) == "deny")
+    if effective(rs, "shell", "git status") != "deny":
+        check(f"{aid}: push denied after broad shell ask",
+              effective(rs, "shell", "git push origin main") == "deny")
+
+# --- routing completeness --------------------------------------------------
+try:
+    routing = json.loads(read("config/agent-routing.json"))
+    routes = routing["agents"]
+    check("routing covers exactly the catalog", set(routes) == set(catalog))
+    director_route = routes.get("factory-director", {})
+    check("only the Director can delegate",
+          all(not v.get("can_delegate_to") for k, v in routes.items() if k != "factory-director"))
+    check("Director reaches every specialist",
+          set(director_route.get("can_delegate_to", [])) == set(catalog) - {"factory-director"})
+    check("no route has recursive delegation", not any(v.get("recursive_delegation") for v in routes.values()))
+except Exception as exc:
+    check("routing manifest parses", False, repr(exc))
+
+# --- skills ----------------------------------------------------------------
+try:
+    inv = json.loads(read("config/skills.inventory.json"))
+    core = sorted(s["id"] for s in inv["skills"] if str(s.get("ownership", "")).startswith("CORE"))
+    check("inventory lists the 10 repo-owned CORE skills", len(core) == 10, str(core))
+    disk = sorted(p.name for p in (ROOT / ".opencode" / "skills").iterdir() if p.is_dir())
+    check("repo skill directories exactly match inventory CORE entries", disk == core)
+    known = {s["id"] for s in inv["skills"]}
+    unknown = sorted({s for a in catalog.values() for s in a.get("skills", [])} - known)
+    check("every granted skill exists in the inventory", not unknown, str(unknown))
+    stale_owners = sorted({o for s in inv["skills"] for o in s.get("authorized_agents", [])} - set(catalog))
+    check("inventory authorized_agents reference only catalog IDs", not stale_owners, str(stale_owners))
+    for skill in core:
+        text = read(f".opencode/skills/{skill}/SKILL.md")
+        check(f"{skill}: lazy + name matches directory",
+              "opencode/autoinvoke: false" in text and re.search(rf"(?m)^name:\s*{skill}\s*$", text) is not None)
+    if manifest:
+        check("component manifest bundled skills match the inventory",
+              sorted(manifest.get("skills", {}).get("bundled", [])) == core)
+        check("component manifest reports 36 agents", manifest.get("agents", {}).get("total") == 36)
+except Exception as exc:
+    check("skill inventory parses", False, repr(exc))
+
+# --- secret hygiene --------------------------------------------------------
+PATTERN = re.compile(r"(sk-[A-Za-z0-9]{16,}|ghp_[A-Za-z0-9]{16,}|AKIA[0-9A-Z]{16}|Bearer\s+[A-Za-z0-9._-]{16,}|(?:api[_-]?key|secret|password|token|cookie|credential)\s*[:=]\s*[^\s\"',}]{8,})", re.I)
 hits = []
-for p in ROOT.rglob("*"):
-    if p.is_file() and p.suffix.lower() in {".md", ".py", ".json", ".jsonc", ".yml", ".mjs", ".html", ".ps1", ".sh"} \
-       and ".git" not in p.parts and p.name != "validate.py":
-        if pat.search(p.read_text(encoding="utf-8", errors="replace")):
-            hits.append(str(p.relative_to(ROOT)))
-check("no secret-shaped strings in repo text files (incl. redacted backups/)", not hits, ", ".join(hits))
+for path in ROOT.rglob("*"):
+    if (path.is_file() and path.suffix.lower() in {".md", ".py", ".json", ".jsonc", ".yml", ".mjs", ".html", ".ps1", ".sh"}
+            and ".git" not in path.parts and path.name != "validate.py"):
+        if PATTERN.search(path.read_text(encoding="utf-8", errors="replace")):
+            hits.append(str(path.relative_to(ROOT)))
+check("no secret-shaped strings in repo text files", not hits, ", ".join(hits))
 
+# --- live merged policy ----------------------------------------------------
 if "--agents-live" in sys.argv:
     import shutil
-    def run_opencode(args):
-        exe = shutil.which("opencode") or "opencode"
-        # --standalone: private server honoring cwd project discovery (shared service is cwd-insensitive; Phase 9 lesson)
-        if Path(exe).suffix.lower() in {".cmd", ".bat", ".ps1"}:  # Windows npm shim needs cmd
-            return subprocess.run(["cmd", "/c", exe, "--standalone", *args], cwd=ROOT, capture_output=True, text=True, timeout=180)
-        return subprocess.run([exe, "--standalone", *args], cwd=ROOT, capture_output=True, text=True, timeout=180)
     try:
-        out = run_opencode(["debug", "agents"])
-        check("opencode debug agents exit 0", out.returncode == 0, f"exit={out.returncode}")
-        for aid in ["factory-director", "frontend-specialist", "backend-specialist", "principal-reviewer",
-                    "chief-architect", "research-scientist", "qa-lead", "creative-director", "security-officer",
-                    "platform-ops", "performance-engineer", "ml-scientist", "ai-systems-architect",
-                    "data-pipeline-engineer", "intelligence-analyst"]:
-            check(f"opencode discovers agent: {aid}", aid in out.stdout)
-    except Exception as e:
-        check("opencode debug agents runs", False, repr(e))
+        exe = shutil.which("opencode") or "opencode"
+        argv = ["cmd", "/c", exe, "--standalone", "debug", "agents"] if Path(exe).suffix.lower() in {".cmd", ".bat", ".ps1"} else [exe, "--standalone", "debug", "agents"]
+        proc = subprocess.run(argv, cwd=ROOT, capture_output=True, text=True, timeout=180)
+        check("opencode debug agents exit 0", proc.returncode == 0, f"exit={proc.returncode}")
+        loaded = json.loads(proc.stdout)
+        by_id = {a["id"]: a for a in loaded}
+        for aid in catalog:
+            check(f"opencode discovers agent: {aid}", aid in by_id)
+        merged = {aid: [(r["action"], r["resource"], r["effect"]) for r in by_id[aid]["permissions"]]
+                  for aid in by_id if aid in catalog}
+        d = merged["factory-director"]
+        for action, resource in [("edit", "src/x.ts"), ("shell", "git status"), ("execute", "x")]:
+            check(f"LIVE factory-director: {action} denied", effective(d, action, resource) == "deny",
+                  f"got={effective(d, action, resource)}")
+        for aid in catalog:
+            if aid == "factory-director":
+                continue
+            check(f"LIVE {aid}: subagent denied", effective(merged[aid], "subagent", "explore") == "deny")
+            check(f"LIVE {aid}: env edit denied", effective(merged[aid], "edit", ".env") == "deny")
+    except Exception as exc:
+        check("opencode debug agents runs", False, repr(exc))
 
 print(f"\n{'ALL CHECKS PASSED' if not fails else str(len(fails)) + ' CHECK(S) FAILED: ' + ', '.join(fails)}")
 sys.exit(1 if fails else 0)

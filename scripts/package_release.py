@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the deterministic V19 release tarball from the distributable payload only.
+"""Build the deterministic V21 release tarball from the distributable payload only.
 
 Payload (machine-specific / most evidence / backup / historical material EXCLUDED):
   .opencode/  config/  scripts/  docs/  tests/*.py  tests/*.mjs  .github/
@@ -16,7 +16,7 @@ import gzip, hashlib, io, sys, tarfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-INCLUDE_DIRS = [".opencode", "config", "scripts", "docs", ".github"]
+INCLUDE_DIRS = [".opencode", "config", "scripts", "docs", ".github", "benchmarks"]
 INCLUDE_FILES = ["AGENTS.md", "README.md", "VERSION", "CHANGELOG.md", "dependencies.json", "env.example",
                  "install.cmd", "update.cmd", "backup.cmd", "restore.cmd", "sync.cmd", "doctor.cmd", "init-project.cmd",
                  # Living evidence records required by scripts/validate.py in a shipped payload.
@@ -111,6 +111,8 @@ def find_violations(files):
 
 def build(out_dir):
     version = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
+    import json
+    configuration = json.loads((ROOT / "config" / "versions.json").read_text(encoding="utf-8"))["configuration"]
     files = payload_files()
     present = {str(p.relative_to(ROOT)).replace("\\", "/") for p in files}
     missing = [f for f in INCLUDE_FILES if f not in present]
@@ -125,7 +127,7 @@ def build(out_dir):
             print(f"FAIL refusing to package: {prob}")
         sys.exit(2)
     out_dir.mkdir(parents=True, exist_ok=True)
-    artifact = out_dir / f"opencode-software-factory-{version}.tar.gz"
+    artifact = out_dir / f"opencode-software-factory-{configuration}-{version}.tar.gz"
     buf = io.BytesIO()
     with gzip.GzipFile(filename="", mode="wb", fileobj=buf, mtime=0) as gz:
         with tarfile.open(fileobj=gz, mode="w", format=tarfile.PAX_FORMAT) as tf:
