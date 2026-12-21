@@ -37,10 +37,16 @@ def merged(aid):
 # --- Director --------------------------------------------------------------
 D = merged("factory-director")
 for action, resource in [("edit", "src/x.ts"), ("edit", "docs/x.md"), ("shell", "git status"),
-                         ("shell", "git push origin main"), ("execute", "x"),
-                         ("subagent", "explore"), ("skill", "unknown"), ("github_create_issue", "*")]:
+                         ("execute", "x"), ("subagent", "explore"), ("skill", "unknown"),
+                         ("github_create_issue", "*")]:
     check(f"director merged: {action} {resource} denied", effective(D, action, resource) == "deny",
           f"got={effective(D, action, resource)}")
+check("director merged: push asks, never allows",
+      effective(D, "shell", "git push origin main") == "ask",
+      f"got={effective(D, 'shell', 'git push origin main')}")
+for variant in ["git -C repo push origin main", "git -c user.name=x push", "git --no-pager push"]:
+    check(f"director merged: {variant} asks",
+          effective(D, "shell", variant) == "ask", f"got={effective(D, 'shell', variant)}")
 check("director merged: read allowed", effective(D, "read", "src/x.ts") == "allow")
 check("director merged: env read still asks", effective(D, "read", ".env") == "ask")
 check("director merged: every catalog specialist launchable",

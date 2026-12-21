@@ -212,6 +212,18 @@ permissions:
   - action: "shell"
     resource: "*"
     effect: deny
+  - action: "shell"
+    resource: "git push*"
+    effect: ask
+  - action: "shell"
+    resource: "git -C * push*"
+    effect: ask
+  - action: "shell"
+    resource: "git -c * push*"
+    effect: ask
+  - action: "shell"
+    resource: "git --* push*"
+    effect: ask
   - action: "execute"
     resource: "*"
     effect: deny

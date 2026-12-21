@@ -107,8 +107,10 @@ not a loop to continue.
 OpenCode evaluates an ordered list and the last matching rule wins. Agent rules
 append to the user's global rules, so an agent's broad `shell * ask` would
 otherwise turn the global `git push` deny into an ask. Every shell-capable agent
-therefore restates the push denies *after* its broad ask, and the Director's
-final rules are `edit * deny`, `shell * deny`, `execute * deny`.
+therefore restates the push rules *after* its broad ask, and the Director's final
+rules are `edit * deny`, `shell * deny`, `execute * deny`, followed by narrow
+`git push` **asks** (an owner decision): the Director may request a push and you
+approve it, but it can never push silently and no other shell command is allowed.
 
 The `--agents-live` validator parses `opencode debug agents` - the real merged
 policy including the runtime default and global rules - and probes effective

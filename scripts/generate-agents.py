@@ -86,6 +86,11 @@ def permission_block(agent: dict, all_agents: list[dict]) -> list[str]:
     if profile == "director":
         add("edit", "*", "deny")
         add("shell", "*", "deny")
+        # Owner decision: publishing is the one shell action the Director may
+        # REQUEST. It stays an interactive ask (never allow) and every other
+        # shell command remains denied.
+        for command in PUSH_DENIES:
+            add("shell", command, "ask")
         add("execute", "*", "deny")
         return lines
 

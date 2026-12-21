@@ -70,6 +70,9 @@ V20 baseline and fixed.
 - `benchmarks/run_benchmark.py` + `benchmarks/tasks.json`: reproducible deterministic
   tasks against any snapshot; agent tasks are explicitly NOT_RUN without credentials.
 - V21 doctor content markers; V20/V19 inventories are reported stale.
+- Owner-selected push policy: the Director may request `git push` (interactive
+  ask) while every other Director shell command stays denied; workers keep push
+  denied. No agent can push silently.
 - Documentation: `docs/architecture/agent-catalog.md`,
   `dispatch-and-ownership.md`, `self-improvement.md`, and updated migration and
   recovery instructions.

@@ -147,6 +147,11 @@ for action, resource in [("edit", "any/file.ts"), ("shell", "git status"),
     check(f"factory-director: {action} {resource} denied",
           effective(director, action, resource) == "deny",
           f"got={effective(director, action, resource)}")
+check("factory-director: push is an ask, never an allow",
+      effective(director, "shell", "git push origin main") == "ask",
+      f"got={effective(director, 'shell', 'git push origin main')}")
+check("factory-director: other shell stays denied",
+      effective(director, "shell", "git status") == "deny")
 check("factory-director: read allowed", effective(director, "read", "src/a.ts") == "allow")
 check("factory-director: env read asks", effective(director, "read", ".env") == "ask")
 check("factory-director: every subagent launchable",
