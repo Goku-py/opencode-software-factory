@@ -22,11 +22,19 @@
       "mode": "subagent",
       "skills": [
         "codebase-design",
-        "architecture-improvement"
+        "architecture-improvement",
+        "*"
       ],
       "mcp_tools": [
         "context7_resolve-library-id",
-        "context7_query-docs"
+        "context7_query-docs",
+        "github_*",
+        "context7_*",
+        "codegraph_*",
+        "firecrawl_*",
+        "markitdown_*",
+        "playwright_*",
+        "supermemory_*"
       ],
       "browser_grant": false,
       "can_delegate_to": [],
@@ -39,7 +47,8 @@
         "domain-modeling",
         "blast-radius",
         "database-migration-safety",
-        "database-engineering"
+        "database-engineering",
+        "*"
       ],
       "mcp_tools": [
         "context7_resolve-library-id",
@@ -48,7 +57,14 @@
         "github_search_repositories",
         "github_list_commits",
         "github_get_commit",
-        "github_get_file_contents"
+        "github_get_file_contents",
+        "github_*",
+        "context7_*",
+        "codegraph_*",
+        "firecrawl_*",
+        "markitdown_*",
+        "playwright_*",
+        "supermemory_*"
       ],
       "browser_grant": false,
       "can_delegate_to": [],
@@ -61,7 +77,8 @@
         "codebase-design",
         "domain-modeling",
         "system-design",
-        "feature-map-statechart"
+        "feature-map-statechart",
+        "*"
       ],
       "mcp_tools": [
         "context7_resolve-library-id",
@@ -71,7 +88,14 @@
         "github_list_commits",
         "github_get_commit",
         "github_get_file_contents",
-        "codegraph_codegraph_explore"
+        "codegraph_codegraph_explore",
+        "github_*",
+        "context7_*",
+        "codegraph_*",
+        "firecrawl_*",
+        "markitdown_*",
+        "playwright_*",
+        "supermemory_*"
       ],
       "browser_grant": false,
       "can_delegate_to": [],
@@ -90,14 +114,22 @@
         "review-animations",
         "improve-animations",
         "emil-design-eng",
-        "learn-taste"
+        "learn-taste",
+        "*"
       ],
       "mcp_tools": [
         "playwright_browser_navigate",
         "playwright_browser_snapshot",
         "playwright_browser_take_screenshot",
         "context7_resolve-library-id",
-        "context7_query-docs"
+        "context7_query-docs",
+        "github_*",
+        "context7_*",
+        "codegraph_*",
+        "firecrawl_*",
+        "markitdown_*",
+        "playwright_*",
+        "supermemory_*"
       ],
       "browser_grant": true,
       "can_delegate_to": [],
@@ -108,11 +140,19 @@
       "skills": [
         "domain-modeling",
         "tdd",
-        "database-engineering"
+        "database-engineering",
+        "*"
       ],
       "mcp_tools": [
         "context7_resolve-library-id",
-        "context7_query-docs"
+        "context7_query-docs",
+        "github_*",
+        "context7_*",
+        "codegraph_*",
+        "firecrawl_*",
+        "markitdown_*",
+        "playwright_*",
+        "supermemory_*"
       ],
       "browser_grant": false,
       "can_delegate_to": [],
@@ -125,7 +165,8 @@
         "engineering-workflow",
         "git-worktree-isolation",
         "prove-it-works",
-        "recall"
+        "recall",
+        "*"
       ],
       "mcp_tools": [
         "github_get_me",
@@ -139,7 +180,14 @@
         "firecrawl_firecrawl_scrape",
         "firecrawl_firecrawl_search",
         "supermemory_recall",
-        "markitdown_convert_to_markdown"
+        "markitdown_convert_to_markdown",
+        "github_*",
+        "context7_*",
+        "codegraph_*",
+        "firecrawl_*",
+        "markitdown_*",
+        "playwright_*",
+        "supermemory_*"
       ],
       "browser_grant": false,
       "can_delegate_to": [
@@ -174,7 +222,8 @@
         "choreograph",
         "interrupt-ui",
         "fix-layout-shift",
-        "break-ui"
+        "break-ui",
+        "*"
       ],
       "mcp_tools": [
         "playwright_browser_navigate",
@@ -186,7 +235,14 @@
         "playwright_browser_wait_for",
         "playwright_browser_find",
         "context7_resolve-library-id",
-        "context7_query-docs"
+        "context7_query-docs",
+        "github_*",
+        "context7_*",
+        "codegraph_*",
+        "firecrawl_*",
+        "markitdown_*",
+        "playwright_*",
+        "supermemory_*"
       ],
       "browser_grant": true,
       "can_delegate_to": [],
@@ -195,10 +251,18 @@
     "intelligence-analyst": {
       "mode": "subagent",
       "skills": [
-        "domain-modeling"
+        "domain-modeling",
+        "*"
       ],
       "mcp_tools": [
-        "context7_query-docs"
+        "context7_query-docs",
+        "github_*",
+        "context7_*",
+        "codegraph_*",
+        "firecrawl_*",
+        "markitdown_*",
+        "playwright_*",
+        "supermemory_*"
       ],
       "browser_grant": false,
       "can_delegate_to": [],
@@ -208,11 +272,19 @@
       "mode": "subagent",
       "skills": [
         "domain-modeling",
-        "tdd"
+        "tdd",
+        "*"
       ],
       "mcp_tools": [
         "context7_resolve-library-id",
-        "context7_query-docs"
+        "context7_query-docs",
+        "github_*",
+        "context7_*",
+        "codegraph_*",
+        "firecrawl_*",
+        "markitdown_*",
+        "playwright_*",
+        "supermemory_*"
       ],
       "browser_grant": false,
       "can_delegate_to": [],
@@ -224,9 +296,18 @@
         "benchmark-checklist",
         "diagnosing-bugs",
         "prove-it-works",
-        "animation-performance"
+        "animation-performance",
+        "*"
       ],
-      "mcp_tools": [],
+      "mcp_tools": [
+        "github_*",
+        "context7_*",
+        "codegraph_*",
+        "firecrawl_*",
+        "markitdown_*",
+        "playwright_*",
+        "supermemory_*"
+      ],
       "browser_grant": true,
       "can_delegate_to": [],
       "recursive_delegation": false
@@ -236,14 +317,22 @@
       "skills": [
         "release-checklist",
         "blast-radius",
-        "reliability-engineering"
+        "reliability-engineering",
+        "*"
       ],
       "mcp_tools": [
         "github_get_me",
         "github_search_repositories",
         "github_list_commits",
         "github_get_commit",
-        "github_get_file_contents"
+        "github_get_file_contents",
+        "github_*",
+        "context7_*",
+        "codegraph_*",
+        "firecrawl_*",
+        "markitdown_*",
+        "playwright_*",
+        "supermemory_*"
       ],
       "browser_grant": false,
       "can_delegate_to": [],
@@ -254,7 +343,8 @@
       "skills": [
         "code-review",
         "security-review",
-        "review-animations"
+        "review-animations",
+        "*"
       ],
       "mcp_tools": [
         "github_get_file_contents",
@@ -263,7 +353,14 @@
         "github_search_repositories",
         "playwright_browser_navigate",
         "playwright_browser_snapshot",
-        "playwright_browser_take_screenshot"
+        "playwright_browser_take_screenshot",
+        "github_*",
+        "context7_*",
+        "codegraph_*",
+        "firecrawl_*",
+        "markitdown_*",
+        "playwright_*",
+        "supermemory_*"
       ],
       "browser_grant": false,
       "can_delegate_to": [],
@@ -280,7 +377,8 @@
         "prove-it-works",
         "checklist-design",
         "break-ui",
-        "interrupt-ui"
+        "interrupt-ui",
+        "*"
       ],
       "mcp_tools": [
         "playwright_browser_navigate",
@@ -290,7 +388,14 @@
         "playwright_browser_take_screenshot",
         "playwright_browser_resize",
         "playwright_browser_wait_for",
-        "playwright_browser_find"
+        "playwright_browser_find",
+        "github_*",
+        "context7_*",
+        "codegraph_*",
+        "firecrawl_*",
+        "markitdown_*",
+        "playwright_*",
+        "supermemory_*"
       ],
       "browser_grant": true,
       "can_delegate_to": [],
@@ -300,14 +405,22 @@
       "mode": "subagent",
       "skills": [
         "research",
-        "source-audit"
+        "source-audit",
+        "*"
       ],
       "mcp_tools": [
         "firecrawl_firecrawl_scrape",
         "firecrawl_firecrawl_search",
         "context7_resolve-library-id",
         "context7_query-docs",
-        "markitdown_convert_to_markdown"
+        "markitdown_convert_to_markdown",
+        "github_*",
+        "context7_*",
+        "codegraph_*",
+        "firecrawl_*",
+        "markitdown_*",
+        "playwright_*",
+        "supermemory_*"
       ],
       "browser_grant": false,
       "can_delegate_to": [],
@@ -318,14 +431,22 @@
       "skills": [
         "threat-model",
         "security-review",
-        "privacy-review"
+        "privacy-review",
+        "*"
       ],
       "mcp_tools": [
         "github_get_me",
         "github_search_repositories",
         "github_list_commits",
         "github_get_commit",
-        "github_get_file_contents"
+        "github_get_file_contents",
+        "github_*",
+        "context7_*",
+        "codegraph_*",
+        "firecrawl_*",
+        "markitdown_*",
+        "playwright_*",
+        "supermemory_*"
       ],
       "browser_grant": false,
       "can_delegate_to": [],

@@ -1,3 +1,5 @@
+> **Permission and delegation repair:** See [the repair notes](docs/architecture/delegation-permissions-fix.md) for behavior, verification and security tradeoffs.
+
 # Portable OpenCode Development Environment
 
 A reproducible, version-controlled OpenCode setup: one orchestrator agent, fourteen specialists,

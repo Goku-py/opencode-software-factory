@@ -4,9 +4,7 @@
   "permissions": [
     { "action": "external_directory", "resource": "*", "effect": "ask" },
     { "action": "read", "resource": "*.env", "effect": "ask" },
-    { "action": "read", "resource": "*.env.*", "effect": "ask" },
-    { "action": "shell", "resource": "git push *", "effect": "deny" },
-    { "action": "shell", "resource": "*deploy*", "effect": "ask" }
+    { "action": "read", "resource": "*.env.*", "effect": "ask" }
   ],
   "mcp": {
     "servers": {

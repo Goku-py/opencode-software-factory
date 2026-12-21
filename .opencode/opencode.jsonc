@@ -4,8 +4,6 @@
   // No "mcp" duplication: inherit the user's global MCP servers.
   "default_agent": "factory-director",
   "permissions": [
-    { "action": "shell", "resource": "git push *", "effect": "deny" },
-    { "action": "shell", "resource": "*deploy*", "effect": "ask" },
     { "action": "read", "resource": "*.env", "effect": "ask" },
     { "action": "read", "resource": "*.env.*", "effect": "ask" }
   ]

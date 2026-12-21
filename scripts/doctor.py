@@ -88,10 +88,10 @@ if _versions.is_file():
 # Content markers that distinguish a V20 agent inventory from a V19 one. Names are
 # identical across versions, so name-only checks are not enough.
 V20_MARKERS = {
-    "factory-director": ["V20 dispatch rules"],
+    "factory-director": ["# Factory Director", "## Autonomous work and approvals", "sessionID"],
     "frontend-specialist": ['resource: "src/pages/*"', 'resource: "app/*"'],
     "backend-specialist": ['resource: "src/api/*"'],
-    "platform-ops": ['resource: "python scripts/verify.py *"'],
+    "platform-ops": ['resource: "*"\n    effect: allow', "## Autonomous work and approvals"],
 }
 
 def detect_configuration(target):
@@ -110,7 +110,7 @@ def detect_configuration(target):
     if missing:
         director = agents_dir / "factory-director.md"
         dtext = director.read_text(encoding="utf-8", errors="replace") if director.is_file() else ""
-        if "V19" in dtext and "V20 dispatch rules" not in dtext:
+        if "V19" in dtext and "## Autonomous work and approvals" not in dtext:
             return "V19", missing
         return "V20-incomplete", missing
     return "V20", missing
