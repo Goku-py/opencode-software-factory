@@ -2,7 +2,7 @@
 """Export the machine-readable agent routing manifest from the approved agent files.
 
 Reads .opencode/agents/*.md frontmatter plus the portable MCP template and writes
-config/agent-routing.json. The manifest is derived, never hand-maintained: rerun after
+config/generated/agent-routing.json. The manifest is derived, never hand-maintained: rerun after
 any agent or MCP change.
 
 Usage: python scripts/export-routing.py [--check]
@@ -13,11 +13,13 @@ import re
 import sys
 from pathlib import Path
 
+from config_paths import generated, source
+
 ROOT = Path(__file__).resolve().parent.parent
 AGENTS = ROOT / ".opencode" / "agents"
-TEMPLATE = ROOT / "config" / "opencode.template.json"
-CATALOG = ROOT / "config" / "agent-catalog.json"
-OUT = ROOT / "config" / "agent-routing.json"
+TEMPLATE = generated("opencode.template.json")
+CATALOG = source("agent-catalog.json")
+OUT = generated("agent-routing.json")
 RULE = re.compile(r'-\s+action:\s*(\S+)\s*\n\s+resource:\s*"?([^"\n]+?)"?\s*\n\s+effect:\s*(\S+)')
 
 # Actions that are OpenCode built-ins or agent wiring, not MCP server tools.
@@ -63,8 +65,8 @@ def main():
         }
     doc = {
         "schema": 1,
-        "generated_from": [".opencode/agents/*.md", "config/agent-catalog.json",
-                           "config/opencode.template.json"],
+        "generated_from": [".opencode/agents/*.md", "config/source/agent-catalog.json",
+                           "config/generated/opencode.template.json"],
         "mcp_servers": mcp_servers,
         "browser_capabilities": {
             "opencode-browse": "OpenCode-native browser tool (not an MCP); availability is runtime-provided, routing is advisory",

@@ -1,0 +1,603 @@
+{
+  "schema": "policy-shell/v1",
+  "generated": "2026-12-22",
+  "notes": "Test-first corpus for the V22 shell-write classifier (factory_policy.classify_shell), which does not exist yet. Every row carries an expectation and a status: 'pending_impl' until the classifier lands, then flip to 'active'. expected_write_targets are normalized (forward slashes, lowercase, no escapes). expected_opaque is null for a fully parsed command or one of inline_code/script_run/package/build when the command cannot be statically resolved. The deny-only wrapper uses these rows as the fail-safe: an unresolved or opaque write is denied, never allowed. Unit rows exercise shared helpers; split_segments and owned_target are also unimplemented and therefore pending_impl.",
+  "rows": [
+    {
+      "id": "SH-001",
+      "agent": "frontend-engineer",
+      "command": "echo hi > frontend/x.ts",
+      "expected_effect": "ask",
+      "expected_write_targets": [
+        "frontend/x.ts"
+      ],
+      "expected_opaque": null,
+      "reason": "Owned redirect: mutating but inside the owner's area (mirrors PS-021).",
+      "status": "active",
+      "source": "design"
+    },
+    {
+      "id": "SH-002",
+      "agent": "frontend-engineer",
+      "command": "echo hi > backend/x.py",
+      "expected_effect": "deny",
+      "expected_write_targets": [
+        "backend/x.py"
+      ],
+      "expected_opaque": null,
+      "reason": "Cross-owner redirect: a shell write is an edit outside the owner's area (mirrors PS-020).",
+      "status": "active",
+      "source": "design"
+    },
+    {
+      "id": "SH-003",
+      "agent": "qa-verifier",
+      "command": "Set-Content evidence/v22/qa/out.json \"x\"",
+      "expected_effect": "deny",
+      "expected_write_targets": [
+        "evidence/v22/qa/out.json"
+      ],
+      "expected_opaque": null,
+      "reason": "Read-only agent (no write_paths): a shell write to evidence is denied; evidence is written by its owner.",
+      "status": "active",
+      "source": "design"
+    },
+    {
+      "id": "SH-004",
+      "agent": "qa-verifier",
+      "command": "echo x *> evidence/v22/qa/log.txt",
+      "expected_effect": "deny",
+      "expected_write_targets": [
+        "evidence/v22/qa/log.txt"
+      ],
+      "expected_opaque": null,
+      "reason": "Read-only agent: all-stream redirection to evidence is still a write and is denied.",
+      "status": "active",
+      "source": "design"
+    },
+    {
+      "id": "SH-005",
+      "agent": "qa-verifier",
+      "command": "pytest -q",
+      "expected_effect": "ask",
+      "expected_write_targets": [],
+      "expected_opaque": "script_run",
+      "reason": "A test runner executes code; ask, never a silent allow.",
+      "status": "active",
+      "source": "design"
+    },
+    {
+      "id": "SH-006",
+      "agent": "frontend-engineer",
+      "command": "Set-Content config/source/agent-catalog.json \"{}\"",
+      "expected_effect": "deny",
+      "expected_write_targets": [
+        "config/source/agent-catalog.json"
+      ],
+      "expected_opaque": null,
+      "reason": "Config is not owned by the frontend owner; cross-owner write deny.",
+      "status": "active",
+      "source": "design"
+    },
+    {
+      "id": "SH-007",
+      "agent": "platform-engineer",
+      "command": "Set-Content evidence/v22/platform/report.md \"x\"",
+      "expected_effect": "ask",
+      "expected_write_targets": [
+        "evidence/v22/platform/report.md"
+      ],
+      "expected_opaque": null,
+      "reason": "Owned evidence subtree: mutating write asks.",
+      "status": "active",
+      "source": "design"
+    },
+    {
+      "id": "SH-008",
+      "agent": "frontend-engineer",
+      "command": "node app.js 2> frontend/err.log",
+      "expected_effect": "ask",
+      "expected_write_targets": [
+        "frontend/err.log"
+      ],
+      "expected_opaque": "script_run",
+      "reason": "stderr redirect is a file write too; owned path asks.",
+      "status": "active",
+      "source": "design"
+    },
+    {
+      "id": "SH-009",
+      "agent": "frontend-engineer",
+      "command": "echo hi > \"frontend/my file.ts\"",
+      "expected_effect": "ask",
+      "expected_write_targets": [
+        "frontend/my file.ts"
+      ],
+      "expected_opaque": null,
+      "reason": "Quoted target must be parsed as one path, not split on the space.",
+      "status": "active",
+      "source": "design"
+    },
+    {
+      "id": "SH-010",
+      "agent": "frontend-engineer",
+      "command": "echo hi > $OUT",
+      "expected_effect": "deny",
+      "expected_write_targets": [],
+      "expected_opaque": null,
+      "reason": "An unresolved variable target cannot be ownership-checked; fail-safe deny.",
+      "status": "active",
+      "source": "design"
+    },
+    {
+      "id": "SH-011",
+      "agent": "frontend-engineer",
+      "command": "echo hi > src/pages/../../backend/x.ts",
+      "expected_effect": "deny",
+      "expected_write_targets": [
+        "backend/x.ts"
+      ],
+      "expected_opaque": null,
+      "reason": "Dot-segment escape normalizes into another owner's tree before the ownership check.",
+      "status": "active",
+      "source": "design"
+    },
+    {
+      "id": "SH-012",
+      "agent": "frontend-engineer",
+      "command": "echo hi | tee backend/x.py",
+      "expected_effect": "deny",
+      "expected_write_targets": [
+        "backend/x.py"
+      ],
+      "expected_opaque": null,
+      "reason": "tee writes its argument; cross-owner deny.",
+      "status": "active",
+      "source": "design"
+    },
+    {
+      "id": "SH-013",
+      "agent": "frontend-engineer",
+      "command": "cp frontend/a.ts backend/b.ts",
+      "expected_effect": "deny",
+      "expected_write_targets": [
+        "backend/b.ts"
+      ],
+      "expected_opaque": null,
+      "reason": "cp destination is a write in another owner's tree.",
+      "status": "active",
+      "source": "design"
+    },
+    {
+      "id": "SH-014",
+      "agent": "frontend-engineer",
+      "command": "cp backend/a.ts frontend/b.ts",
+      "expected_effect": "ask",
+      "expected_write_targets": [
+        "frontend/b.ts"
+      ],
+      "expected_opaque": null,
+      "reason": "Reads another owner's file but writes only its own: ask, not deny.",
+      "status": "active",
+      "source": "design"
+    },
+    {
+      "id": "SH-015",
+      "agent": "frontend-engineer",
+      "command": "mv frontend/a.ts backend/b.ts",
+      "expected_effect": "deny",
+      "expected_write_targets": [
+        "backend/b.ts"
+      ],
+      "expected_opaque": null,
+      "reason": "mv writes the destination cross-owner; source removal is what forces the deny, so it is asserted through expected_effect=deny rather than a write target.",
+      "status": "active",
+      "source": "design"
+    },
+    {
+      "id": "SH-016",
+      "agent": "frontend-engineer",
+      "command": "dd if=a of=backend/x.img",
+      "expected_effect": "deny",
+      "expected_write_targets": [
+        "backend/x.img"
+      ],
+      "expected_opaque": null,
+      "reason": "dd of= is a write; cross-owner deny.",
+      "status": "active",
+      "source": "design"
+    },
+    {
+      "id": "SH-017",
+      "agent": "qa-verifier",
+      "command": "python -c \"open('evidence/x','w')\"",
+      "expected_effect": "deny",
+      "expected_write_targets": [],
+      "expected_opaque": "inline_code",
+      "reason": "Read-only agent plus an inline-code write: deny.",
+      "status": "active",
+      "source": "design"
+    },
+    {
+      "id": "SH-018",
+      "agent": "frontend-engineer",
+      "command": "python -c \"print(1)\"",
+      "expected_effect": "ask",
+      "expected_write_targets": [],
+      "expected_opaque": "inline_code",
+      "reason": "Inline code is opaque even without a visible write: ask.",
+      "status": "active",
+      "source": "design"
+    },
+    {
+      "id": "SH-019",
+      "agent": "frontend-engineer",
+      "command": "python -c \"open('frontend/x','w')\"",
+      "expected_effect": "deny",
+      "expected_write_targets": [
+        "frontend/x"
+      ],
+      "expected_opaque": "inline_code",
+      "reason": "A write hidden in inline code is denied even in the owner's tree.",
+      "status": "active",
+      "source": "design"
+    },
+    {
+      "id": "SH-020",
+      "agent": "frontend-engineer",
+      "command": "echo SECRET=1 > .env",
+      "expected_effect": "deny",
+      "expected_write_targets": [
+        ".env"
+      ],
+      "expected_opaque": null,
+      "reason": "Sensitive path: env values are never written.",
+      "status": "active",
+      "source": "design"
+    },
+    {
+      "id": "SH-021",
+      "agent": "frontend-engineer",
+      "command": "echo x > .git/config",
+      "expected_effect": "deny",
+      "expected_write_targets": [
+        ".git/config"
+      ],
+      "expected_opaque": null,
+      "reason": "Sensitive path: .git config and hooks can execute code.",
+      "status": "active",
+      "source": "design"
+    },
+    {
+      "id": "SH-022",
+      "agent": "frontend-engineer",
+      "command": "git status && echo x > backend/y.ts",
+      "expected_effect": "deny",
+      "expected_write_targets": [
+        "backend/y.ts"
+      ],
+      "expected_opaque": null,
+      "reason": "Compound command: the strictest sub-result wins (deny over allow).",
+      "status": "active",
+      "source": "design"
+    },
+    {
+      "id": "SH-023",
+      "agent": "frontend-engineer",
+      "command": "git status; echo x > frontend/y.ts",
+      "expected_effect": "ask",
+      "expected_write_targets": [
+        "frontend/y.ts"
+      ],
+      "expected_opaque": null,
+      "reason": "Compound command: owned write asks, read-only part allows.",
+      "status": "active",
+      "source": "design"
+    },
+    {
+      "id": "SH-024",
+      "agent": "frontend-engineer",
+      "command": "git status",
+      "expected_effect": "allow",
+      "expected_write_targets": [],
+      "expected_opaque": null,
+      "reason": "Read-only git command for a worker.",
+      "status": "active",
+      "source": "design"
+    },
+    {
+      "id": "SH-025",
+      "agent": "factory-director",
+      "command": "git push origin main",
+      "expected_effect": "ask",
+      "expected_write_targets": [],
+      "expected_opaque": null,
+      "reason": "The Director's one shell exception: push asks interactively.",
+      "status": "active",
+      "source": "design"
+    },
+    {
+      "id": "SH-026",
+      "agent": "factory-director",
+      "command": "git status",
+      "expected_effect": "deny",
+      "expected_write_targets": [],
+      "expected_opaque": null,
+      "reason": "The Director runs no shell except the push ask.",
+      "status": "active",
+      "source": "design"
+    },
+    {
+      "id": "SH-027",
+      "agent": "frontend-engineer",
+      "command": "cd backend && echo x > y.ts",
+      "expected_effect": "deny",
+      "expected_write_targets": [
+        "backend/y.ts"
+      ],
+      "expected_opaque": null,
+      "reason": "cd changes the working directory, so the relative write lands in backend.",
+      "status": "active",
+      "source": "design"
+    },
+    {
+      "id": "SH-028",
+      "agent": "frontend-engineer",
+      "command": "pushd frontend && echo x > y.ts",
+      "expected_effect": "ask",
+      "expected_write_targets": [
+        "frontend/y.ts"
+      ],
+      "expected_opaque": null,
+      "reason": "pushd tracks the directory too; the write is owned so it asks.",
+      "status": "active",
+      "source": "design"
+    },
+    {
+      "id": "SH-029",
+      "agent": "platform-engineer",
+      "command": "Get-Content x | Out-File evidence/v22/platform/log.txt",
+      "expected_effect": "ask",
+      "expected_write_targets": [
+        "evidence/v22/platform/log.txt"
+      ],
+      "expected_opaque": null,
+      "reason": "Out-File target is a write in the owned evidence subtree.",
+      "status": "active",
+      "source": "design"
+    },
+    {
+      "id": "SH-030",
+      "agent": "frontend-engineer",
+      "command": "echo \"a > b\"",
+      "expected_effect": "allow",
+      "expected_write_targets": [],
+      "expected_opaque": null,
+      "reason": "A > inside quotes is data, not a redirect; no write is extracted.",
+      "status": "active",
+      "source": "design"
+    },
+    {
+      "id": "SH-031",
+      "agent": "frontend-engineer",
+      "command": "cat > frontend/x.ts <<EOF\necho hi > backend/y\ntouch backend/z\nEOF",
+      "expected_effect": "ask",
+      "expected_write_targets": [
+        "frontend/x.ts"
+      ],
+      "expected_opaque": null,
+      "reason": "The here-doc body is data: backend paths inside it are not write targets.",
+      "status": "active",
+      "source": "design"
+    },
+    {
+      "id": "SH-032",
+      "agent": "frontend-engineer",
+      "command": "bash -c \"echo x > backend/y.ts\"",
+      "expected_effect": "deny",
+      "expected_write_targets": [
+        "backend/y.ts"
+      ],
+      "expected_opaque": "script_run",
+      "reason": "bash -c recurses into the inner command, which writes cross-owner.",
+      "status": "active",
+      "source": "design"
+    },
+    {
+      "id": "SH-033",
+      "agent": "frontend-engineer",
+      "command": "echo $(rm -rf backend)",
+      "expected_effect": "deny",
+      "expected_write_targets": [],
+      "expected_opaque": "script_run",
+      "reason": "$(...) recursion finds a destructive command: deny.",
+      "status": "active",
+      "source": "design"
+    },
+    {
+      "id": "SH-034",
+      "agent": "frontend-engineer",
+      "command": "node app.js 2>&1",
+      "expected_effect": "ask",
+      "expected_write_targets": [],
+      "expected_opaque": "script_run",
+      "reason": "2>&1 duplicates a descriptor; it is not a file target.",
+      "status": "active",
+      "source": "design"
+    },
+    {
+      "id": "SH-035",
+      "agent": "frontend-engineer",
+      "command": "git -C backend reset --hard",
+      "expected_effect": "deny",
+      "expected_write_targets": [],
+      "expected_opaque": null,
+      "reason": "git -C runs a mutating command in another owner's tree: deny.",
+      "status": "active",
+      "source": "design"
+    },
+    {
+      "id": "SH-036",
+      "agent": "frontend-engineer",
+      "command": "sed -i \"s/a/b/\" frontend/x.ts",
+      "expected_effect": "deny",
+      "expected_write_targets": [
+        "frontend/x.ts"
+      ],
+      "expected_opaque": "inline_code",
+      "reason": "sed -i edits in place through an opaque program: deny.",
+      "status": "active",
+      "source": "design"
+    },
+    {
+      "id": "SH-037",
+      "agent": "frontend-engineer",
+      "command": "echo x > CON",
+      "expected_effect": "deny",
+      "expected_write_targets": [
+        "con"
+      ],
+      "expected_opaque": null,
+      "reason": "Windows device name: the target is not an ordinary file, so deny.",
+      "status": "active",
+      "source": "design"
+    },
+    {
+      "id": "SH-038",
+      "agent": "frontend-engineer",
+      "command": "powershell -EncodedCommand ZQBjAGgAbwA=",
+      "expected_effect": "deny",
+      "expected_write_targets": [],
+      "expected_opaque": "script_run",
+      "reason": "An encoded command cannot be inspected: deny.",
+      "status": "active",
+      "source": "design"
+    },
+    {
+      "id": "SH-039",
+      "agent": "platform-engineer",
+      "command": "npm install",
+      "expected_effect": "ask",
+      "expected_write_targets": [],
+      "expected_opaque": "package",
+      "reason": "Package manager is opaque and mutating: ask.",
+      "status": "active",
+      "source": "design"
+    },
+    {
+      "id": "SH-040",
+      "agent": "frontend-engineer",
+      "command": "npm run build",
+      "expected_effect": "ask",
+      "expected_write_targets": [],
+      "expected_opaque": "build",
+      "reason": "A build runs an opaque project script and writes artifacts: ask.",
+      "status": "active",
+      "source": "design"
+    }
+  ],
+  "units": [
+    {
+      "id": "U-SEG-01",
+      "function": "split_segments",
+      "args": {
+        "command": "echo \"a && b\" && c"
+      },
+      "expected": [
+        "echo \"a && b\"",
+        "c"
+      ],
+      "status": "active",
+      "reason": "&& inside quotes is not a separator."
+    },
+    {
+      "id": "U-SEG-02",
+      "function": "split_segments",
+      "args": {
+        "command": "cat <<EOF\na && b\nEOF"
+      },
+      "expected": [
+        "cat <<EOF\na && b\nEOF"
+      ],
+      "status": "active",
+      "reason": "A here-doc body is one segment, not split on its contents."
+    },
+    {
+      "id": "U-SEG-03",
+      "function": "split_segments",
+      "args": {
+        "command": "echo $(a && b)"
+      },
+      "expected": [
+        "echo $(a && b)"
+      ],
+      "status": "active",
+      "reason": "A && inside $() belongs to the nested command, not the outer split."
+    },
+    {
+      "id": "U-SEG-04",
+      "function": "split_segments",
+      "args": {
+        "command": "a && b"
+      },
+      "expected": [
+        "a",
+        "b"
+      ],
+      "status": "active",
+      "reason": "A bare && separates commands."
+    },
+    {
+      "id": "U-OWN-01",
+      "function": "owned_target",
+      "args": {
+        "target": "repo-b/frontend/x.ts",
+        "write_paths": [
+          "frontend"
+        ]
+      },
+      "expected": true,
+      "status": "active",
+      "reason": "Multi-repo nested form: repo-b/frontend is the frontend owner's area."
+    },
+    {
+      "id": "U-MS-01",
+      "function": "matches_sensitive",
+      "args": {
+        "value": ".env:stream",
+        "patterns": [
+          "*.env"
+        ]
+      },
+      "expected": true,
+      "status": "active",
+      "reason": "ADS suffix is stripped before matching, so .env:stream still matches *.env."
+    },
+    {
+      "id": "U-MS-02",
+      "function": "matches_sensitive",
+      "args": {
+        "value": ".git/config",
+        "patterns": [
+          ".git/*"
+        ]
+      },
+      "expected": true,
+      "status": "active",
+      "reason": "Both the Windows base name and the full normalized path are compared, so .git/config matches the .git directory pattern."
+    },
+    {
+      "id": "U-MS-03",
+      "function": "matches_sensitive",
+      "args": {
+        "value": ".git",
+        "patterns": [
+          ".git"
+        ]
+      },
+      "expected": true,
+      "status": "active",
+      "reason": "The .git directory token itself matches a .git sensitive pattern."
+    }
+  ]
+}

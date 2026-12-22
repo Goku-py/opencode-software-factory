@@ -20,6 +20,15 @@ permissions:
   - action: "read"
     resource: "*.env.*"
     effect: ask
+  - action: "read"
+    resource: "*.env.example"
+    effect: allow
+  - action: "read"
+    resource: "*.env.sample"
+    effect: allow
+  - action: "read"
+    resource: "*.env.template"
+    effect: allow
   - action: "subagent"
     resource: "*"
     effect: deny
@@ -119,6 +128,93 @@ permissions:
   - action: "shell"
     resource: "* rm *"
     effect: ask
+  - action: "shell"
+    resource: "Set-Content *"
+    effect: deny
+  - action: "shell"
+    resource: "*Set-Content *"
+    effect: deny
+  - action: "shell"
+    resource: "Add-Content *"
+    effect: deny
+  - action: "shell"
+    resource: "*Add-Content *"
+    effect: deny
+  - action: "shell"
+    resource: "Clear-Content *"
+    effect: deny
+  - action: "shell"
+    resource: "*Clear-Content *"
+    effect: deny
+  - action: "shell"
+    resource: "Out-File *"
+    effect: deny
+  - action: "shell"
+    resource: "*Out-File *"
+    effect: deny
+  - action: "shell"
+    resource: "Tee-Object *"
+    effect: deny
+  - action: "shell"
+    resource: "*Tee-Object *"
+    effect: deny
+  - action: "shell"
+    resource: "Export-Csv *"
+    effect: deny
+  - action: "shell"
+    resource: "*Export-Csv *"
+    effect: deny
+  - action: "shell"
+    resource: "Export-Clixml *"
+    effect: deny
+  - action: "shell"
+    resource: "*Export-Clixml *"
+    effect: deny
+  - action: "shell"
+    resource: "*>> *"
+    effect: deny
+  - action: "shell"
+    resource: "* >> *"
+    effect: deny
+  - action: "shell"
+    resource: "*2> *"
+    effect: deny
+  - action: "shell"
+    resource: "* 2> *"
+    effect: deny
+  - action: "shell"
+    resource: "*&> *"
+    effect: deny
+  - action: "shell"
+    resource: "* &> *"
+    effect: deny
+  - action: "shell"
+    resource: "python -c*"
+    effect: deny
+  - action: "shell"
+    resource: "python3 -c*"
+    effect: deny
+  - action: "shell"
+    resource: "node -e*"
+    effect: deny
+  - action: "shell"
+    resource: "node --eval*"
+    effect: deny
+  - action: "shell"
+    resource: "bash -c*"
+    effect: deny
+  - action: "shell"
+    resource: "sh -c*"
+    effect: deny
+  - action: "shell"
+    resource: "powershell -Command*"
+    effect: deny
+  - action: "shell"
+    resource: "pwsh -Command*"
+    effect: deny
+  - action: "shell"
+    resource: "powershell -EncodedCommand*"
+    effect: deny
   - action: "edit"
     resource: "*"
     effect: deny

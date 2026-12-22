@@ -1,5 +1,5 @@
-// Factory Runtime plugin (V21) - delegation/evidence event logging.
-// V21 evaluation: retained because it uses only supported hooks (tool execute.after,
+// Factory Runtime plugin (V22) - delegation/evidence event logging.
+// V22 evaluation: retained because it uses only supported hooks (tool execute.after,
 // session fork, event subscribe), has no unsupported timing/verification/permission
 // diagnostics invented into it, and its containment is covered by
 // tests/plugin_log_containment_test.mjs. Unimplemented prompt capabilities (run timing,

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""V21 self-improvement regression: evidence, review, rollback, no self-granted power."""
+"""V22 self-improvement regression: evidence, review, rollback, no self-granted power."""
 import copy
 import json
 import sys

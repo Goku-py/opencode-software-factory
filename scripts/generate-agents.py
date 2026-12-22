@@ -1,45 +1,34 @@
 #!/usr/bin/env python3
-"""Generate the V21 agent files from config/agent-catalog.json.
+"""Generate the agent files from config/source/agent-catalog.json.
 
-The catalog is the single source of truth for the roster, ownership, skills,
-MCP grants and role contracts. Permissions are composed from an explicit
-profile so a role cannot silently gain a broad grant:
+The catalog supplies the roster, ownership intents, skills, MCP grants and role
+contracts. Every permission rule is emitted by factory_policy from
+config/policy/*.json - this script holds no rule literals. The same emitter
+fills the permissions section of config/generated/opencode.template.json from
+config/policy/global.json, leaving the MCP and plugin sections untouched.
 
-  director    read-only coordination; edit, shell, execute and unlisted tools denied
-  implementer assigned writable paths only; shell asks; subagents denied
-  reviewer    read-only; no writable tree; subagents denied
-  verifier    read-only; approved test commands ask; no edits
-  maintainer  factory edits ask and require assignment; no self-grants
-
-Ordered-rule discipline (last match wins): the catch-all deny is first, then
-read access, then tool grants, then broad shell ask, then narrow shell denials,
-then edit ownership allows, and finally the sensitive-path denies.
+Ordered-rule discipline (last match wins) is implemented in
+factory_policy.agent_permission_rules.
 
 Usage: python scripts/generate-agents.py [--check]
 """
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 
-from factory_policy import (ROOT, catalog_agents, expand_write_pattern,
-                            ownership_conflicts)
+from config_paths import generated, source
+from factory_policy import (ROOT, agent_permission_rules, catalog_agents,
+                            global_permission_rules, ownership_conflicts)
+from version_info import configuration
 
 AGENTS_DIR = ROOT / ".opencode" / "agents"
-
-# Pure analysis roles get no shell at all; everything else asks per command.
-SHELL_DENY = {
-    "research-triager", "domain-analyst", "solution-architect", "design-reviewer",
-    "requirements-analyst", "api-contract-reviewer", "accessibility-reviewer",
-    "design-researcher", "migration-reviewer", "dependency-reviewer",
-    "routing-evaluator", "policy-auditor", "run-analyst", "release-reviewer",
-}
-
-PUSH_DENIES = ["git push*", "git -C * push*", "git -c * push*", "git --* push*"]
-DESTRUCTIVE_ASKS = ["Remove-Item *", "rm *", "rmdir *", "del *", "erase *",
-                    "git rm *", "git clean *", "git branch -D *",
-                    "*Remove-Item *", "* rm *"]
+TEMPLATE = generated("opencode.template.json")
+CATALOG = source("agent-catalog.json")
+PERMISSIONS_BLOCK = re.compile(r'(?ms)^  "permissions": \[\n.*?^  \],\n')
+CONFIGURATION_FIELD = re.compile(r'(?m)^(\s*"configuration":\s*)"[^"]*"')
 
 
 def q(text: str) -> str:
@@ -53,75 +42,57 @@ def rule(action: str, resource: str, effect: str) -> list[str]:
     return [f"  - action: {q(action)}", f"    resource: {q(resource)}", f"    effect: {effect}"]
 
 
-def permission_block(agent: dict, all_agents: list[dict]) -> list[str]:
-    aid, profile = agent["id"], agent["profile"]
+def permission_block(agent: dict) -> list[str]:
+    """Every rule for one agent, emitted from config/policy by factory_policy."""
     lines: list[str] = []
-    add = lambda *r: lines.extend(rule(*r))
-
-    add("*", "*", "deny")
-    add("read", "*", "allow")
-    add("glob", "*", "allow")
-    add("grep", "*", "allow")
-    add("read", "*.env", "ask")
-    add("read", "*.env.*", "ask")
-
-    add("subagent", "*", "deny")
-    if profile == "director":
-        for child in sorted(a["id"] for a in all_agents if a["id"] != aid):
-            add("subagent", child, "allow")
-        add("question", "*", "allow")
-        add("webfetch", "*", "allow")
-        add("websearch", "*", "allow")
-        add("todowrite", "*", "allow")
-        add("todoread", "*", "allow")
-
-    add("skill", "*", "deny")
-    for skill in agent.get("skills", []):
-        add("skill", skill, "allow")
-    for tool in agent.get("mcp_tools", []):
-        add(tool, "*", "allow")
-
-    add("external_directory", "*", "ask")
-
-    if profile == "director":
-        add("edit", "*", "deny")
-        add("shell", "*", "deny")
-        # Owner decision: publishing is the one shell action the Director may
-        # REQUEST. It stays an interactive ask (never allow) and every other
-        # shell command remains denied.
-        for command in PUSH_DENIES:
-            add("shell", command, "ask")
-        add("execute", "*", "deny")
-        return lines
-
-    if aid in SHELL_DENY:
-        add("shell", "*", "deny")
-    else:
-        add("shell", "*", "ask")
-        for command in PUSH_DENIES:
-            add("shell", command, "deny")
-        add("shell", "*deploy*", "ask")
-        add("shell", "* deploy*", "ask")
-        add("shell", "deploy*", "ask")
-        add("shell", "terraform apply*", "ask")
-        add("shell", "kubectl apply*", "ask")
-        add("shell", "docker push*", "ask")
-        add("shell", "npm publish*", "ask")
-        add("shell", "vercel --prod*", "ask")
-        for command in DESTRUCTIVE_ASKS:
-            add("shell", command, "ask")
-
-    add("edit", "*", "deny")
-    for path in agent.get("write_paths", []):
-        effect = "ask" if profile == "maintainer" else "allow"
-        for pattern in expand_write_pattern(path):
-            add("edit", pattern, effect)
-    for pattern in ["*.env", "*.env.*", ".git/*", "*/.git/*",
-                    ".opencode/opencode.jsonc", "*/.opencode/opencode.jsonc",
-                    # Dot segments could otherwise resolve into another owner's tree.
-                    "*..*"]:
-        add("edit", pattern, "deny")
+    for action, resource, effect in agent_permission_rules(agent["id"]):
+        lines.extend(rule(action, resource, effect))
     return lines
+
+
+def render_permissions(rules: list[tuple[str, str, str]]) -> str:
+    """The template's permissions array, formatted like the checked-in file."""
+    lines = ['  "permissions": [']
+    for index, (action, resource, effect) in enumerate(rules):
+        comma = "," if index < len(rules) - 1 else ""
+        lines.append(f'    {{ "action": {q(action)}, "resource": {q(resource)}, '
+                     f'"effect": {q(effect)} }}{comma}')
+    lines.append("  ],")
+    return "\n".join(lines) + "\n"
+
+
+def sync_catalog_version(check: bool) -> list[str]:
+    """Keep the catalog's configuration field derived from config/source/versions.json."""
+    text = CATALOG.read_text(encoding="utf-8")
+    updated, count = CONFIGURATION_FIELD.subn(
+        lambda match: match.group(1) + q(configuration()), text, count=1)
+    if count != 1:
+        return ["could not locate the configuration field in config/source/agent-catalog.json"]
+    if check:
+        return [] if updated == text else \
+            ["config/source/agent-catalog.json configuration is not derived from config/source/versions.json"]
+    if updated != text:
+        CATALOG.write_text(updated, encoding="utf-8", newline="\n")
+    return []
+
+
+def sync_template(check: bool) -> list[str]:
+    """Write (or, for --check, verify) template permissions from global.json.
+
+    Only the permissions array is replaced; the MCP and plugin sections are
+    left byte-for-byte untouched.
+    """
+    text = TEMPLATE.read_text(encoding="utf-8")
+    updated, count = PERMISSIONS_BLOCK.subn(lambda _: render_permissions(global_permission_rules()),
+                                           text, count=1)
+    if count != 1:
+        return ["could not locate the permissions block in config/generated/opencode.template.json"]
+    if check:
+        return [] if updated == text else \
+            ["config/generated/opencode.template.json permissions drift from config/policy/global.json"]
+    if updated != text:
+        TEMPLATE.write_text(updated, encoding="utf-8", newline="\n")
+    return []
 
 
 def body(agent: dict) -> str:
@@ -245,17 +216,17 @@ def body(agent: dict) -> str:
 def render(agent: dict, all_agents: list[dict]) -> str:
     lines = ["---", f"description: {q(agent['description'])}", f"mode: {agent['mode']}",
              "permissions:"]
-    lines += permission_block(agent, all_agents)
+    lines += permission_block(agent)
     lines += ["---", body(agent)]
     return "\n".join(lines)
 
 
 def main() -> int:
     agents = catalog_agents()
-    ordered = [a for a in json.loads((ROOT / "config" / "agent-catalog.json").read_text(encoding="utf-8"))["agents"]]
+    ordered = [a for a in json.loads(CATALOG.read_text(encoding="utf-8"))["agents"]]
     problems = []
-    if len(ordered) != 36 or len(agents) != 36:
-        problems.append(f"catalog must contain exactly 36 agents, got {len(ordered)}")
+    if not ordered or len(ordered) != len(agents):
+        problems.append(f"catalog agents must be unique and non-empty, got {len(ordered)} entries / {len(agents)} ids")
     if sum(1 for a in ordered if a["mode"] == "primary") != 1:
         problems.append("catalog must contain exactly one primary agent")
     conflicts = ownership_conflicts(agents)
@@ -277,12 +248,17 @@ def main() -> int:
     if "--check" in sys.argv:
         extras = sorted(p.name for p in AGENTS_DIR.glob("*.md")
                         if p.stem not in agents)
-        if stale or extras:
-            print(f"FAIL  stale={stale} unexpected={extras}")
+        derived_problems = sync_template(check=True) + sync_catalog_version(check=True)
+        if stale or extras or derived_problems:
+            print(f"FAIL  stale={stale} unexpected={extras} {derived_problems}")
             return 1
         print(f"PASS  {len(ordered)} generated agent files match the catalog")
         return 0
-    print(f"wrote {len(ordered)} agent files from config/agent-catalog.json")
+    derived_problems = sync_template(check=False) + sync_catalog_version(check=False)
+    if derived_problems:
+        print("FAIL  " + "; ".join(derived_problems))
+        return 1
+    print(f"wrote {len(ordered)} agent files from config/source/agent-catalog.json")
     return 0
 
 

@@ -20,6 +20,15 @@ permissions:
   - action: "read"
     resource: "*.env.*"
     effect: ask
+  - action: "read"
+    resource: "*.env.example"
+    effect: allow
+  - action: "read"
+    resource: "*.env.sample"
+    effect: allow
+  - action: "read"
+    resource: "*.env.template"
+    effect: allow
   - action: "subagent"
     resource: "*"
     effect: deny
@@ -28,6 +37,15 @@ permissions:
     effect: deny
   - action: "skill"
     resource: "feature-map-statechart"
+    effect: allow
+  - action: "skill"
+    resource: "better-motion"
+    effect: allow
+  - action: "skill"
+    resource: "gestures"
+    effect: allow
+  - action: "skill"
+    resource: "interrupt-ui"
     effect: allow
   - action: "context7_resolve-library-id"
     resource: "*"
@@ -164,6 +182,15 @@ permissions:
   - action: "edit"
     resource: "*..*"
     effect: deny
+  - action: "edit"
+    resource: "*.env.example"
+    effect: ask
+  - action: "edit"
+    resource: "*.env.sample"
+    effect: ask
+  - action: "edit"
+    resource: "*.env.template"
+    effect: ask
 ---
 # UI State Engineer
 
@@ -192,7 +219,7 @@ Older responses cannot replace newer state.
 ## Access and skills
 
 Access: Edit assigned state files only. Shell asks.
-Skills are lazy: load only what the current task needs: `feature-map-statechart`.
+Skills are lazy: load only what the current task needs: `feature-map-statechart`, `better-motion`, `gestures`, `interrupt-ui`.
 
 ## Handoff
 

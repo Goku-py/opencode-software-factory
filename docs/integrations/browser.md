@@ -1,6 +1,7 @@
 # Browser tooling
 
-Two complementary browser tools are used, and they are not duplicated for the same operation:
+Configuration **V22**. Two complementary browser tools are used, and they are not duplicated
+for the same operation:
 
 | Tool | Kind | Use for |
 |---|---|---|
@@ -16,10 +17,11 @@ Do not invoke both for the same operation.
 
 ## Agent routing
 
-Browser capability is granted narrowly and exact-set validated
-(`scripts/validate.py`): frontend-specialist, qa-lead, creative-director and
-performance-engineer hold the browser permission where configured; other agents are denied and
-must route browser work through the director. Playwright tool grants per agent are listed in
+Browser capability is granted narrowly and exact-set validated (`scripts/validate.py`). In the
+V22 catalog, Playwright MCP tools are granted to roles such as `frontend-engineer`,
+`qa-verifier`, `design-reviewer`, `bug-reproducer` and `accessibility-reviewer`; other agents are
+denied and must route browser work through the Director. Per-agent grants are listed in
+[agent catalog](../architecture/agent-catalog.md) and
 [the MCP and plugin manifest](mcp-plugin-manifest.md).
 
 ## Setup
@@ -28,6 +30,7 @@ must route browser work through the director. Playwright tool grants per agent a
 - Playwright MCP is declared in the template (`npx @playwright/mcp`, pinned). It launches a local
   browser and needs no auth.
 - Browser availability is runtime-provided; if `[browser.denied]` appears, the agent has no
-  browser permission - use the granted tool or ask the director, and do not retry blindly.
+  browser permission - use the granted tool or ask the Director, and do not retry blindly.
 
-Chrome DevTools MCP and Stitch are not part of the desired V19 configuration.
+Browser/MCP authentication is not verified by this repository; it is reported blocked when
+unavailable. Chrome DevTools MCP and Stitch are not part of the desired configuration.

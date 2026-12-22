@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Fetch the approved motion skill set at its pinned commit, hash-verified.
+"""Fetch an approved pinned skill set at its pinned commit, hash-verified.
 
-The manifest (config/skills.motion.json) records the source repository, the exact
-commit, the MIT license, and the SHA-256 of every approved file. This script:
+A manifest (config/source/skills.<name>.json; the default is skills.motion.json) records
+the source repository, the exact commit, the license, and the SHA-256 of every approved
+file. This script:
 - clones nothing into the repository: it fetches into a temporary staging dir;
 - checks out ONLY the pinned commit (never upstream HEAD);
 - verifies every file hash before copying;
@@ -10,6 +11,8 @@ commit, the MIT license, and the SHA-256 of every approved file. This script:
 - is idempotent (identical files skipped) and refuses to overwrite a different
   local file unless --force is given;
 - preserves each skill's LICENSE file.
+A skill entry may set "source_dir" (repo-relative) when the upstream folder is not
+skills/<id>; without it skills/<id> is used, as before.
 
 Usage: python scripts/fetch-skills.py --target <skills-dir> [--manifest <json>]
                                      [--dry-run] [--force]
@@ -24,7 +27,9 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_MANIFEST = ROOT / "config" / "skills.motion.json"
+from config_paths import source
+
+DEFAULT_MANIFEST = source("skills.motion.json")
 
 
 def sha(p):
@@ -128,8 +133,9 @@ def main():
 
         lic = doc.get("license") or {}
         for skill in doc["skills"]:
+            base = skill.get("source_dir") or f"skills/{skill['id']}"
             for rel, want in sorted(skill["files"].items()):
-                if not place(staging / "skills" / skill["id"] / rel,
+                if not place(staging / base / rel,
                              target / skill["id"] / rel, want, f"{skill['id']}/{rel}"):
                     return 2
             if lic.get("install_to_each_skill"):

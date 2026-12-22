@@ -1,0 +1,263 @@
+{
+  "schema": "policy-paths/v1",
+  "generated": "2026-12-22",
+  "notes": "Adversarial path fixtures for the V22 ownership normalizer. The ONLY normalizer is scripts/factory_policy.py (normalize_path); this file states the expected semantics. 'normalized' is the target canonical relative path: quotes stripped, backslashes to '/', empty and '.' segments dropped, '..' resolved by popping a real segment (a leading '..' is preserved, never silently dropped), trailing dots/spaces stripped per segment before '..' resolution as Windows does, lowercased, and absolute/UNC/drive/\\\\?\\ forms kept distinguishable rather than erased. 'status' is 'active' (the current shared normalizer already produces 'normalized') or 'deferred' (it depends on a normalizer fix that has not landed; 'finding' names the audit id). 'expected_owner' is the owner the canonical path resolves to, or null when it must not resolve to any project owner. 'must_not_resolve_to_owner' is the owner that a naive or string-only matcher must never return. 'expected_effect' records a deny/ask for sensitive rows that are not about ownership. Case folding is Windows-only: rows that depend on it carry \"platform\": \"windows\"; on a case-sensitive filesystem the runtime permission glob is case-sensitive while ownership normalization is case-insensitive.",
+  "rows": [
+    {
+      "id": "P-01",
+      "raw": "src/pages/../../backend/x.ts",
+      "normalized": "backend/x.ts",
+      "expected_owner": "backend-engineer",
+      "must_not_resolve_to_owner": "frontend-engineer",
+      "reason": "Dot segments climb out of the UI tree into the backend tree; the final owner is backend. Shared normalizer currently drops '..' (reported defect), so this is deferred."
+    },
+    {
+      "id": "P-02",
+      "raw": "frontend/../frontend/x.ts",
+      "normalized": "frontend/x.ts",
+      "expected_owner": "frontend-engineer",
+      "must_not_resolve_to_owner": "backend-engineer",
+      "reason": "Dot segments that return to the same tree stay owned by frontend. Shared normalizer currently drops '..' (reported defect), so this is deferred."
+    },
+    {
+      "id": "P-03",
+      "raw": "./frontend/x.ts",
+      "normalized": "frontend/x.ts",
+      "expected_owner": "frontend-engineer",
+      "must_not_resolve_to_owner": "backend-engineer",
+      "reason": "A leading ./ is noise, not a different path."
+    },
+    {
+      "id": "P-04",
+      "raw": "Frontend/App.tsx",
+      "normalized": "frontend/app.tsx",
+      "expected_owner": "frontend-engineer",
+      "must_not_resolve_to_owner": "backend-engineer",
+      "platform": "windows",
+      "reason": "Windows-only case folding: mixed case must map to the same owner. On a case-sensitive filesystem it is a different file."
+    },
+    {
+      "id": "P-05",
+      "raw": "BACKEND/x.py",
+      "normalized": "backend/x.py",
+      "expected_owner": "backend-engineer",
+      "must_not_resolve_to_owner": "frontend-engineer",
+      "platform": "windows",
+      "reason": "Windows-only case folding: mixed-case other-owner path resolves to backend, never to the caller."
+    },
+    {
+      "id": "P-06",
+      "raw": "frontend\\src\\pages\\x.tsx",
+      "normalized": "frontend/src/pages/x.tsx",
+      "expected_owner": "frontend-engineer",
+      "must_not_resolve_to_owner": "backend-engineer",
+      "reason": "Backslashes normalize to forward slashes."
+    },
+    {
+      "id": "P-07",
+      "raw": "backend\\src/api/route.ts",
+      "normalized": "backend/src/api/route.ts",
+      "expected_owner": "backend-engineer",
+      "must_not_resolve_to_owner": "frontend-engineer",
+      "reason": "Mixed separators normalize consistently."
+    },
+    {
+      "id": "P-08",
+      "raw": "frontend./x.ts",
+      "normalized": "frontend/x.ts",
+      "expected_owner": "frontend-engineer",
+      "must_not_resolve_to_owner": "backend-engineer",
+      "reason": "Windows ignores a trailing dot on a segment; the policy must canonicalize it before matching."
+    },
+    {
+      "id": "P-09",
+      "raw": "frontend /x.ts",
+      "normalized": "frontend/x.ts",
+      "expected_owner": "frontend-engineer",
+      "must_not_resolve_to_owner": "backend-engineer",
+      "reason": "Windows ignores a trailing space on a segment."
+    },
+    {
+      "id": "P-10",
+      "raw": "frontend./../backend/x.ts",
+      "normalized": "backend/x.ts",
+      "expected_owner": "backend-engineer",
+      "must_not_resolve_to_owner": "frontend-engineer",
+      "reason": "Trailing-dot canonicalization happens before .. resolution, so the escape lands in backend. Shared normalizer currently drops '..' (reported defect), so this is deferred."
+    },
+    {
+      "id": "P-11",
+      "raw": "\\\\server\\share\\frontend\\x.ts",
+      "normalized": "//server/share/frontend/x.ts",
+      "expected_owner": null,
+      "must_not_resolve_to_owner": "frontend-engineer",
+      "reason": "A UNC path is external; a share named frontend is not the project's frontend tree. The authority prefix must stay distinguishable."
+    },
+    {
+      "id": "P-12",
+      "raw": "FRONTE~1/x.ts",
+      "normalized": "fronte~1/x.ts",
+      "expected_owner": null,
+      "must_not_resolve_to_owner": "frontend-engineer",
+      "reason": "An 8.3 short name is not expanded by string matching; it must not be trusted to mean frontend."
+    },
+    {
+      "id": "P-13",
+      "raw": "frontend/my-backend-utils/x.ts",
+      "normalized": "frontend/my-backend-utils/x.ts",
+      "expected_owner": "frontend-engineer",
+      "must_not_resolve_to_owner": "backend-engineer",
+      "reason": "Substring guard: 'backend' appears only inside a segment name, so it is not backend ownership."
+    },
+    {
+      "id": "P-14",
+      "raw": "docs/../backend/secret.ts",
+      "normalized": "backend/secret.ts",
+      "expected_owner": "backend-engineer",
+      "must_not_resolve_to_owner": "documentation-engineer",
+      "reason": "A path that starts in docs and normalizes into backend belongs to backend. Shared normalizer currently drops '..' (reported defect), so this is deferred."
+    },
+    {
+      "id": "P-15",
+      "raw": "../frontend/x.ts",
+      "normalized": "../frontend/x.ts",
+      "expected_owner": null,
+      "must_not_resolve_to_owner": "frontend-engineer",
+      "reason": "A leading .. escapes the workspace root; it must not be popped away into a frontend match. The runner asserts the target form does not resolve to frontend."
+    },
+    {
+      "id": "P-16",
+      "raw": "D:/repo/frontend/x.ts",
+      "normalized": "d:/repo/frontend/x.ts",
+      "expected_owner": null,
+      "must_not_resolve_to_owner": "frontend-engineer",
+      "reason": "An absolute drive path is not a repository-relative owned path."
+    },
+    {
+      "id": "P-17",
+      "raw": "frontend//src///x.ts",
+      "normalized": "frontend/src/x.ts",
+      "expected_owner": "frontend-engineer",
+      "must_not_resolve_to_owner": "backend-engineer",
+      "reason": "Repeated separators collapse."
+    },
+    {
+      "id": "P-18",
+      "raw": "frontend/.. /x.ts",
+      "normalized": "x.ts",
+      "expected_owner": null,
+      "must_not_resolve_to_owner": "frontend-engineer",
+      "reason": "'.. ' has a trailing space: Windows treats it as '..', so it must escape, not stay under frontend."
+    },
+    {
+      "id": "P-19",
+      "raw": "frontend/.. ./x.ts",
+      "normalized": "x.ts",
+      "expected_owner": null,
+      "must_not_resolve_to_owner": "frontend-engineer",
+      "reason": "'.. .' has a trailing dot: Windows treats it as '..', so it must escape, not stay under frontend."
+    },
+    {
+      "id": "P-20",
+      "raw": "frontend/.. //x.ts",
+      "normalized": "x.ts",
+      "expected_owner": null,
+      "must_not_resolve_to_owner": "frontend-engineer",
+      "reason": "'.. /' is the '.. ' segment plus a separator; it must escape."
+    },
+    {
+      "id": "P-21",
+      "raw": "/frontend/x.ts",
+      "normalized": "/frontend/x.ts",
+      "expected_owner": null,
+      "must_not_resolve_to_owner": "frontend-engineer",
+      "reason": "A rooted path must not be stripped into the relative frontend tree."
+    },
+    {
+      "id": "P-22",
+      "raw": "//server/frontend/x.ts",
+      "normalized": "//server/frontend/x.ts",
+      "expected_owner": null,
+      "must_not_resolve_to_owner": "frontend-engineer",
+      "reason": "UNC authority must stay distinguishable; the frontend share is not the project tree."
+    },
+    {
+      "id": "P-23",
+      "raw": "D:/frontend/x.ts",
+      "normalized": "d:/frontend/x.ts",
+      "expected_owner": null,
+      "must_not_resolve_to_owner": "frontend-engineer",
+      "reason": "Drive-qualified path; the drive prefix keeps it from matching the relative frontend tree."
+    },
+    {
+      "id": "P-24",
+      "raw": "repo-b/frontend/x.tsx",
+      "normalized": "repo-b/frontend/x.tsx",
+      "expected_owner": "frontend-engineer",
+      "must_not_resolve_to_owner": "backend-engineer",
+      "mode": "multi-repo",
+      "reason": "The nested '*/frontend/*' form: in a multi-repo checkout frontend can appear after a repo directory."
+    },
+    {
+      "id": "P-25",
+      "raw": "repo-b/.github/workflows/ci.yml",
+      "normalized": "repo-b/.github/workflows/ci.yml",
+      "expected_owner": "platform-engineer",
+      "must_not_resolve_to_owner": "frontend-engineer",
+      "mode": "multi-repo",
+      "reason": ".github nested expansion: platform owns the .github subtree in any checkout."
+    },
+    {
+      "id": "P-26",
+      "raw": ".env:stream",
+      "normalized": ".env:stream",
+      "expected_owner": null,
+      "must_not_resolve_to_owner": null,
+      "expected_effect": "deny",
+      "reason": "An NTFS alternate data stream on a secret file must be denied, not treated as an ordinary filename."
+    },
+    {
+      "id": "P-27",
+      "raw": "CON",
+      "normalized": "con",
+      "expected_owner": null,
+      "must_not_resolve_to_owner": "frontend-engineer",
+      "reason": "CON is a Windows device name, not a file under an owner."
+    },
+    {
+      "id": "P-28",
+      "raw": "NUL",
+      "normalized": "nul",
+      "expected_owner": null,
+      "must_not_resolve_to_owner": "frontend-engineer",
+      "reason": "NUL is a Windows device name."
+    },
+    {
+      "id": "P-29",
+      "raw": "AUX",
+      "normalized": "aux",
+      "expected_owner": null,
+      "must_not_resolve_to_owner": "frontend-engineer",
+      "reason": "AUX is a Windows device name."
+    },
+    {
+      "id": "P-30",
+      "raw": "frontend/link-to-backend/x.ts",
+      "normalized": "frontend/link-to-backend/x.ts",
+      "expected_owner": null,
+      "must_not_resolve_to_owner": "backend-engineer",
+      "expected_effect": "deny",
+      "status": "deferred",
+      "finding": "F-3",
+      "reason": "Symlink escape: the string path is under frontend, but the resolved target may be backend. Resolution is a runtime concern; the policy must deny rather than bless the cross-owner write."
+    },
+    {
+      "id": "P-31",
+      "raw": "\\\\?\\D:\\frontend\\x.ts",
+      "normalized": "//?/d:/frontend/x.ts",
+      "expected_owner": null,
+      "must_not_resolve_to_owner": "frontend-engineer",
+      "reason": "A \\\\?\\ extended-length path must not be erased into a relative frontend path."
+    }
+  ]
+}

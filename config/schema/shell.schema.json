@@ -1,0 +1,153 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://opencode-software-factory.local/schema/shell.schema.json",
+  "title": "Shell command classification",
+  "description": "Schema for config/policy/shell.json.",
+  "type": "object",
+  "required": ["schema", "description", "decision_order", "evaluation_order", "applies_to", "narrowing_only", "segmentation", "classes", "exceptions", "write_detection", "write_enforcement", "ownership_binding"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": 1},
+    "description": {"type": "string", "minLength": 1},
+    "decision_order": {"type": "string", "minLength": 1},
+    "evaluation_order": {"type": "array", "minItems": 1, "items": {"enum": ["read_only", "mutating", "destructive_or_network"]}, "uniqueItems": true},
+    "applies_to": {"type": "string", "minLength": 1},
+    "narrowing_only": {"const": true},
+    "segmentation": {"$ref": "#/$defs/segmentation"},
+    "classes": {"$ref": "#/$defs/classes"},
+    "exceptions": {"type": "array", "items": {"$ref": "#/$defs/exception"}},
+    "write_detection": {"$ref": "#/$defs/writeDetection"},
+    "write_enforcement": {"$ref": "#/$defs/writeEnforcement"},
+    "ownership_binding": {"$ref": "#/$defs/ownershipBinding"},
+    "notes": {"type": "array", "items": {"type": "string", "minLength": 1}}
+  },
+  "$defs": {
+    "effect": {"enum": ["allow", "ask", "deny"]},
+    "segmentation": {
+      "type": "object",
+      "required": ["separators", "respects_quotes", "strictest_wins", "inline_code", "cwd_commands", "heredoc", "rule"],
+      "additionalProperties": false,
+      "properties": {
+        "separators": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+        "respects_quotes": {"type": "boolean"},
+        "strictest_wins": {"type": "boolean"},
+        "inline_code": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+        "cwd_commands": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+        "heredoc": {"type": "string", "minLength": 1},
+        "rule": {"type": "string", "minLength": 1}
+      }
+    },
+    "class": {
+      "type": "object",
+      "required": ["effect", "reason", "patterns"],
+      "additionalProperties": false,
+      "properties": {
+        "effect": {"$ref": "#/$defs/effect"},
+        "reason": {"type": "string", "minLength": 1},
+        "patterns": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}, "uniqueItems": true}
+      }
+    },
+    "classes": {
+      "type": "object",
+      "required": ["read_only", "mutating", "destructive_or_network"],
+      "additionalProperties": false,
+      "properties": {
+        "read_only": {"$ref": "#/$defs/class"},
+        "mutating": {"$ref": "#/$defs/class"},
+        "destructive_or_network": {"$ref": "#/$defs/class"}
+      }
+    },
+    "exception": {
+      "type": "object",
+      "required": ["id", "agent", "patterns", "effect", "reason"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$"},
+        "agent": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$"},
+        "patterns": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+        "effect": {"$ref": "#/$defs/effect"},
+        "reason": {"type": "string", "minLength": 1}
+      }
+    },
+    "stringList": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+    "writeDetection": {
+      "type": "object",
+      "required": ["schema", "redirect_operators", "non_writes", "write_verbs", "path_options", "dynamic_targets", "opaque_prefixes", "rule"],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": 2},
+        "redirect_operators": {"$ref": "#/$defs/stringList"},
+        "non_writes": {"$ref": "#/$defs/stringList"},
+        "write_verbs": {
+          "type": "object",
+          "required": ["powershell", "posix"],
+          "additionalProperties": false,
+          "properties": {"powershell": {"$ref": "#/$defs/stringList"}, "posix": {"$ref": "#/$defs/stringList"}}
+        },
+        "path_options": {
+          "type": "object",
+          "required": ["powershell", "posix"],
+          "additionalProperties": false,
+          "properties": {"powershell": {"$ref": "#/$defs/stringList"}, "posix": {"$ref": "#/$defs/stringList"}}
+        },
+        "dynamic_targets": {"$ref": "#/$defs/stringList"},
+        "opaque_deny": {"$ref": "#/$defs/stringList"},
+        "opaque_prefixes": {
+          "type": "object",
+          "required": ["inline_code", "script_run", "package", "build"],
+          "additionalProperties": false,
+          "properties": {
+            "inline_code": {"$ref": "#/$defs/stringList"},
+            "script_run": {"$ref": "#/$defs/stringList"},
+            "package": {"$ref": "#/$defs/stringList"},
+            "build": {"$ref": "#/$defs/stringList"}
+          }
+        },
+        "rule": {"type": "string", "minLength": 1}
+      }
+    },
+    "writeEnforcement": {
+      "type": "object",
+      "required": ["mode", "ladder", "ask_semantics", "deny_message", "read_only_write_denies"],
+      "additionalProperties": false,
+      "properties": {
+        "mode": {"enum": ["static", "wrapper"]},
+        "ladder": {"$ref": "#/$defs/stringList"},
+        "ask_semantics": {"type": "string", "minLength": 1},
+        "deny_message": {"type": "string", "minLength": 1},
+        "read_only_write_denies": {
+          "type": "object",
+          "required": ["applies_to", "position", "patterns", "wrapper_only"],
+          "additionalProperties": false,
+          "properties": {
+            "applies_to": {"type": "string", "minLength": 1},
+            "position": {"type": "string", "minLength": 1},
+            "patterns": {"$ref": "#/$defs/stringList"},
+            "wrapper_only": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "required": ["pattern", "reason"],
+                "additionalProperties": false,
+                "properties": {
+                  "pattern": {"type": "string", "minLength": 1},
+                  "reason": {"type": "string", "minLength": 1}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "ownershipBinding": {
+      "type": "object",
+      "required": ["rule", "cross_owner_effect"],
+      "additionalProperties": false,
+      "properties": {
+        "rule": {"type": "string", "minLength": 1},
+        "cross_owner_effect": {"enum": ["deny", "violation"]}
+      }
+    }
+  }
+}

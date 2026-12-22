@@ -35,17 +35,20 @@ VERSION_RE = re.compile(
 TIMEOUT = 15
 
 
-def installed_executables():
+def installed_executables(search_path=None):
     """Ambient PATH is used for discovery only; children receive isolated PATH.
 
-    The npm shim form (opencode.cmd) is validated when present. On machines where
-    OpenCode is installed as a direct executable (e.g. WinGet), the same isolation
-    probes run against it and the shim form is reported NOT_TESTED - never assumed.
+    ``search_path`` overrides the discovery directory for deterministic shim
+    tests. The npm shim form (opencode.cmd) is validated when present. On machines
+    where OpenCode is installed as a direct executable (e.g. WinGet), the same
+    isolation probes run against it and the shim form is exercised synthetically
+    - never assumed.
     """
-    found = shutil.which("opencode.cmd", path=os.environ.get("PATH"))
+    path = search_path if search_path is not None else os.environ.get("PATH")
+    found = shutil.which("opencode.cmd", path=path)
     if not found:
         for name in ("opencode.exe", "opencode"):
-            direct = shutil.which(name, path=os.environ.get("PATH"))
+            direct = shutil.which(name, path=path)
             if not direct:
                 continue
             candidate = Path(direct)
@@ -302,8 +305,9 @@ def main():
         # Do not trust direct .exe success as proof that the migration harness shim works.
         has_cmd_shim = any(kind == "cmd" for kind, _ in installed)
         if not has_cmd_shim:
-            emit({"result": "NOTE", "check": "npm-shim-form", "status": "NOT_TESTED",
-                  "reason": "no opencode.cmd on PATH; validated the direct executable form only"})
+            emit({"result": "NOTE", "check": "npm-shim-form", "status": "AMBIENT_ABSENT",
+                  "reason": "no opencode.cmd on ambient PATH; the shim form is exercised "
+                            "synthetically (and via a real npm install when possible) below"})
         choice = next(((kind, exe, stand) for kind, exe in installed
                        for stand in (True, False) if probes.get((kind, stand))
                        and versions.get(kind)), None)
@@ -379,5 +383,122 @@ def main():
             raise SystemExit(1)
 
 
+def _real_opencode():
+    for name in ("opencode.exe", "opencode"):
+        found = shutil.which(name)
+        if found:
+            return Path(found).resolve()
+    return None
+
+
+def _probe_shim(shim, base, sibling):
+    """Exercise the same parse/containment logic against a forwarding shim."""
+    home, cwd = base / "home", base / "cwd"
+    target = home / ".config" / "opencode"
+    cwd.mkdir(parents=True, exist_ok=True)
+    target.mkdir(parents=True, exist_ok=True)
+    (target / "opencode.json").write_text("{}\n", encoding="utf-8")
+    env = env_for(home, base)
+    working = None
+    for prefix in ([], ["--standalone"]):
+        record, stdout = invocation("cmd", shim, prefix + ["debug", "paths", "config"], env, cwd)
+        parsed = parse_path(stdout, "config") if record["rc"] == 0 else None
+        if parsed is not None and inside(parsed, base) and parsed.resolve() == target.resolve():
+            working = prefix
+            break
+    exact = working is not None
+    emit({"result": "PASS" if exact else "FAIL", "check": "shim-config-path",
+          "contained_exact": bool(exact), "standalone": bool(working)})
+    if working is None:
+        emit({"result": "FAIL", "check": "shim-rejects-mutation", "redirect_rejected": False})
+        return False
+    mutated = env.copy()
+    mutated["XDG_CONFIG_HOME"] = str(sibling)
+    record2, stdout2 = invocation("cmd", shim, working + ["debug", "paths", "config"],
+                                  mutated, cwd)
+    parsed2 = parse_path(stdout2, "config") if record2["rc"] == 0 else None
+    rejected = parsed2 is not None and not inside(parsed2, base)
+    emit({"result": "PASS" if rejected else "FAIL", "check": "shim-rejects-mutation",
+          "rc": record2["rc"], "redirect_rejected": bool(rejected)})
+    return exact and rejected
+
+
+def synthetic_shim_checks():
+    """Deterministic npm-shim coverage: a forwarding opencode.cmd on a temp PATH."""
+    if os.name != "nt":
+        emit({"result": "BLOCKED", "check": "synthetic-npm-shim",
+              "reason": "Windows-only .cmd shim form"})
+        return 0
+    real = _real_opencode()
+    if real is None:
+        emit({"result": "BLOCKED", "check": "synthetic-npm-shim",
+              "reason": "no real opencode executable on PATH to forward to"})
+        return 0
+    base = Path(tempfile.mkdtemp(prefix="cli-shim-")).resolve()
+    sibling = Path(tempfile.mkdtemp(prefix="cli-shim-mut-")).resolve()
+    try:
+        shim_dir = base / "bin"
+        shim_dir.mkdir()
+        shim = shim_dir / "opencode.cmd"
+        shim.write_bytes(f'@echo off\r\n"{real}" %*\r\n'.encode("utf-8"))
+        try:
+            found = installed_executables(search_path=str(shim_dir))
+        except (OSError, RuntimeError, ValueError):
+            found = None
+        resolved = bool(found) and found[0][0] == "cmd" and found[0][1].name.lower() == "opencode.cmd"
+        emit({"result": "PASS" if resolved else "FAIL", "check": "synthetic-shim-discovery",
+              "classes": [kind for kind, _ in found] if found else []})
+        probed = _probe_shim(shim, base, sibling) if resolved else False
+        shim.unlink()
+        missing = installed_executables(search_path=str(shim_dir))
+        emit({"result": "PASS" if missing is None else "FAIL",
+              "check": "synthetic-shim-missing-target", "rejected": missing is None})
+        return 0 if (resolved and probed and missing is None) else 1
+    finally:
+        for directory in (sibling, base):
+            shutil.rmtree(directory, ignore_errors=True)
+
+
+def real_npm_shim():
+    """Install @opencode/cli into a temp prefix and test its real shim, or BLOCKED."""
+    if os.name != "nt":
+        emit({"result": "BLOCKED", "check": "real-npm-shim",
+              "reason": "Windows-only .cmd shim form"})
+        return 0
+    npm = shutil.which("npm")
+    if not npm:
+        emit({"result": "BLOCKED", "check": "real-npm-shim", "reason": "npm not found on PATH"})
+        return 0
+    prefix = Path(tempfile.mkdtemp(prefix="npm-opencode-")).resolve()
+    try:
+        try:
+            proc = subprocess.run([npm, "install", "--prefix", str(prefix), "--no-audit",
+                                   "--no-fund", "@opencode/cli"],
+                                  capture_output=True, text=True, errors="replace", timeout=60)
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            emit({"result": "BLOCKED", "check": "real-npm-shim",
+                  "reason": f"npm install @opencode/cli failed: {type(exc).__name__}"})
+            return 0
+        if proc.returncode != 0:
+            tail = " ".join((proc.stdout + proc.stderr).split())[-200:]
+            emit({"result": "BLOCKED", "check": "real-npm-shim",
+                  "reason": f"npm install exited {proc.returncode}: {tail}"})
+            return 0
+        bin_dir = prefix / "node_modules" / ".bin"
+        try:
+            found = installed_executables(search_path=str(bin_dir))
+        except (OSError, RuntimeError, ValueError):
+            found = None
+        ok = bool(found) and any(kind == "cmd" for kind, _ in found)
+        emit({"result": "PASS" if ok else "FAIL", "check": "real-npm-shim-discovery",
+              "classes": [kind for kind, _ in found] if found else []})
+        return 0 if ok else 1
+    finally:
+        shutil.rmtree(prefix, ignore_errors=True)
+
+
 if __name__ == "__main__":
-    sys.exit(main())
+    rc_main = main()
+    rc_shim = synthetic_shim_checks()
+    rc_npm = real_npm_shim()
+    sys.exit(rc_main or rc_shim or rc_npm)

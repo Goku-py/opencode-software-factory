@@ -1,39 +1,51 @@
 # Permission and delegation repair
 
-The director and specialists explicitly allow shell commands. OpenCode's
-ordered rules previously denied all shell commands except a few exact strings.
-Specialists can now edit project paths outside the original fixture layouts.
-The director retains its existing direct-edit restrictions on named product
-trees. Scope ownership is coordinated in the task prompt.
+Configuration **V22**. This note records the delegation and shell-permission behavior and its
+limits.
 
-The native subagent tool launches background children and returns a session ID
-immediately. The director should launch independent tasks without waiting for
-each previous child. Actual parallel execution depends on the selected model
-and runtime. Configuration alone cannot guarantee scheduling or model behavior.
+## Delegation
+
+The native `subagent` tool launches background children and returns a session ID immediately.
+The Director launches independent tasks without waiting for each previous child. Actual
+parallel execution depends on the selected model and runtime; configuration alone cannot
+guarantee scheduling or model behavior. The Director is the only delegator; each specialist
+denies `subagent *`.
+
+## Shell and write permissions
+
+- Shell commands are classified by `config/policy/shell.json`: `read_only` allow, `mutating`
+  ask, `destructive_or_network` deny. The Director's `git push` is the only ask exception.
+- Writes are checked against ownership for the `edit` tool **and** shell writes. Read-only
+  agents (empty `write_paths`) get static write denies for redirects and write verbs.
+- The `factory-shell-guard` plugin and `scripts/factory_shell_check.py` provide the runtime
+  veto and a post-execution audit. This is defense in depth, not an OS sandbox.
 
 ## Security tradeoff
 
-Unrestricted shell access can modify files outside an agent's edit scope,
-read secrets, or run destructive commands. Edit permissions do not sandbox
-shell processes. Instructions prohibit unauthorized pushes, deployment and
-destructive operations, but are not a security boundary. Use OS-level isolation
-or a stricter shell policy for untrusted repositories.
+Shell access can still modify files outside an agent's edit scope, read secrets or run
+destructive commands if the OS permits it. Edit permissions do not sandbox shell processes.
+Instructions prohibit unauthorized pushes, deployment and destructive operations, but
+instructions are not a security boundary. Use OS-level isolation or a stricter shell policy
+for untrusted repositories.
 
 ## Verify
 
-Run `python scripts/verify.py` and inspect `opencode debug agents` in a
-fresh session. Select factory-director and request independent frontend and
-backend changes with separate file scopes. Confirm both child session IDs and
-inspect their results. Existing sessions can retain their previous agent.
+```powershell
+python scripts/verify.py
+```
+
+Then inspect `opencode debug agents` in a fresh session. Select factory-director and request
+independent frontend and backend changes with separate file scopes. Confirm both child
+session IDs and inspect their results. Existing sessions can retain their previous agent.
+`validate.py --agents-live` proves the loaded policy, not a live tool denial; a live denied
+call needs a model session and is reported as not tested when it cannot run.
 
 ## Autonomous execution
 
-Agents evaluate, implement, test, repair failures and recheck without routine
-supervision. They must obtain explicit user approval before deleting files,
-data, branches or other resources. When plan approval is requested, they
-present the plan and wait. Auto-accept is never a substitute for a user reply.
-These approval requirements are agent instructions. OpenCode shell permission
-rules do not reliably identify arbitrary deletion through scripts or other
-tools, so they do not provide a hard deletion barrier. Use OS-level controls
-where hard enforcement is required. External directory access is allowed to
-avoid routine approval prompts. Agents should stay within their assigned scope.
+Agents evaluate, implement, test, repair failures and recheck without routine supervision.
+They must obtain explicit user approval before deleting files, data, branches or other
+resources. When plan approval is requested, they present the plan and wait. Auto-accept is
+never a substitute for a user reply. These approval requirements are agent instructions.
+OpenCode shell permission rules do not reliably identify arbitrary deletion through scripts
+or other tools, so they are not a hard deletion barrier. Use OS-level controls where hard
+enforcement is required. Agents stay within their assigned scope.

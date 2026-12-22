@@ -20,6 +20,15 @@ permissions:
   - action: "read"
     resource: "*.env.*"
     effect: ask
+  - action: "read"
+    resource: "*.env.example"
+    effect: allow
+  - action: "read"
+    resource: "*.env.sample"
+    effect: allow
+  - action: "read"
+    resource: "*.env.template"
+    effect: allow
   - action: "subagent"
     resource: "*"
     effect: deny
@@ -31,6 +40,18 @@ permissions:
     effect: allow
   - action: "skill"
     resource: "project-verification"
+    effect: allow
+  - action: "skill"
+    resource: "interface-design"
+    effect: allow
+  - action: "skill"
+    resource: "better-ui"
+    effect: allow
+  - action: "skill"
+    resource: "better-layout"
+    effect: allow
+  - action: "skill"
+    resource: "build-design"
     effect: allow
   - action: "skill"
     resource: "animate"
@@ -48,7 +69,7 @@ permissions:
     resource: "fix-layout-shift"
     effect: allow
   - action: "skill"
-    resource: "break-ui"
+    resource: "remove-animations"
     effect: allow
   - action: "context7_resolve-library-id"
     resource: "*"
@@ -239,6 +260,15 @@ permissions:
   - action: "edit"
     resource: "*..*"
     effect: deny
+  - action: "edit"
+    resource: "*.env.example"
+    effect: ask
+  - action: "edit"
+    resource: "*.env.sample"
+    effect: ask
+  - action: "edit"
+    resource: "*.env.template"
+    effect: ask
 ---
 # Frontend Engineer
 
@@ -267,7 +297,7 @@ The relevant UI flow works at the required viewport sizes with no unhandled stat
 ## Access and skills
 
 Access: Edit assigned UI paths. Shell asks before every command.
-Skills are lazy: load only what the current task needs: `feature-map-statechart`, `project-verification`, `animate`, `gestures`, `choreograph`, `interrupt-ui`, `fix-layout-shift`, `break-ui`.
+Skills are lazy: load only what the current task needs: `feature-map-statechart`, `project-verification`, `interface-design`, `better-ui`, `better-layout`, `build-design`, `animate`, `gestures`, `choreograph`, `interrupt-ui`, `fix-layout-shift`, `remove-animations`.
 
 ## Handoff
 

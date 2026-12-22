@@ -14,9 +14,9 @@
 > global profile (frontend 8, creative 8, qa 4, principal-reviewer 1, performance 2), and the MCP
 > set is now seven (context7, github, supermemory, markitdown, playwright, firecrawl, codegraph):
 > Chrome DevTools MCP tool grants were removed from qa-lead and performance-engineer, and Stitch
-> is outside the desired configuration. Machine-readable routing: `config/agent-routing.json`.
+> is outside the desired configuration. Machine-readable routing in that era: the flat-config routing manifest.
 
-Status date: 2026-12-16. **All 15 agents have definitions in `.opencode/agents/` and are ACTIVE**
+Status date: 2026-12-16. **All fifteen V19 agents had definitions in `.opencode/agents/` and were active in V19**
 (functional verification records: `evidence/SESSION_LOG.md`). Global installation has **not** occurred; V18 global config untouched.
 `scripts/validate.py` exact-set checks are the machine-enforced source of truth for permissions below; this document
 must match them (review M3 lesson). Write scopes below are relative permission patterns applied inside whatever
@@ -73,7 +73,7 @@ project the factory works in - this installer repository itself ships no fixture
 
 | Agent | Edit-owned trees | Shell allows | MCP/web |
 |---|---|---|---|
-| factory-director (primary) | repo-wide except worker trees: project `frontend/`, `backend/`, `src/`, `styles/` (V20) and `fixtures/fullstack-todo/{frontend,backend}` + `fixtures/phase4/*` (edit deny + shell tree-ref deny, fwd+backslash); department trees (ml/, data/, …) procedural | default (deny: push, nested run; V20 exact read-only allowlist) | subagent allowlist: all 14 specialists |
+| factory-director (primary) | repo-wide except worker trees: project `frontend/`, `backend/`, `src/`, `styles/` (V20) and `fixtures/fullstack-todo/{frontend,backend}` + `fixtures/phase4/*` (edit deny + shell tree-ref deny, fwd+backslash); department trees (ml/, data/, …) procedural | default (deny: push, nested run; V20 exact read-only allowlist) | subagent allowlist: all fourteen V19 specialists |
 | frontend-specialist | `frontend/`, `src/pages/`, `src/components/`, `src/data/`, `src/styles*` (project trees, V20; `backend/` denied), fixtures/fullstack-todo/frontend/, fixtures/phase4/frontend/ | `node --check *` | none allowlisted |
 | backend-specialist | `backend/`, `src/api/`, `src/server/`, `src/services/`, `src/db/` (project trees, V20; `frontend/` denied), fixtures/fullstack-todo/backend/, fixtures/phase4/backend/ | `node --check *` | none allowlisted |
 | principal-reviewer | — (read-only) | none | none |

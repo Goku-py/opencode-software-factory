@@ -1,0 +1,6 @@
+{
+  "configuration": "V22",
+  "installer": "1.1.0",
+  "artifact": "opencode-software-factory-V22-1.1.0",
+  "note": "Four independent versions: the OpenCode application (detected dynamically), this custom configuration (V22), the portable installer (SemVer), and the release artifact (configuration + installer). Installer fixes never bump the configuration version, and configuration changes never bump the installer version. The VERSION file mirrors the installer version (validated); package_release.py composes the artifact name."
+}

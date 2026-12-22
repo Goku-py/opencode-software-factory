@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Deterministic dependency-aware dispatch planner and ownership guard.
 
-Reads a task plan (JSON), validates owners against the V21 catalog, rejects
+Reads a task plan (JSON), validates owners against the catalog, rejects
 overlapping writers from different owners, bounds retries, orders tasks by
 dependency, and emits parallel rounds capped at the mode's concurrency
 (Quick 1, Standard 2, Extended 4).

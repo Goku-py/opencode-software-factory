@@ -1,16 +1,16 @@
-# V19 Canonical Engineering Workflow (2026-12-19)
+# Canonical engineering workflow
 
-Consistent with `docs/engineering/execution-modes.md`. Mode selects proportional depth; it never changes
-permissions, trust levels or model selection.
+Configuration **V22**. Consistent with [execution modes](execution-modes.md). Mode selects
+proportional depth; it never changes permissions, trust levels or model selection.
 
 ## Mode table
 
 | | FAST | STANDARD | DEEP | CRITICAL |
 |---|---|---|---|---|
 | **Entry conditions** | Trivial, low risk, one owner, reversible, no contract impact. Never for permission/security/global-config/installer changes | Small/medium, one domain, no cross-owner contract | Substantial, multi-domain or contract-dependent, parallel-safe branches | Irreversible or high blast radius: permissions, installer/global config, migrations, security boundaries, external effects |
-| **Specialists** | None - director does it | The one owning specialist | Contract owner first, then the ready frontier concurrently | DEEP roster + independent reviewer gate |
-| **Skills** | None needed (or one directly relevant) | Owner's domain skill(s) from the routing manifest | factory-delegation, domain skills per owner, prove-it-works | factory-delegation, prove-it-works, recall, security/review skills, principal-reviewer |
-| **Verification** | One targeted check | Owner checks + targeted gate (`validate.py` for config/skills; integration for API) + director read-back | Full gates (`verify.py`) + QA/reviewer spot-check | Full gates + negative probes + principal-reviewer verdict + explicit user authorization at L4 |
+| **Specialists** | None - Director does it | The one owning specialist | Contract owner first, then the ready frontier concurrently | DEEP roster + independent reviewer gate |
+| **Skills** | None needed (or one directly relevant) | Owner's domain skill(s) from the routing manifest | factory-delegation, domain skills per owner, project-verification | factory-delegation, project-verification, recall, security/review skills, release-reviewer |
+| **Verification** | One targeted check | Owner checks + targeted gate (`validate.py` for config/skills; integration for API) + Director read-back | Full gates (`verify.py`) + QA/reviewer spot-check | Full gates + negative probes + reviewer verdict + explicit user authorization at L4 |
 | **Independent review** | No | Optional for risky changes | For substantial/risky results | Required before acceptance |
 | **Parallelism** | No | No (sequential) | Yes, disjoint write scopes only | Yes, disjoint scopes only; integration single-owner |
 | **Unnecessary extras** | Planning ceremony, multiple agents, full benchmarks | Parallel fan-out, reviewer | Re-running old benchmarks, duplicate docs | Skipping gates, self-approval |

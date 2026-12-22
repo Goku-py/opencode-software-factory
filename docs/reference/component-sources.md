@@ -1,44 +1,29 @@
-# V19 Component Source Registry (2026-12-19)
+# Component source registry
 
-Rule: a source is listed only when it can be verified. Unknown provenance is recorded as
-UNRESOLVED, never invented. Machine-readable companions: `config/skills.inventory.json`,
-`config/agent-routing.json`, `config/versions.json`, `dependencies.json`.
+Configuration **V22**. Rule: a source is listed only when it can be verified. Unknown
+provenance is recorded as UNRESOLVED, never invented. Machine-readable companions:
+`config/source/skills.inventory.json`, `config/generated/agent-routing.json`,
+`config/source/versions.json`, and the dependency manifest under `config/source/`.
 
-## Agents (15)
+## Agents (33)
 
-| Agent | Repository source | Status |
-|---|---|---|
-| factory-director | `.opencode/agents/factory-director.md` | Synced with global (intent step) |
-| chief-architect | same tree | Byte-identical to global |
-| creative-director | same tree | Synced (8 skill grants) |
-| frontend-specialist | same tree | Synced (8 skill grants) |
-| backend-specialist | same tree | Byte-identical |
-| qa-lead | same tree | Synced (4 grants), Chrome DevTools grants removed |
-| security-officer | same tree | Byte-identical |
-| platform-ops | same tree | Byte-identical |
-| research-scientist | same tree | Byte-identical |
-| principal-reviewer | same tree | Synced (1 grant) |
-| ml-scientist | same tree | Byte-identical |
-| ai-systems-architect | same tree | Byte-identical |
-| data-pipeline-engineer | same tree | Byte-identical |
-| intelligence-analyst | same tree | Byte-identical |
-| performance-engineer | same tree | Synced (2 grants), Chrome DevTools grants removed |
-
-Global reference: `~/.config/opencode/agents/<id>.md`. No model field in any agent.
+Agent definitions are authored once in `config/source/agent-catalog.json` and generated into
+`.opencode/agents/*.md`. The catalog is the source; a generated file is not edited by hand.
+`config/policy/agents.json` restates the roster for the runtime policy and is validated against
+the catalog. No agent contains a model field.
 
 ## Skills
 
-| Class | Source | Redistribution |
-|---|---|---|
-| 8 V19-owned (database-engineering, database-migration-safety, factory-delegation, feature-map-statechart, git-worktree-isolation, recall, reliability-engineering, system-design) | `.opencode/skills/<id>/SKILL.md` | Bundled (license: V19 repository) |
-| 17 motion skills | Reported `https://github.com/emilkowalski/skills`; pin UNRESOLVED | Not redistributed until provenance is recorded |
-| checklist-design | UNRESOLVED (global only) | Not redistributed |
-| 52 other inherited | UNRESOLVED (global only) | Not redistributed |
+| Class | Count | Source | Redistribution |
+|---|---|---|---|
+| Repo-owned CORE | 10 | `.opencode/skills/<id>/SKILL.md` | Bundled (factory repository) |
+| Pinned motion skills | 17 | `https://github.com/emilkowalski/skills`, pin `82d613b2...` | Fetched and hash-verified in FULL |
+| User-inherited | 53 | the user's global library | Not redistributed |
 
-Motion IDs are established by installation timestamps, not name guessing: animate, gestures,
-animation-performance, improve-animations, review-animations, interrupt-ui, emil-design-eng,
-fix-layout-shift, choreograph, apple-design, break-ui, find-animation-opportunities,
-remove-animations, learn-taste, mobile-native, ui-research, animation-vocabulary.
+The 10 CORE skill IDs are `database-engineering`, `database-migration-safety`,
+`factory-delegation`, `feature-map-statechart`, `git-worktree-isolation`,
+`product-specification`, `project-verification`, `recall`, `reliability-engineering` and
+`system-design`. The inventory totals 80 entries.
 
 ## MCP servers (desired 7)
 
@@ -53,34 +38,29 @@ remove-animations, learn-taste, mobile-native, ui-research, animation-vocabulary
 | codegraph | `codegraph serve --mcp` | none |
 
 No credentials are stored in the repository. `opencode-browse` is a native browser tool, not an
-MCP. Upstream provider documentation: `https://opencode.ai/docs` (config/agents/skills/MCP).
+MCP. Upstream provider documentation: `https://opencode.ai/docs`.
 
-## Plugins (2)
+## Plugins
 
 | Plugin | Source | Version |
 |---|---|---|
 | factory-runtime | `.opencode/plugins/factory-runtime/index.js` (repo-local, Node built-ins only) | repo |
-| opencode-supermemory | npm package `opencode-supermemory` | 2.3.0 as observed in the live profile |
+| factory-shell-guard | `.opencode/plugins/factory-shell-guard/` (repo-local) | repo |
+| opencode-supermemory (optional) | npm package `opencode-supermemory` | verify locally in your profile |
 
 ## Design Studio
 
-Repo: `docs/design/design-studio.md`, design skills in the inherited
-library (design-system-audit, visual-parity, design-md, extract-design-md, checklist-design,
-accessibility-audit, modern-web-guidance, apple-design, emil-design-eng, learn-taste, unslop)
-and the 17 motion skills. Browser verification is currently blocked by agent permissions.
-
-## pstack amendments
-
-- Intent step: `.opencode/agents/factory-director.md` §Required workflow 1a.
-- Recurring-error enforcement: inherited `engineering-workflow` skill (global), section
-  "Recurring errors (enforce, do not restate)" - not bundled in this repo.
-- Reference-only workflows (not installed): poteto-mode, reframe, sharpen,
-  in-your-own-words, arena, swarm, create-verification-skill, blast-radius, interrogate,
-  correct, no-prose, automate-me.
+`docs/design/design-studio.md`, design skills in the inherited library and the 17 motion skills.
 
 ## Installer dependencies (Windows)
 
 REQUIRED: Windows 10/11, PowerShell, Git, Python 3.10+, Node.js 18+ (npm for the OpenCode CLI).
-CONDITIONAL: `uv`/`uvx` (MarkItDown), `npx` (Playwright), `codegraph` CLI (CodeGraph MCP),
-Chrome (Playwright browser). OPTIONAL: Bun, winget (automatic dependency install).
-OpenCode CLI: `npm install -g @opencode/cli` (v2.x supported).
+CONDITIONAL: `uv`/`uvx` (MarkItDown), `npx` (Playwright), `codegraph` CLI (CodeGraph MCP), Chrome
+(Playwright browser). OPTIONAL: Bun, winget (automatic dependency install). OpenCode CLI:
+`npm install -g @opencode/cli` (v2.x supported).
+
+## History
+
+The V19 component-source registry (15 named agents, the V19 skill classes and the pstack
+amendments) is superseded. See the [V21 record](../architecture/v21.md) and the
+[history index](../history/README.md).

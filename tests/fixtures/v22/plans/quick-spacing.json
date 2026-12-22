@@ -1,0 +1,17 @@
+{
+  "configuration": "V22",
+  "migrated_from": "fixtures/v21/plans/quick-spacing.json",
+  "mode": "quick",
+  "tasks": [
+    {
+      "task_id": "Q-1",
+      "owner": "frontend-engineer",
+      "goal": "Adjust the spacing of the named component and verify the rendered view",
+      "write_paths": ["frontend"],
+      "depends_on": [],
+      "acceptance": ["Spacing matches the brief at the named viewport", "No console error"],
+      "risk": "low",
+      "max_attempts": 2
+    }
+  ]
+}

@@ -6,7 +6,7 @@ result, an approved human review and a rollback reference - and only when it
 does not broaden permissions or weaken tests. The script never edits live
 permissions, model settings or external credentials.
 
-Registry: config/improvement-registry.json
+Registry: config/source/improvement-registry.json
 Usage:
   python scripts/improvement_registry.py --check
   python scripts/improvement_registry.py --add candidate.json
@@ -19,13 +19,15 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-REGISTRY = ROOT / "config" / "improvement-registry.json"
+from config_paths import source
+
+REGISTRY = source("improvement-registry.json")
 REQUIRED = ["proposal_id", "failure_class", "evidence", "candidate", "baseline",
             "changed_files", "checks", "held_out_result", "review", "rollback",
             "permission_expansion", "weakens_tests"]
 # A candidate may never change the files that judge it.
 SELF_JUDGE = {"scripts/improvement_registry.py", "tests/improvement_regression.py",
-              "config/improvement-registry.json"}
+              "config/source/improvement-registry.json"}
 
 
 def load(path: Path = REGISTRY) -> dict:

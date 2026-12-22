@@ -2,17 +2,17 @@
 
 # Portable OpenCode Development Environment
 
-A reproducible, version-controlled OpenCode setup: one orchestrator agent, thirty-five specialists,
-ten bundled skills (plus 17 pinned motion skills in the FULL profile), the seven approved MCP
+A reproducible, version-controlled OpenCode setup: one orchestrator agent, thirty-two specialists,
+ten bundled skills (plus 29 pinned third-party skills in the FULL profile), the seven approved MCP
 integrations, runtime plugins and a one-command Windows installer. Clone it on a fresh
 machine, run `install.cmd -Live`, authenticate, and keep developing.
 
 ## Features
 
-- **36 specialized agents** - one non-writing Factory Director plus 35 specialist subagents,
-  generated from `config/agent-catalog.json`.
+- **33 specialized agents** - one non-writing Factory Director plus 32 specialist subagents,
+  generated from `config/source/agent-catalog.json`.
 - **Automatic Windows installation** - host inspection, dependency detection/install, backup, health check.
-- **CORE and FULL profiles** - 10 bundled engineering skills, or 27 with the 17 pinned motion skills.
+- **CORE and FULL profiles** - 10 bundled engineering skills, or 39 with the 29 pinned third-party skills.
 - **MCP integration** - 7 approved servers: Context7, GitHub, Firecrawl, Supermemory, MarkItDown, Playwright, CodeGraph.
 - **Engineering skills and Design Studio** - delegation protocol, design-first workflow, execution modes.
 - **Project orchestration** - dependency-aware plans, parallel child sessions, one owner per change surface.
@@ -27,13 +27,13 @@ Four independent versions are reported by the installer, the packager and `docto
 | System | Current | Source |
 |---|---|---|
 | OpenCode application | detected dynamically (`opencode --version`) | upstream |
-| Custom OpenCode configuration | **V21** | `config/versions.json` |
-| Portable installer | **1.0.0** (SemVer) | `config/versions.json` + `VERSION` |
-| Release artifact | **opencode-software-factory-V21-1.0.0** | composed by `scripts/package_release.py` |
+| Custom OpenCode configuration | **V22** | `config/source/versions.json` |
+| Portable installer | **1.1.0** (SemVer) | `config/source/versions.json` + `VERSION` |
+| Release artifact | **opencode-software-factory-V22-1.1.0** | composed by `scripts/package_release.py` |
 
 Installer fixes never bump the configuration version, and configuration changes never bump the
-installer version. "V21" refers only to the custom configuration - not to OpenCode itself or to
-the installer. See [the V21 decision record](docs/architecture/v21.md).
+installer version. "V22" refers only to the custom configuration - not to OpenCode itself or to
+the installer. See [the V22 decision record](docs/architecture/v22.md).
 
 ## Quick start
 
@@ -47,8 +47,8 @@ cd opencode-software-factory
 ```
 
 Without `-Live`, the installer refuses to write your live profile and only accepts an explicit
-`-Target <config-dir>` sandbox - a safety guard for tests and rehearsals. FULL (the 17 pinned
-motion skills) is the recommended default profile when git is available; pass `-Profile CORE`
+`-Target <config-dir>` sandbox - a safety guard for tests and rehearsals. FULL (the 29 pinned
+third-party skills) is the recommended default profile when git is available; pass `-Profile CORE`
 to force the minimal set.
 
 Then authenticate your model provider and any MCP servers you use:
@@ -65,7 +65,7 @@ Full detail: [installation](docs/getting-started/installation.md) ·
 ## Configuration
 
 - **OpenCode** v2.x is required (`npm install -g @opencode/cli`); Git, Python 3.10+ and Node 18+ are detected and installed with `winget` when missing.
-- **CORE vs FULL**: AUTO (default) picks FULL when git is available, CORE otherwise; `-Profile CORE|FULL` forces one. FULL adds the 17 pinned, hash-verified motion skills.
+- **CORE vs FULL**: AUTO (default) picks FULL when git is available, CORE otherwise; `-Profile CORE|FULL` forces one. FULL adds the 29 pinned, hash-verified third-party skills.
 - **MCP credentials** are user-global and never stored here: put them in `env.example`-style environment variables or your global config; OAuth servers authenticate through `/mcps`.
 - **Provider/model inheritance**: no model is hardcoded - your existing OpenCode selection is preserved.
 - **Existing configuration**: merge mode keeps every existing key, MCP server and plugin; `-Replace` is opt-in and backs the whole directory up first.
@@ -103,7 +103,7 @@ sessions when tasks are independent (1 active worker for QUICK, 2 for STANDARD, 
 Its own edit, shell and Code Mode execute permissions are denied, so it cannot absorb the work.
 Specialists are subagents and cannot spawn further agents, so there is no manager-to-manager chain.
 Routing comes from `default_agent` (project `.opencode/opencode.jsonc` overrides global) plus each
-agent's own permission set. See [the 36-agent catalog](docs/architecture/agent-catalog.md),
+agent's own permission set. See [the 33-agent catalog](docs/architecture/agent-catalog.md),
 [dispatch and ownership](docs/architecture/dispatch-and-ownership.md) and
 [routing](docs/architecture/routing.md).
 
@@ -112,7 +112,7 @@ agent's own permission set. See [the 36-agent catalog](docs/architecture/agent-c
 ```
 install.cmd update.cmd backup.cmd restore.cmd sync.cmd doctor.cmd init-project.cmd
 .opencode/          agents, skills, plugins, project config (the factory runtime)
-config/             portable configuration: template, routing, skill inventory, versions
+config/             portable configuration: source/, generated/, policy/, schema/
 scripts/            installer, doctor, backup/rollback, validators, release packaging
 docs/               living documentation (getting-started, architecture, engineering, design, integrations, reference)
 tests/              installer and configuration regression tests
@@ -128,9 +128,9 @@ installer, not a project workspace. Create projects outside it (`init-project.cm
 
 Start at [docs/README.md](docs/README.md). Key entries:
 
-- [Architecture overview](docs/architecture/overview.md) · [Orchestration](docs/architecture/orchestration.md) · [V21 decision record](docs/architecture/v21.md)
-- [36-agent catalog](docs/architecture/agent-catalog.md) · [Dispatch and ownership](docs/architecture/dispatch-and-ownership.md) · [Self-improvement](docs/architecture/self-improvement.md)
-- [Migrating V20 to V21](docs/getting-started/migration-v20-v21.md)
+- [Architecture overview](docs/architecture/overview.md) · [Orchestration](docs/architecture/orchestration.md) · [V22 decision record](docs/architecture/v22.md)
+- [33-agent catalog](docs/architecture/agent-catalog.md) · [Dispatch and ownership](docs/architecture/dispatch-and-ownership.md) · [Self-improvement](docs/architecture/self-improvement.md)
+- [Migrating V21 to V22](docs/getting-started/migration-v21-v22.md)
 - [Engineering workflow](docs/engineering/workflow.md) · [Execution modes](docs/engineering/execution-modes.md) · [Verification](docs/engineering/verification.md)
 - [Design Studio](docs/design/design-studio.md)
 - [MCP auth](docs/integrations/mcp-auth.md) · [MCP & plugin manifest](docs/integrations/mcp-plugin-manifest.md) · [Browser tooling](docs/integrations/browser.md)

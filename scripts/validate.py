@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate the V21 36-agent factory repo.
+"""Validate the 33-role factory repo.
 
 Checks structure, the catalog-to-agent generation contract, semantic permission
 contracts resolved with last-match-wins, ownership disjointness, routing
@@ -17,8 +17,9 @@ import subprocess
 import sys
 from pathlib import Path
 
-from factory_policy import (ROOT, catalog_agents, effective, load_catalog,
-                            ownership_conflicts, parse_rules)
+from factory_policy import (ROOT, catalog_agents, classify_write_path, effective,
+                            load_catalog, ownership_conflicts, parse_rules)
+from version_info import configuration, installer
 
 fails = []
 
@@ -39,8 +40,8 @@ def strip_jsonc(text):
 
 REQUIRED_FILES = [
     "AGENTS.md", "README.md", "VERSION", ".opencode/opencode.jsonc",
-    "config/agent-catalog.json", "config/agent-routing.json", "config/versions.json",
-    "config/skills.inventory.json", "config/improvement-registry.json",
+    "config/source/agent-catalog.json", "config/generated/agent-routing.json", "config/source/versions.json",
+    "config/source/skills.inventory.json", "config/source/improvement-registry.json",
     "scripts/factory_policy.py", "scripts/generate-agents.py", "scripts/dispatch_plan.py",
     "scripts/improvement_registry.py", "scripts/verify.py", "scripts/verify_project.py",
     "scripts/install.py", "scripts/rollback.py", "scripts/backup-config.py",
@@ -74,22 +75,23 @@ if cfg is not None:
 # --- version discipline ----------------------------------------------------
 versions, manifest = {}, {}
 try:
-    versions = json.loads(read("config/versions.json"))
-    check("config/versions.json parses", True)
-    check("configuration version is V21", versions.get("configuration") == "V21")
+    versions = json.loads(read("config/source/versions.json"))
+    check("config/source/versions.json parses", True)
+    check(f"configuration version is {configuration()}",
+          versions.get("configuration") == configuration())
     check("VERSION mirrors the installer version",
-          read("VERSION").strip() == versions.get("installer"),
-          f"VERSION={read('VERSION').strip()!r} installer={versions.get('installer')!r}")
+          read("VERSION").strip() == installer(),
+          f"VERSION={read('VERSION').strip()!r} installer={installer()!r}")
     check("release artifact name matches configuration + installer",
           versions.get("artifact") ==
-          f"opencode-software-factory-{versions.get('configuration')}-{versions.get('installer')}")
+          f"opencode-software-factory-{configuration()}-{installer()}")
 except Exception as exc:
-    check("config/versions.json parses", False, repr(exc))
+    check("config/source/versions.json parses", False, repr(exc))
 try:
-    manifest = json.loads(read("config/component-manifest.json"))
+    manifest = json.loads(read("config/generated/component-manifest.json"))
     check("component manifest parses", True)
     check("component manifest configuration matches versions.json",
-          manifest.get("configuration_version") == versions.get("configuration"))
+          manifest.get("configuration_version") == configuration())
 except Exception as exc:
     check("component manifest parses", False, repr(exc))
 
@@ -100,7 +102,8 @@ try:
     agents = catalog_agents()
     catalog = agents
     ordered = doc["agents"]
-    check("catalog contains exactly 36 agents", len(ordered) == 36, str(len(ordered)))
+    check("catalog agents are unique and non-empty",
+          bool(ordered) and len(ordered) == len({a["id"] for a in ordered}), str(len(ordered)))
     check("catalog has exactly one primary (factory-director)",
           [a["id"] for a in ordered if a["mode"] == "primary"] == ["factory-director"])
     check("all agent IDs unique", len({a["id"] for a in ordered}) == len(ordered))
@@ -124,7 +127,7 @@ except Exception as exc:
     agents = {}
 
 agent_files = sorted((ROOT / ".opencode" / "agents").glob("*.md"))
-check("agent directory contains exactly the 36 catalog files",
+check(f"agent directory contains exactly the {len(catalog)} catalog files",
       {p.stem for p in agent_files} == set(catalog), str(sorted({p.stem for p in agent_files} ^ set(catalog))))
 primaries = []
 for path in agent_files:
@@ -154,6 +157,12 @@ check("factory-director: other shell stays denied",
       effective(director, "shell", "git status") == "deny")
 check("factory-director: read allowed", effective(director, "read", "src/a.ts") == "allow")
 check("factory-director: env read asks", effective(director, "read", ".env") == "ask")
+check("factory-director: env template read allowed",
+      effective(director, "read", ".env.example") == "allow",
+      f"got={effective(director, 'read', '.env.example')}")
+check("factory-director: env template edit denied",
+      effective(director, "edit", ".env.example") == "deny",
+      f"got={effective(director, 'edit', '.env.example')}")
 check("factory-director: every subagent launchable",
       all(effective(director, "subagent", aid) == "allow" for aid in catalog if aid != "factory-director"))
 
@@ -162,6 +171,15 @@ for aid, meta in sorted(catalog.items()):
     check(f"{aid}: external-directory asks", effective(rs, "external_directory", "*") == "ask")
     check(f"{aid}: env edit denied",
           effective(rs, "edit", ".env") == "deny" and effective(rs, "edit", "sub/.env.local") == "deny")
+    check(f"{aid}: env template reads allowed",
+          all(effective(rs, "read", t) == "allow"
+              for t in (".env.example", ".env.sample", ".env.template")),
+          f"got={[effective(rs, 'read', t) for t in ('.env.example', '.env.sample', '.env.template')]}")
+    expected_tpl_edit = "ask" if meta["profile"] in {"implementer", "maintainer"} else "deny"
+    check(f"{aid}: env template edit {expected_tpl_edit}",
+          all(effective(rs, "edit", t) == expected_tpl_edit
+              for t in (".env.example", ".env.sample", ".env.template")),
+          f"got={[effective(rs, 'edit', t) for t in ('.env.example', '.env.sample', '.env.template')]}")
     check(f"{aid}: no skill wildcard allow",
           not any(a == "skill" and r == "*" and e == "allow" for a, r, e in rs))
     check(f"{aid}: no MCP wildcard allow",
@@ -188,7 +206,7 @@ for aid, meta in sorted(catalog.items()):
             check(f"{aid}: no writable tree", effective(rs, "edit", "src/x.ts") == "deny")
     if meta.get("write_paths"):
         first = meta["write_paths"][0]
-        probe = first if "." in first.rsplit("/", 1)[-1] else f"{first}/probe.txt"
+        probe = first if classify_write_path(first) == "file" else f"{first}/probe.txt"
         expected_own = "ask" if meta["profile"] == "maintainer" else "allow"
         check(f"{aid}: owns {first} ({expected_own})",
               effective(rs, "edit", probe) == expected_own,
@@ -196,7 +214,7 @@ for aid, meta in sorted(catalog.items()):
         others = [p for owner, m in catalog.items() if owner != aid for p in m.get("write_paths", [])]
         other = next((p for p in others if not p.startswith(first)), None)
         if other:
-            other_probe = other if "." in other.rsplit("/", 1)[-1] else f"{other}/probe.txt"
+            other_probe = other if classify_write_path(other) == "file" else f"{other}/probe.txt"
             check(f"{aid}: does not own {other}", effective(rs, "edit", other_probe) == "deny")
     if effective(rs, "shell", "git status") != "deny":
         check(f"{aid}: push denied after broad shell ask",
@@ -204,7 +222,7 @@ for aid, meta in sorted(catalog.items()):
 
 # --- routing completeness --------------------------------------------------
 try:
-    routing = json.loads(read("config/agent-routing.json"))
+    routing = json.loads(read("config/generated/agent-routing.json"))
     routes = routing["agents"]
     check("routing covers exactly the catalog", set(routes) == set(catalog))
     director_route = routes.get("factory-director", {})
@@ -218,7 +236,7 @@ except Exception as exc:
 
 # --- skills ----------------------------------------------------------------
 try:
-    inv = json.loads(read("config/skills.inventory.json"))
+    inv = json.loads(read("config/source/skills.inventory.json"))
     core = sorted(s["id"] for s in inv["skills"] if str(s.get("ownership", "")).startswith("CORE"))
     check("inventory lists the 10 repo-owned CORE skills", len(core) == 10, str(core))
     disk = sorted(p.name for p in (ROOT / ".opencode" / "skills").iterdir() if p.is_dir())
@@ -235,7 +253,9 @@ try:
     if manifest:
         check("component manifest bundled skills match the inventory",
               sorted(manifest.get("skills", {}).get("bundled", [])) == core)
-        check("component manifest reports 36 agents", manifest.get("agents", {}).get("total") == 36)
+        check("component manifest reports every catalog agent",
+              manifest.get("agents", {}).get("total") == len(catalog),
+              f"manifest={manifest.get('agents', {}).get('total')} catalog={len(catalog)}")
 except Exception as exc:
     check("skill inventory parses", False, repr(exc))
 

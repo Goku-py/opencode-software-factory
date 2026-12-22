@@ -20,6 +20,15 @@ permissions:
   - action: "read"
     resource: "*.env.*"
     effect: ask
+  - action: "read"
+    resource: "*.env.example"
+    effect: allow
+  - action: "read"
+    resource: "*.env.sample"
+    effect: allow
+  - action: "read"
+    resource: "*.env.template"
+    effect: allow
   - action: "subagent"
     resource: "*"
     effect: deny

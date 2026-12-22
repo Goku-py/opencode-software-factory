@@ -1,5 +1,7 @@
 # Migrating V20 to V21
 
+> **HISTORICAL:** the V20 to V21 migration record, kept as written. Current: [Migrating V21 to V22](migration-v21-v22.md); index: [history](../history/README.md).
+
 V21 is a configuration release. Your OpenCode application, model/provider
 selection, MCP servers and custom settings are preserved; there is no database or
 file-format migration.

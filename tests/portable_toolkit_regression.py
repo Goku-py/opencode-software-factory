@@ -32,7 +32,7 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-TEMPLATE = ROOT / "config" / "opencode.template.json"
+TEMPLATE = ROOT / "config" / "generated" / "opencode.template.json"
 results = []
 
 
@@ -522,7 +522,7 @@ def test_perf_archive_preserved(base):
 
 
 def test_doctor_version_detection(base):
-    """A V19/V20 agent inventory must not report a clean V21 install."""
+    """A V19/V20/V21 agent inventory must not report a clean V22 install."""
     if not shutil.which("opencode"):
         print("SKIP doctor version test: opencode absent (NOT_TESTED)")
         return
@@ -531,10 +531,32 @@ def test_doctor_version_detection(base):
     inst = powershell("-File", "scripts\\bootstrap.ps1", "-Target", str(target), "-SkipDependencies")
     ok = subprocess.run([sys.executable, str(ROOT / "scripts" / "doctor.py"), "--target", str(target)],
                         capture_output=True, text=True)
-    check("doctor passes a complete V21 install",
+    check("doctor passes a complete V22 install",
           inst.returncode == 0 and ok.returncode == 0 and "DOCTOR OK" in (ok.stdout + ok.stderr),
           f"install={inst.returncode} doctor={ok.returncode}",
           context=proc_context(ok, "doctor.py (complete)"))
+
+    # A V21 36-agent inventory is stale under the 33-role V22 contract.
+    V21_RETIRED = ("domain-analyst", "prompt-engineer", "benchmark-engineer", "model-evaluator",
+                   "skill-maintainer", "run-analyst", "design-researcher")
+    V22_ONLY = ("evaluation-engineer", "client-delivery-reviewer", "privacy-reviewer",
+                "mobile-desktop-engineer")
+    for added in V22_ONLY:
+        f = target / "agents" / f"{added}.md"
+        if f.is_file():
+            f.unlink()
+    for retired in V21_RETIRED:
+        (target / "agents" / f"{retired}.md").write_text(
+            "---\ndescription: v21 retired role\nmode: subagent\n---\n"
+            f"# {retired}\n\nV21 roster role.\n", encoding="utf-8")
+    stale = subprocess.run([sys.executable, str(ROOT / "scripts" / "doctor.py"), "--target", str(target)],
+                           capture_output=True, text=True)
+    stale_out = stale.stdout + stale.stderr
+    check("doctor reports a V21 36-agent inventory as stale",
+          stale.returncode != 0 and "retired from the roster" in stale_out
+          and "incomplete" in stale_out,
+          f"doctor={stale.returncode} retired_note={'retired from the roster' in stale_out}",
+          context=tail(stale_out))
 
     # Same 15 names, V19 director content: the inventory, not the names, must decide.
     (target / "agents" / "factory-director.md").write_text(
@@ -544,7 +566,7 @@ def test_doctor_version_detection(base):
     bad = subprocess.run([sys.executable, str(ROOT / "scripts" / "doctor.py"), "--target", str(target)],
                          capture_output=True, text=True)
     out = bad.stdout + bad.stderr
-    check("doctor rejects V19 agent inventory instead of reporting a clean V21 install",
+    check("doctor rejects V19 agent inventory instead of reporting a clean V22 install",
           bad.returncode != 0 and "detected=V19" in out and "requirements present" in out and "missing" in out,
           f"doctor={bad.returncode} detected_v19={'detected=V19' in out}",
           context=tail(out))

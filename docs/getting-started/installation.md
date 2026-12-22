@@ -1,5 +1,9 @@
 # Installation
 
+Configuration **V22** (installer **1.1.0**), 33 agents. This page documents commands that
+ship with the repository; the release artifact is
+`opencode-software-factory-V22-1.1.0`.
+
 ## Prerequisites
 
 - Windows 10/11 with PowerShell (the one-command installer path).
@@ -22,17 +26,18 @@ installer refuses the live profile and only accepts an explicit `-Target <config
 
 1. Checks dependencies and installs the OpenCode CLI if missing.
 2. Backs up your existing configuration before writing anything.
-3. Archives a V18 `performance-engineer.md` collision instead of overwriting it.
-4. Installs agents, skills and plugins.
+3. Archives any pre-existing V18 `performance-engineer.md` collision instead of overwriting it
+   (historical compatibility; V22 has its own `performance-engineer`).
+4. Installs the 33 generated agent files, skills and plugins.
 5. Merges the configuration template.
 6. Runs `doctor` and prints a summary.
 
-Re-running is safe: files are identical and nothing is duplicated.
+Re-running is safe: identical files stay identical and nothing is duplicated.
 
 ## Installation modes
 
 - **Merge (default)** - preserves every existing config key, MCP server, plugin and model
-  setting; only adds missing V19 entries, sets `default_agent`, and unions safe permission rules.
+  setting; only adds missing V22 entries, sets `default_agent`, and unions safe permission rules.
 - **Replace** - `.\install.cmd -Replace` backs up the whole config directory to
   `.factory-backup\pre-replace-<stamp>` and resets `opencode.json`/`opencode.jsonc` to this
   repository's template before installing. Use only when you deliberately want the repo's config.
@@ -45,7 +50,7 @@ Re-running is safe: files are identical and nothing is duplicated.
 | `-SkipDependencies` | Do not check/install Git, Python, Node, OpenCode |
 | `-NoConfigMerge` | Install files only; leave the target config untouched |
 | `-Target <config-dir>` | Install into a sandbox or alternate profile |
-| `-Profile AUTO\|CORE\|FULL` | Skill set. AUTO (default) picks FULL - the recommended profile - when git is available for the pinned fetch, else CORE (8 bundled skills). An AUTO-selected FULL fetch failure falls back to CORE; an explicit `-Profile FULL` failure is fatal. |
+| `-Profile AUTO\|CORE\|FULL` | Skill set. AUTO (default) picks FULL when git is available for the pinned fetch, else CORE (8 bundled skills). An AUTO-selected FULL fetch failure falls back to CORE; an explicit `-Profile FULL` failure is fatal. The roster is always the 33-agent V22 set. |
 | `-StrictDoctor` | Turn a doctor failure into a full transactional rollback |
 
 `-Profile FULL` fetches the 17 pinned Emil Kowalski motion skills
@@ -90,3 +95,9 @@ Copy-Item env.example .env    # MCP keys: CONTEXT7_API_KEY, FIRECRAWL_API_KEY, G
 `.env` is gitignored. OAuth-based MCP servers (e.g. Supermemory) authenticate through
 OpenCode's `/mcps` flow. See [configuration](configuration.md) and
 [MCP auth](../integrations/mcp-auth.md).
+
+## Not verified in this environment
+
+A clean discovery run on a bare machine, live per-tool denial in a model session, browser/MCP
+authentication and the npm `opencode.cmd` shim form are reported as blocked or not tested, never
+as passed.

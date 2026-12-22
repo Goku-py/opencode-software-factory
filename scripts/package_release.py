@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Build the deterministic V21 release tarball from the distributable payload only.
+"""Build the deterministic release tarball from the distributable payload only.
 
 Payload (machine-specific / most evidence / backup / historical material EXCLUDED):
   .opencode/  config/  scripts/  docs/  tests/*.py  tests/*.mjs  .github/
-  root documents and entrypoints: AGENTS.md README.md VERSION CHANGELOG.md dependencies.json
+  root documents and entrypoints: AGENTS.md README.md VERSION CHANGELOG.md
   env.example *.cmd (see INCLUDE_FILES; the two living evidence records are included because
   scripts/validate.py requires them)
 Excluded by construction: backups/, dist/, .git/, __pycache__, and non-payload material
@@ -15,9 +15,11 @@ Prints: artifact path, sha256, file count.
 import gzip, hashlib, io, sys, tarfile
 from pathlib import Path
 
+from version_info import artifact
+
 ROOT = Path(__file__).resolve().parent.parent
 INCLUDE_DIRS = [".opencode", "config", "scripts", "docs", ".github", "benchmarks"]
-INCLUDE_FILES = ["AGENTS.md", "README.md", "VERSION", "CHANGELOG.md", "dependencies.json", "env.example",
+INCLUDE_FILES = ["AGENTS.md", "README.md", "VERSION", "CHANGELOG.md", "config/source/dependencies.json", "env.example",
                  "install.cmd", "update.cmd", "backup.cmd", "restore.cmd", "sync.cmd", "doctor.cmd", "init-project.cmd",
                  # Living evidence records required by scripts/validate.py in a shipped payload.
                  "evidence/DELEGATION_EXCEPTIONS.md", "evidence/SESSION_LOG.md"]
@@ -110,9 +112,6 @@ def find_violations(files):
     return problems
 
 def build(out_dir):
-    version = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
-    import json
-    configuration = json.loads((ROOT / "config" / "versions.json").read_text(encoding="utf-8"))["configuration"]
     files = payload_files()
     present = {str(p.relative_to(ROOT)).replace("\\", "/") for p in files}
     missing = [f for f in INCLUDE_FILES if f not in present]
@@ -127,7 +126,7 @@ def build(out_dir):
             print(f"FAIL refusing to package: {prob}")
         sys.exit(2)
     out_dir.mkdir(parents=True, exist_ok=True)
-    artifact = out_dir / f"opencode-software-factory-{configuration}-{version}.tar.gz"
+    tarball = out_dir / f"{artifact()}.tar.gz"
     buf = io.BytesIO()
     with gzip.GzipFile(filename="", mode="wb", fileobj=buf, mtime=0) as gz:
         with tarfile.open(fileobj=gz, mode="w", format=tarfile.PAX_FORMAT) as tf:
@@ -138,12 +137,12 @@ def build(out_dir):
                 ti.mode = 0o755 if p.suffix == ".sh" else 0o644
                 tf.addfile(ti, io.BytesIO(data))
     blob = buf.getvalue()
-    artifact.write_bytes(blob)
+    tarball.write_bytes(blob)
     digest = hashlib.sha256(blob).hexdigest()
-    print(f"artifact: {artifact}")
+    print(f"artifact: {tarball}")
     print(f"sha256: {digest}")
-    print(f"files: {len(files)} bytes: {len(blob)} version: {version}")
-    return artifact, digest, files
+    print(f"files: {len(files)} bytes: {len(blob)}")
+    return tarball, digest, files
 
 def main():
     args = sys.argv[1:]

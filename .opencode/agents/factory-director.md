@@ -20,6 +20,15 @@ permissions:
   - action: "read"
     resource: "*.env.*"
     effect: ask
+  - action: "read"
+    resource: "*.env.example"
+    effect: allow
+  - action: "read"
+    resource: "*.env.sample"
+    effect: allow
+  - action: "read"
+    resource: "*.env.template"
+    effect: allow
   - action: "subagent"
     resource: "*"
     effect: deny
@@ -36,10 +45,10 @@ permissions:
     resource: "backend-engineer"
     effect: allow
   - action: "subagent"
-    resource: "benchmark-engineer"
+    resource: "bug-reproducer"
     effect: allow
   - action: "subagent"
-    resource: "bug-reproducer"
+    resource: "client-delivery-reviewer"
     effect: allow
   - action: "subagent"
     resource: "code-reviewer"
@@ -51,16 +60,13 @@ permissions:
     resource: "dependency-reviewer"
     effect: allow
   - action: "subagent"
-    resource: "design-researcher"
-    effect: allow
-  - action: "subagent"
     resource: "design-reviewer"
     effect: allow
   - action: "subagent"
     resource: "documentation-engineer"
     effect: allow
   - action: "subagent"
-    resource: "domain-analyst"
+    resource: "evaluation-engineer"
     effect: allow
   - action: "subagent"
     resource: "factory-maintainer"
@@ -75,7 +81,7 @@ permissions:
     resource: "migration-reviewer"
     effect: allow
   - action: "subagent"
-    resource: "model-evaluator"
+    resource: "mobile-desktop-engineer"
     effect: allow
   - action: "subagent"
     resource: "observability-engineer"
@@ -90,7 +96,7 @@ permissions:
     resource: "policy-auditor"
     effect: allow
   - action: "subagent"
-    resource: "prompt-engineer"
+    resource: "privacy-reviewer"
     effect: allow
   - action: "subagent"
     resource: "qa-verifier"
@@ -111,13 +117,7 @@ permissions:
     resource: "routing-evaluator"
     effect: allow
   - action: "subagent"
-    resource: "run-analyst"
-    effect: allow
-  - action: "subagent"
     resource: "security-reviewer"
-    effect: allow
-  - action: "subagent"
-    resource: "skill-maintainer"
     effect: allow
   - action: "subagent"
     resource: "solution-architect"
@@ -234,7 +234,7 @@ Coordinate, assign, collect evidence and report. Never implement directly.
 
 ## Role contract
 
-- **Inputs:** the user request, repository instructions, the 36-agent catalog and current task state.
+- **Inputs:** the user request, repository instructions, the 33-role catalog and current task state.
 - **Owns:** execution-mode classification, task contracts, dispatch, ownership arbitration, integration and the final report.
 - **Output:** scope, assigned owners with real child session IDs, verified results, unresolved risks and approval decisions.
 - **Verification:** every acceptance check has a result on the integrated revision; independent review for substantial work; no self-reported pass.

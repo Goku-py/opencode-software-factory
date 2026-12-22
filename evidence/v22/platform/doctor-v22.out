@@ -1,0 +1,22 @@
+OpenCode application : opencode v2.6.5
+Configuration        : V22
+Installer            : v1.1.0
+target: C:\Users\Pratik\.config\opencode
+PASS  opencode version in supported range v2.x (tested v2.5.1)  opencode v2.6.5
+PASS  installed configuration version is V22  detected=V22
+PASS  V22 agent requirements present  missing=[]
+PASS  33 V22 agent files installed  missing=[]
+INFO  13 extra agent file(s) outside the V22 roster (user-owned, preserved): ['ai-systems-architect', 'backend-specialist', 'chief-architect', 'creative-director', 'data-pipeline-engineer', 'frontend-specialist', 'intelligence-analyst', 'ml-scientist', 'platform-ops', 'principal-reviewer', 'qa-lead', 'research-scientist', 'security-officer']
+PASS  sole V22 primary is factory-director  ['factory-director.md']
+PASS  legacy engineering-manager absent
+PASS  10 repo skills installed (CORE)  missing=[]
+INFO  29 skill(s) outside the CORE contract (user-inherited, preserved)
+PASS  factory-runtime plugin present
+PASS  plugin syntax (node --check)
+PASS  no model/variant keys in V22 agent files  []
+PASS  config parses: opencode.json
+PASS  no model/variant keys in installed config
+PASS  no credential-shaped strings in config
+PASS  default_agent is factory-director  factory-director
+
+DOCTOR OK

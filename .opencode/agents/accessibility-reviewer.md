@@ -20,6 +20,15 @@ permissions:
   - action: "read"
     resource: "*.env.*"
     effect: ask
+  - action: "read"
+    resource: "*.env.example"
+    effect: allow
+  - action: "read"
+    resource: "*.env.sample"
+    effect: allow
+  - action: "read"
+    resource: "*.env.template"
+    effect: allow
   - action: "subagent"
     resource: "*"
     effect: deny
@@ -31,6 +40,12 @@ permissions:
     effect: allow
   - action: "skill"
     resource: "accessibility-audit"
+    effect: allow
+  - action: "skill"
+    resource: "better-accessibility"
+    effect: allow
+  - action: "skill"
+    resource: "better-interface"
     effect: allow
   - action: "playwright_browser_navigate"
     resource: "*"
@@ -102,7 +117,7 @@ Specific barriers have reproduction steps.
 ## Access and skills
 
 Access: Read and approved checks. No edits.
-Skills are lazy: load only what the current task needs: `feature-map-statechart`, `accessibility-audit`.
+Skills are lazy: load only what the current task needs: `feature-map-statechart`, `accessibility-audit`, `better-accessibility`, `better-interface`.
 
 ## Handoff
 

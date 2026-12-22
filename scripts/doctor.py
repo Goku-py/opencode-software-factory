@@ -1,23 +1,27 @@
 #!/usr/bin/env python3
-"""DOCTOR: diagnose an installed V21 target config dir (read-only).
+"""DOCTOR: diagnose an installed target config dir (read-only).
 
 Usage: python scripts/doctor.py [--target <config-dir>] [--profile clean|merge]
                                 [--phase pre-retirement|post-retirement]
                                 [--baseline <baseline-manifest.json>]
-Default profile: clean (a clean V21-installed target).
+Default profile: clean (a clean installed target).
 Merge profile: expected health for a merged legacy target. The optional baseline
 manifest is the scripts/backup-config.py manifest (files -> SHA-256) optionally enriched with
 "meta": {"mcp_sha256": <canonical JSON sha256 of the mcp block>, "plugins": [...], "permission": {...}}.
 Clean-profile checks: opencode binary+version range, the installed configuration version detected
-from the agent inventory (a V20 or V19 inventory FAILS even when every old agent name is present),
-all 36 V21 agent files present with the V21 content markers (extras from a user profile are INFO,
-not failures), V21 primary uniqueness, repo skills present (inherited extras are INFO), factory-runtime
-plugin syntax, target config parse, model/variant keys in V21 agent files (a model in the user config
-is the user's selection and is INFO), default_agent, secret-shaped strings in target config.
+from the agent inventory (an older inventory FAILS even when every old agent name is present),
+all required agent files present with the rendered role-contract markers (extras from a user
+profile are INFO, not failures), primary uniqueness, repo skills present (inherited extras are
+INFO), factory-runtime plugin syntax, target config parse, model/variant keys in agent files
+(a model in the user config is the user's selection and is INFO), default_agent, secret-shaped
+strings in target config. The configuration version comes from config/source/versions.json.
 Exit 1 if any FAIL.
 """
 import json, os, re, shutil, subprocess, sys, tempfile
 from pathlib import Path
+
+from config_paths import generated, source
+from version_info import configuration as _configuration
 
 ROOT = Path(__file__).resolve().parent.parent
 fails = []
@@ -52,20 +56,29 @@ if _agents_dir.is_dir():
 if _skills_dir.is_dir():
     REQUIRED_SKILLS = sorted(p.name for p in _skills_dir.iterdir() if p.is_dir())
 # Prefer the validated manifests over the shipped payload: a truncated payload must not
-# make doctor expect fewer components than the V20 contract requires.
-_routing = ROOT / "config" / "agent-routing.json"
+# make doctor expect fewer components than the approved contract requires.
+_routing = generated("agent-routing.json")
 if _routing.is_file():
     try:
         REQUIRED_AGENTS = sorted(json.loads(_routing.read_text(encoding="utf-8"))["agents"])
     except Exception:
         pass
-_inventory = ROOT / "config" / "skills.inventory.json"
+_inventory = source("skills.inventory.json")
 if _inventory.is_file():
     try:
         _rows = json.loads(_inventory.read_text(encoding="utf-8"))["skills"]
         _core = sorted(s["id"] for s in _rows if str(s.get("ownership", "")).startswith("CORE"))
         if _core:
             REQUIRED_SKILLS = _core
+    except Exception:
+        pass
+# IDs the catalog absorbed into a survivor: derived, never a hardcoded list.
+RETIRED_AGENTS = set()
+_catalog = source("agent-catalog.json")
+if _catalog.is_file():
+    try:
+        for _agent in json.loads(_catalog.read_text(encoding="utf-8"))["agents"]:
+            RETIRED_AGENTS.update(_agent.get("v21_source") or [])
     except Exception:
         pass
 EXPECTED_UNION = [
@@ -78,18 +91,16 @@ EXPECTED_UNION = [
 
 # The configuration version this doctor belongs to (repo manifest, not the target's claim).
 CONFIG_VERSION = "unknown"
-_versions = ROOT / "config" / "versions.json"
-if _versions.is_file():
-    try:
-        CONFIG_VERSION = str(json.loads(_versions.read_text(encoding="utf-8")).get("configuration") or "unknown")
-    except Exception:
-        pass
+try:
+    CONFIG_VERSION = _configuration()
+except Exception:
+    pass
 
-# Content markers that distinguish a V21 agent inventory from V20/V19 ones. Names are
-# not enough: every V21 agent carries a rendered role contract, and the Director carries
+# Content markers that distinguish the current agent inventory from older ones. Names are
+# not enough: every agent carries a rendered role contract, and the Director carries
 # the execution-mode, task-contract and dispatch sections.
-V21_MARKERS = {aid: ["## Role contract", "## Acceptance gate"] for aid in REQUIRED_AGENTS}
-V21_MARKERS["factory-director"] = [
+CONTRACT_MARKERS = {aid: ["## Role contract", "## Acceptance gate"] for aid in REQUIRED_AGENTS}
+CONTRACT_MARKERS["factory-director"] = [
     "# Factory Director", "## Execution modes", "## Task contract", "## Dispatch",
     "## Role contract",
 ]
@@ -123,20 +134,27 @@ def detect_configuration(target):
         return "none", ["agents/ directory missing"]
     present = {p.stem for p in agents_dir.glob("*.md")}
     missing = [f"{a}.md missing" for a in REQUIRED_AGENTS if a not in present]
-    missing_v21 = missing + _missing_markers(agents_dir, V21_MARKERS)
-    if not missing_v21:
-        return "V21", []
-    # A V20 inventory still has the old specialist names and lacks the V21 roster.
-    if (present & V20_ROSTER) and not set(REQUIRED_AGENTS) <= present:
-        return "V20", missing_v21
-    missing_v20 = missing + _missing_markers(agents_dir, V20_MARKERS)
-    if not missing_v20:
-        return "V20", missing_v21
+    missing_contract = missing + _missing_markers(agents_dir, CONTRACT_MARKERS)
+    retired = sorted(present & RETIRED_AGENTS)
+    retired_note = [f"{a}.md is retired from the roster" for a in retired]
     director = agents_dir / "factory-director.md"
     dtext = director.read_text(encoding="utf-8", errors="replace") if director.is_file() else ""
+    # The inventory, not just the names, decides: old director content is V19.
     if "V19" in dtext and "## Autonomous work and approvals" not in dtext:
-        return "V19", missing_v21
-    return f"{CONFIG_VERSION}-incomplete", missing_v21
+        return "V19", missing_contract
+    # A V20 inventory still has the old specialist names and lacks the current roster.
+    if (present & V20_ROSTER) and not set(REQUIRED_AGENTS) <= present:
+        return "V20", missing_contract
+    if not missing_contract:
+        if retired:
+            # Retired roles left installed make the roster stale even when
+            # every current agent is present.
+            return f"{CONFIG_VERSION}-incomplete", retired_note
+        return CONFIG_VERSION, []
+    missing_v20 = missing + _missing_markers(agents_dir, V20_MARKERS)
+    if not missing_v20:
+        return "V20", missing_contract
+    return f"{CONFIG_VERSION}-incomplete", missing_contract + retired_note
 
 def _run_opencode(args, timeout=60, cwd=None):
     exe = shutil.which("opencode") or "opencode"
@@ -202,14 +220,17 @@ def main_clean(target, install_profile="CORE"):
     check(f"sole {CONFIG_VERSION} primary is factory-director", primaries == ["factory-director.md"], str(primaries))
     check("legacy engineering-manager absent", not (target / "agents" / "engineering-manager.md").exists())
     skills = sorted(p.name for p in (target / "skills").iterdir() if p.is_dir()) if (target / "skills").is_dir() else []
-    motion = []
-    motion_manifest = ROOT / "config" / "skills.motion.json"
+    pinned = []
+    pinned_manifests = ["skills.motion.json", "skills.frontend-design.json",
+                        "skills.interface-design.json", "skills.jakub-ui.json"]
     if install_profile == "FULL":
-        if motion_manifest.is_file():
-            motion = [s["id"] for s in json.loads(motion_manifest.read_text(encoding="utf-8"))["skills"]]
-        else:
-            check("FULL profile requires config/skills.motion.json", False, "manifest missing")
-    expected_skills = sorted(REQUIRED_SKILLS + motion)
+        for name in pinned_manifests:
+            manifest = source(name)
+            if manifest.is_file():
+                pinned += [s["id"] for s in json.loads(manifest.read_text(encoding="utf-8"))["skills"]]
+            else:
+                check(f"FULL profile requires config/source/{name}", False, "manifest missing")
+    expected_skills = sorted(REQUIRED_SKILLS + pinned)
     missing_skills = sorted(set(expected_skills) - set(skills))
     check(f"{len(expected_skills)} repo skills installed ({install_profile})",
           not missing_skills, f"missing={missing_skills}")

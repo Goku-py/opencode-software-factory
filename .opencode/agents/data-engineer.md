@@ -20,6 +20,15 @@ permissions:
   - action: "read"
     resource: "*.env.*"
     effect: ask
+  - action: "read"
+    resource: "*.env.example"
+    effect: allow
+  - action: "read"
+    resource: "*.env.sample"
+    effect: allow
+  - action: "read"
+    resource: "*.env.template"
+    effect: allow
   - action: "subagent"
     resource: "*"
     effect: deny
@@ -167,6 +176,15 @@ permissions:
   - action: "edit"
     resource: "*..*"
     effect: deny
+  - action: "edit"
+    resource: "*.env.example"
+    effect: ask
+  - action: "edit"
+    resource: "*.env.sample"
+    effect: ask
+  - action: "edit"
+    resource: "*.env.template"
+    effect: ask
 ---
 # Data Engineer
 

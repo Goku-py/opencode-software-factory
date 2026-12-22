@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "description": "Global permission rules that apply to every agent, extracted from config/generated/opencode.template.json. MCP server and plugin declarations are deliberately not policy and stay in the template.",
+  "source": "config/generated/opencode.template.json",
+  "last_match_wins": true,
+  "rules": [
+    {
+      "id": "external-directory-ask",
+      "action": "external_directory",
+      "resource": "*",
+      "effect": "ask",
+      "reason": "A directory outside the workspace needs an explicit user decision."
+    },
+    {
+      "id": "env-read-ask",
+      "action": "read",
+      "resource": "*.env",
+      "effect": "ask",
+      "reason": "Environment values may hold credentials; ask before reading."
+    },
+    {
+      "id": "env-variant-read-ask",
+      "action": "read",
+      "resource": "*.env.*",
+      "effect": "ask",
+      "reason": "Environment variants (.local, .production, ...) may hold credentials; ask before reading."
+    },
+    {
+      "id": "env-example-read-allow",
+      "action": "read",
+      "resource": "*.env.example",
+      "effect": "allow",
+      "reason": "An example env file carries no secrets."
+    },
+    {
+      "id": "env-sample-read-allow",
+      "action": "read",
+      "resource": "*.env.sample",
+      "effect": "allow",
+      "reason": "A sample env file carries no secrets."
+    },
+    {
+      "id": "env-template-read-allow",
+      "action": "read",
+      "resource": "*.env.template",
+      "effect": "allow",
+      "reason": "A template env file carries no secrets."
+    }
+  ]
+}

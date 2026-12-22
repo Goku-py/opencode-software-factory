@@ -1,23 +1,27 @@
 # Dependencies
 
-Verified against the host on 2026-12-18. "Pinned" is the requirement, not a promise of exact upstream version.
+Configuration **V22**. The authored requirement list is the dependency manifest under
+`config/source/`; the versions below were recorded on the reference host and may differ on
+yours. "Pinned" is the requirement, not a promise of an exact upstream version.
 
-| Dependency | Required by | Source | Installed | Version | Status | Rollback |
-|---|---|---|---|---|---|---|
-| OpenCode CLI | runtime | npm `@opencode/cli` (existing) | `%APPDATA%\npm\opencode.ps1` | v2.6.3 | PRESENT, supported v2.x | uninstall/reinstall via npm |
-| Git | installer, worktrees | Git for Windows (existing) | `C:\Program Files\Git` | 2.56.1 | PRESENT | system install (unchanged) |
-| Python 3 | V19 scripts | python.org (existing) | `...\Python314\python.exe` | 3.14.11 | PRESENT | unchanged |
-| Node.js | plugin, MCPs | nodejs.org (existing) | `C:\Program Files\nodejs` | v26.15.0 | PRESENT | unchanged |
-| npm / npx | MCP launchers | bundled with Node | same | 12.2.3 | PRESENT | unchanged |
-| uv / uvx | MarkItDown MCP | WinGet (existing) | `...\WinGet\Links\uvx.exe` | present | PRESENT | unchanged |
-| Bun | optional | WinGet (existing) | winget package | 1.4.5 | OPTIONAL, unused | unchanged |
-| Playwright browser stack | Playwright MCP | `npx @playwright/mcp@0.0.87` | on-demand npm cache | pinned by config | CONNECTED | remove config entry |
-| opencode-browse | browser interaction | built into OpenCode | runtime | v2.x | AVAILABLE (native tool, not an MCP) | none |
-| codegraph CLI | CodeGraph MCP | npm global (existing) | `%APPDATA%\npm\codegraph.ps1` | present | CONNECTED | unchanged |
-| Docker / WSL / Java / Android SDK / gh | project-dependent | — | absent (wsl.exe exists but unused) | — | NOT REQUIRED | n/a |
+| Dependency | Required by | Source | Version (reference host) | Status | Rollback |
+|---|---|---|---|---|---|
+| OpenCode CLI | runtime | npm `@opencode/cli` | v2.6.3 | PRESENT, supports v2.x (`>=2 <3`) | uninstall/reinstall via npm |
+| Git | installer, worktrees, pinned skill fetch | Git for Windows | 2.56.1 | PRESENT | system install (unchanged) |
+| Python 3 | factory scripts | python.org | 3.14.11 | PRESENT (>=3.10) | unchanged |
+| Node.js | plugins, MCPs | nodejs.org | v26.15.0 | PRESENT (>=18) | unchanged |
+| npm / npx | MCP launchers | bundled with Node | 12.2.3 | PRESENT | unchanged |
+| uv / uvx | MarkItDown MCP | WinGet | present | PRESENT | unchanged |
+| Bun | optional | WinGet | 1.4.5 | OPTIONAL, unused | unchanged |
+| Playwright browser stack | Playwright MCP | `npx @playwright/mcp@0.0.87` | on-demand npm cache | PINNED by config | remove config entry |
+| opencode-browse | browser interaction | built into OpenCode | v2.x | AVAILABLE (native tool, not an MCP) | none |
+| codegraph CLI | CodeGraph MCP | npm global | present | CONNECTED when indexed | unchanged |
+| Docker / WSL / Java / Android SDK / gh | project-dependent | - | absent | NOT REQUIRED | n/a |
 
 ## Notes
 
-- No dependency was installed or upgraded in this run. Everything required by the selected capabilities is present.
-- Node 22+ is recommended by the Taste Skill project for its browser tooling; the host Node 26 satisfies that if Taste is later staged.
-- No global package-manager change was made; these would require approval.
+- No dependency is installed or upgraded by the documentation or by `verify.py`.
+- MCP servers are external, user-global assets. Their endpoints and credentials are not stored in
+  this repository; see [MCP auth](../integrations/mcp-auth.md).
+- Missing optional dependencies degrade only the associated integration.
+- A global package-manager change requires approval.

@@ -1,0 +1,13 @@
+repo: D:\College\Me\Projects\test\opencode-software-factory
+label: v22-baseline
+PASSED   config-validate            0.48s
+PASSED   installer-isolation        0.56s
+PASSED   plugin-log-containment     0.16s
+PASSED   python-compile             0.14s
+PASSED   release-packaging          0.45s
+PASSED   project-verifier          11.32s
+NOT_RUN  agent-frontend-feature   Requires paid model execution and credentials; not run in this environment.
+NOT_RUN  agent-backend-feature    Requires paid model execution and credentials; not run in this environment.
+NOT_RUN  agent-cross-file-refactor Requires paid model execution and credentials; not run in this environment.
+summary: passed=6
+results: evidence\v22\qa\bench-baseline.json

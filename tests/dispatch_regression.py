@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""V21 dispatcher regression: dependencies, concurrency caps, ownership, retries, evidence."""
+"""V22 dispatcher regression: dependencies, concurrency caps, ownership, retries, evidence."""
 import sys
 from pathlib import Path
 
@@ -43,7 +43,7 @@ extended = {"mode": "extended", "tasks": [
     task("T-2", "backend-engineer", ["backend"]),
     task("T-3", "documentation-engineer", ["docs"]),
     task("T-4", "test-engineer", ["tests"]),
-    task("T-5", "benchmark-engineer", ["benchmarks"]),
+    task("T-5", "evaluation-engineer", ["benchmarks"]),
 ]}
 result = schedule(extended)
 check("extended caps at four workers", result["concurrency"] == 4)
@@ -147,6 +147,19 @@ for name, expected in EXPECTED.items():
     check(f"fixture {name} is a valid plan", not validate(plan), str(validate(plan)))
     result = schedule(plan)
     check(f"fixture {name} uses {expected['workers']} workers over {expected['rounds']} rounds",
+          result["concurrency"] == expected["workers"] and len(result["rounds"]) == expected["rounds"],
+          f"concurrency={result['concurrency']} rounds={len(result['rounds'])}")
+
+V22_FIXTURES = ROOT / "tests" / "fixtures" / "v22" / "plans"
+for name, expected in EXPECTED.items():
+    path = V22_FIXTURES / f"{name}.json"
+    check(f"V22 fixture {name} exists", path.is_file(), str(path))
+    if not path.is_file():
+        continue
+    plan = json.loads(path.read_text(encoding="utf-8"))
+    check(f"V22 fixture {name} is a valid plan", not validate(plan), str(validate(plan)))
+    result = schedule(plan)
+    check(f"V22 fixture {name} uses {expected['workers']} workers over {expected['rounds']} rounds",
           result["concurrency"] == expected["workers"] and len(result["rounds"]) == expected["rounds"],
           f"concurrency={result['concurrency']} rounds={len(result['rounds'])}")
 

@@ -1,0 +1,1673 @@
+{
+  "schema": 3,
+  "generated": "2026-12-21",
+  "counting_rule": "exactly one primary ownership per skill; capability groups are secondary and may overlap",
+  "reference_environment": {
+    "global_skills_dir": "~/.config/opencode/skills",
+    "total": 92,
+    "motion_pin": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
+    "repo_owned_total": 10
+  },
+  "primary_ownership_totals": {
+    "CORE_V19": 8,
+    "CORE_V21": 2,
+    "FETCHED_THIRD_PARTY": 29,
+    "USER_INHERITED": 53
+  },
+  "redistribution_rule": "Only CORE_V19 and CORE_V21 entries are redistributed. FETCHED_THIRD_PARTY and USER_INHERITED entries are not copied until provenance and license are recorded.",
+  "skills": [
+    {
+      "id": "a11y-debugging",
+      "ownership": "USER_INHERITED",
+      "provenance": "UNRESOLVED",
+      "source": null,
+      "pin": null,
+      "license": "UNRESOLVED",
+      "install_mode": "inherited-global",
+      "required": false,
+      "expected_path": "~/.config/opencode/skills/a11y-debugging",
+      "capability_groups": [
+        "browser"
+      ],
+      "authorized_agents": [],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "accessibility-audit",
+      "ownership": "USER_INHERITED",
+      "provenance": "UNRESOLVED",
+      "source": null,
+      "pin": null,
+      "license": "UNRESOLVED",
+      "install_mode": "inherited-global",
+      "required": false,
+      "expected_path": "~/.config/opencode/skills/accessibility-audit",
+      "capability_groups": [
+        "design-studio"
+      ],
+      "authorized_agents": [
+        "accessibility-reviewer",
+        "design-reviewer",
+        "frontend-engineer",
+        "ui-state-engineer"
+      ],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "animate",
+      "ownership": "FETCHED_THIRD_PARTY",
+      "provenance": "VERIFIED_UPSTREAM",
+      "source": "https://github.com/emilkowalski/skills",
+      "pin": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
+      "license": "MIT (verified upstream LICENSE)",
+      "install_mode": "inherited-global",
+      "required": false,
+      "expected_path": "~/.config/opencode/skills/animate",
+      "capability_groups": [
+        "motion",
+        "design-studio"
+      ],
+      "authorized_agents": [
+        "frontend-engineer"
+      ],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "animation-performance",
+      "ownership": "FETCHED_THIRD_PARTY",
+      "provenance": "VERIFIED_UPSTREAM",
+      "source": "https://github.com/emilkowalski/skills",
+      "pin": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
+      "license": "MIT (verified upstream LICENSE)",
+      "install_mode": "inherited-global",
+      "required": false,
+      "expected_path": "~/.config/opencode/skills/animation-performance",
+      "capability_groups": [
+        "motion",
+        "design-studio"
+      ],
+      "authorized_agents": [
+        "performance-engineer"
+      ],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "animation-vocabulary",
+      "ownership": "FETCHED_THIRD_PARTY",
+      "provenance": "VERIFIED_UPSTREAM",
+      "source": "https://github.com/emilkowalski/skills",
+      "pin": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
+      "license": "MIT (verified upstream LICENSE)",
+      "install_mode": "inherited-global",
+      "required": false,
+      "expected_path": "~/.config/opencode/skills/animation-vocabulary",
+      "capability_groups": [
+        "motion",
+        "design-studio"
+      ],
+      "authorized_agents": [],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "apple-design",
+      "ownership": "FETCHED_THIRD_PARTY",
+      "provenance": "VERIFIED_UPSTREAM",
+      "source": "https://github.com/emilkowalski/skills",
+      "pin": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
+      "license": "MIT (verified upstream LICENSE)",
+      "install_mode": "inherited-global",
+      "required": false,
+      "expected_path": "~/.config/opencode/skills/apple-design",
+      "capability_groups": [
+        "motion",
+        "design-studio"
+      ],
+      "authorized_agents": [],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "architecture-improvement",
+      "ownership": "USER_INHERITED",
+      "provenance": "UNRESOLVED",
+      "source": null,
+      "pin": null,
+      "license": "UNRESOLVED",
+      "install_mode": "inherited-global",
+      "required": false,
+      "expected_path": "~/.config/opencode/skills/architecture-improvement",
+      "capability_groups": [],
+      "authorized_agents": [
+        "ai-workflow-engineer",
+        "dependency-reviewer",
+        "requirements-analyst",
+        "evaluation-engineer",
+        "solution-architect"
+      ],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "arena",
+      "ownership": "USER_INHERITED",
+      "provenance": "UNRESOLVED",
+      "source": null,
+      "pin": null,
+      "license": "UNRESOLVED",
+      "install_mode": "inherited-global",
+      "required": false,
+      "expected_path": "~/.config/opencode/skills/arena",
+      "capability_groups": [],
+      "authorized_agents": [],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "benchmark-checklist",
+      "ownership": "USER_INHERITED",
+      "provenance": "UNRESOLVED",
+      "source": null,
+      "pin": null,
+      "license": "UNRESOLVED",
+      "install_mode": "inherited-global",
+      "required": false,
+      "expected_path": "~/.config/opencode/skills/benchmark-checklist",
+      "capability_groups": [],
+      "authorized_agents": [
+        "performance-engineer"
+      ],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "better-accessibility",
+      "ownership": "FETCHED_THIRD_PARTY",
+      "provenance": "VERIFIED_UPSTREAM",
+      "source": "https://github.com/jakubkrehel/skills",
+      "pin": "2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a",
+      "license": "MIT (verified upstream LICENSE)",
+      "install_mode": "inherited-global",
+      "required": false,
+      "expected_path": "~/.config/opencode/skills/better-accessibility",
+      "capability_groups": [
+        "design-studio"
+      ],
+      "authorized_agents": [
+        "accessibility-reviewer"
+      ],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "better-colors",
+      "ownership": "FETCHED_THIRD_PARTY",
+      "provenance": "VERIFIED_UPSTREAM",
+      "source": "https://github.com/jakubkrehel/skills",
+      "pin": "2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a",
+      "license": "MIT (verified upstream LICENSE)",
+      "install_mode": "inherited-global",
+      "required": false,
+      "expected_path": "~/.config/opencode/skills/better-colors",
+      "capability_groups": [
+        "design-studio"
+      ],
+      "authorized_agents": [
+        "design-reviewer"
+      ],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "better-interface",
+      "ownership": "FETCHED_THIRD_PARTY",
+      "provenance": "VERIFIED_UPSTREAM",
+      "source": "https://github.com/jakubkrehel/skills",
+      "pin": "2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a",
+      "license": "MIT (verified upstream LICENSE)",
+      "install_mode": "inherited-global",
+      "required": false,
+      "expected_path": "~/.config/opencode/skills/better-interface",
+      "capability_groups": [
+        "design-studio"
+      ],
+      "authorized_agents": [
+        "design-reviewer",
+        "accessibility-reviewer"
+      ],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "better-layout",
+      "ownership": "FETCHED_THIRD_PARTY",
+      "provenance": "VERIFIED_UPSTREAM",
+      "source": "https://github.com/jakubkrehel/skills",
+      "pin": "2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a",
+      "license": "MIT (verified upstream LICENSE)",
+      "install_mode": "inherited-global",
+      "required": false,
+      "expected_path": "~/.config/opencode/skills/better-layout",
+      "capability_groups": [
+        "design-studio"
+      ],
+      "authorized_agents": [
+        "frontend-engineer"
+      ],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "better-motion",
+      "ownership": "FETCHED_THIRD_PARTY",
+      "provenance": "VERIFIED_UPSTREAM",
+      "source": "https://github.com/jakubkrehel/skills",
+      "pin": "2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a",
+      "license": "MIT (verified upstream LICENSE)",
+      "install_mode": "inherited-global",
+      "required": false,
+      "expected_path": "~/.config/opencode/skills/better-motion",
+      "capability_groups": [
+        "motion",
+        "design-studio"
+      ],
+      "authorized_agents": [
+        "ui-state-engineer"
+      ],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "better-typography",
+      "ownership": "FETCHED_THIRD_PARTY",
+      "provenance": "VERIFIED_UPSTREAM",
+      "source": "https://github.com/jakubkrehel/skills",
+      "pin": "2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a",
+      "license": "MIT (verified upstream LICENSE)",
+      "install_mode": "inherited-global",
+      "required": false,
+      "expected_path": "~/.config/opencode/skills/better-typography",
+      "capability_groups": [
+        "design-studio"
+      ],
+      "authorized_agents": [
+        "design-reviewer"
+      ],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "better-ui",
+      "ownership": "FETCHED_THIRD_PARTY",
+      "provenance": "VERIFIED_UPSTREAM",
+      "source": "https://github.com/jakubkrehel/skills",
+      "pin": "2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a",
+      "license": "MIT (verified upstream LICENSE)",
+      "install_mode": "inherited-global",
+      "required": false,
+      "expected_path": "~/.config/opencode/skills/better-ui",
+      "capability_groups": [
+        "design-studio"
+      ],
+      "authorized_agents": [
+        "frontend-engineer"
+      ],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "blast-radius",
+      "ownership": "USER_INHERITED",
+      "provenance": "UNRESOLVED",
+      "source": null,
+      "pin": null,
+      "license": "UNRESOLVED",
+      "install_mode": "inherited-global",
+      "required": false,
+      "expected_path": "~/.config/opencode/skills/blast-radius",
+      "capability_groups": [
+        "security"
+      ],
+      "authorized_agents": [
+        "backend-engineer",
+        "observability-engineer",
+        "platform-engineer",
+        "reliability-reviewer"
+      ],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "break-ui",
+      "ownership": "FETCHED_THIRD_PARTY",
+      "provenance": "VERIFIED_UPSTREAM",
+      "source": "https://github.com/emilkowalski/skills",
+      "pin": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
+      "license": "MIT (verified upstream LICENSE)",
+      "install_mode": "inherited-global",
+      "required": false,
+      "expected_path": "~/.config/opencode/skills/break-ui",
+      "capability_groups": [
+        "motion",
+        "design-studio"
+      ],
+      "authorized_agents": [
+        "qa-verifier",
+        "test-engineer",
+        "bug-reproducer"
+      ],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "browser-verification",
+      "ownership": "USER_INHERITED",
+      "provenance": "UNRESOLVED",
+      "source": null,
+      "pin": null,
+      "license": "UNRESOLVED",
+      "install_mode": "inherited-global",
+      "required": false,
+      "expected_path": "~/.config/opencode/skills/browser-verification",
+      "capability_groups": [
+        "browser"
+      ],
+      "authorized_agents": [
+        "bug-reproducer",
+        "frontend-engineer",
+        "qa-verifier",
+        "test-engineer",
+        "ui-state-engineer"
+      ],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "build-design",
+      "ownership": "FETCHED_THIRD_PARTY",
+      "provenance": "VERIFIED_UPSTREAM",
+      "source": "https://github.com/jakubkrehel/skills",
+      "pin": "2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a",
+      "license": "MIT (verified upstream LICENSE)",
+      "install_mode": "inherited-global",
+      "required": false,
+      "expected_path": "~/.config/opencode/skills/build-design",
+      "capability_groups": [
+        "design-studio"
+      ],
+      "authorized_agents": [
+        "frontend-engineer"
+      ],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "checklist-design",
+      "ownership": "USER_INHERITED",
+      "provenance": "UNRESOLVED",
+      "source": null,
+      "pin": null,
+      "license": "UNRESOLVED",
+      "install_mode": "inherited-global",
+      "required": false,
+      "expected_path": "~/.config/opencode/skills/checklist-design",
+      "capability_groups": [
+        "design-studio"
+      ],
+      "authorized_agents": [
+        "accessibility-reviewer",
+        "bug-reproducer",
+        "design-reviewer",
+        "qa-verifier",
+        "test-engineer"
+      ],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "choreograph",
+      "ownership": "FETCHED_THIRD_PARTY",
+      "provenance": "VERIFIED_UPSTREAM",
+      "source": "https://github.com/emilkowalski/skills",
+      "pin": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
+      "license": "MIT (verified upstream LICENSE)",
+      "install_mode": "inherited-global",
+      "required": false,
+      "expected_path": "~/.config/opencode/skills/choreograph",
+      "capability_groups": [
+        "motion",
+        "design-studio"
+      ],
+      "authorized_agents": [
+        "frontend-engineer"
+      ],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "code-review",
+      "ownership": "USER_INHERITED",
+      "provenance": "UNRESOLVED",
+      "source": null,
+      "pin": null,
+      "license": "UNRESOLVED",
+      "install_mode": "inherited-global",
+      "required": false,
+      "expected_path": "~/.config/opencode/skills/code-review",
+      "capability_groups": [],
+      "authorized_agents": [
+        "code-reviewer",
+        "integration-engineer",
+        "release-reviewer"
+      ],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "codebase-design",
+      "ownership": "USER_INHERITED",
+      "provenance": "UNRESOLVED",
+      "source": null,
+      "pin": null,
+      "license": "UNRESOLVED",
+      "install_mode": "inherited-global",
+      "required": false,
+      "expected_path": "~/.config/opencode/skills/codebase-design",
+      "capability_groups": [],
+      "authorized_agents": [
+        "ai-workflow-engineer",
+        "dependency-reviewer",
+        "requirements-analyst",
+        "evaluation-engineer",
+        "solution-architect"
+      ],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "database-engineering",
+      "ownership": "CORE_V19",
+      "provenance": "VERIFIED_LOCAL",
+      "source": "repo:.opencode/skills/database-engineering",
+      "pin": null,
+      "license": "V19 repository",
+      "install_mode": "bundled",
+      "required": true,
+      "expected_path": ".opencode/skills/database-engineering",
+      "capability_groups": [],
+      "authorized_agents": [
+        "backend-engineer",
+        "data-engineer",
+        "migration-reviewer"
+      ],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "database-migration-safety",
+      "ownership": "CORE_V19",
+      "provenance": "VERIFIED_LOCAL",
+      "source": "repo:.opencode/skills/database-migration-safety",
+      "pin": null,
+      "license": "V19 repository",
+      "install_mode": "bundled",
+      "required": true,
+      "expected_path": ".opencode/skills/database-migration-safety",
+      "capability_groups": [],
+      "authorized_agents": [
+        "backend-engineer"
+      ],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "dependency-audit",
+      "ownership": "USER_INHERITED",
+      "provenance": "UNRESOLVED",
+      "source": null,
+      "pin": null,
+      "license": "UNRESOLVED",
+      "install_mode": "inherited-global",
+      "required": false,
+      "expected_path": "~/.config/opencode/skills/dependency-audit",
+      "capability_groups": [
+        "security"
+      ],
+      "authorized_agents": [],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "design-md",
+      "ownership": "USER_INHERITED",
+      "provenance": "UNRESOLVED",
+      "source": null,
+      "pin": null,
+      "license": "UNRESOLVED",
+      "install_mode": "inherited-global",
+      "required": false,
+      "expected_path": "~/.config/opencode/skills/design-md",
+      "capability_groups": [
+        "design-studio"
+      ],
+      "authorized_agents": [
+        "accessibility-reviewer",
+        "design-reviewer"
+      ],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "design-system-audit",
+      "ownership": "USER_INHERITED",
+      "provenance": "UNRESOLVED",
+      "source": null,
+      "pin": null,
+      "license": "UNRESOLVED",
+      "install_mode": "inherited-global",
+      "required": false,
+      "expected_path": "~/.config/opencode/skills/design-system-audit",
+      "capability_groups": [
+        "design-studio"
+      ],
+      "authorized_agents": [
+        "accessibility-reviewer",
+        "design-reviewer"
+      ],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "diagnosing-bugs",
+      "ownership": "USER_INHERITED",
+      "provenance": "UNRESOLVED",
+      "source": null,
+      "pin": null,
+      "license": "UNRESOLVED",
+      "install_mode": "inherited-global",
+      "required": false,
+      "expected_path": "~/.config/opencode/skills/diagnosing-bugs",
+      "capability_groups": [],
+      "authorized_agents": [
+        "bug-reproducer",
+        "performance-engineer",
+        "qa-verifier",
+        "test-engineer"
+      ],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "domain-modeling",
+      "ownership": "USER_INHERITED",
+      "provenance": "UNRESOLVED",
+      "source": null,
+      "pin": null,
+      "license": "UNRESOLVED",
+      "install_mode": "inherited-global",
+      "required": false,
+      "expected_path": "~/.config/opencode/skills/domain-modeling",
+      "capability_groups": [],
+      "authorized_agents": [
+        "backend-engineer",
+        "data-engineer",
+        "dependency-reviewer",
+        "requirements-analyst",
+        "migration-reviewer",
+        "evaluation-engineer",
+        "research-triager",
+        "solution-architect"
+      ],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "emil-design-eng",
+      "ownership": "FETCHED_THIRD_PARTY",
+      "provenance": "VERIFIED_UPSTREAM",
+      "source": "https://github.com/emilkowalski/skills",
+      "pin": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
+      "license": "MIT (verified upstream LICENSE)",
+      "install_mode": "inherited-global",
+      "required": false,
+      "expected_path": "~/.config/opencode/skills/emil-design-eng",
+      "capability_groups": [
+        "motion",
+        "design-studio"
+      ],
+      "authorized_agents": [
+        "design-reviewer"
+      ],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "engineering-workflow",
+      "ownership": "USER_INHERITED",
+      "provenance": "UNRESOLVED",
+      "source": null,
+      "pin": null,
+      "license": "UNRESOLVED",
+      "install_mode": "inherited-global",
+      "required": false,
+      "expected_path": "~/.config/opencode/skills/engineering-workflow",
+      "capability_groups": [
+        "workflow"
+      ],
+      "authorized_agents": [
+        "factory-director"
+      ],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "enhance-prompt",
+      "ownership": "USER_INHERITED",
+      "provenance": "UNRESOLVED",
+      "source": null,
+      "pin": null,
+      "license": "UNRESOLVED",
+      "install_mode": "inherited-global",
+      "required": false,
+      "expected_path": "~/.config/opencode/skills/enhance-prompt",
+      "capability_groups": [],
+      "authorized_agents": [],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "extract-design-md",
+      "ownership": "USER_INHERITED",
+      "provenance": "UNRESOLVED",
+      "source": null,
+      "pin": null,
+      "license": "UNRESOLVED",
+      "install_mode": "inherited-global",
+      "required": false,
+      "expected_path": "~/.config/opencode/skills/extract-design-md",
+      "capability_groups": [
+        "design-studio"
+      ],
+      "authorized_agents": [
+        "accessibility-reviewer",
+        "design-reviewer"
+      ],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "factory-delegation",
+      "ownership": "CORE_V19",
+      "provenance": "VERIFIED_LOCAL",
+      "source": "repo:.opencode/skills/factory-delegation",
+      "pin": null,
+      "license": "V19 repository",
+      "install_mode": "bundled",
+      "required": true,
+      "expected_path": ".opencode/skills/factory-delegation",
+      "capability_groups": [
+        "workflow"
+      ],
+      "authorized_agents": [
+        "factory-director"
+      ],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "feature-map-statechart",
+      "ownership": "CORE_V19",
+      "provenance": "VERIFIED_LOCAL",
+      "source": "repo:.opencode/skills/feature-map-statechart",
+      "pin": null,
+      "license": "V19 repository",
+      "install_mode": "bundled",
+      "required": true,
+      "expected_path": ".opencode/skills/feature-map-statechart",
+      "capability_groups": [],
+      "authorized_agents": [
+        "bug-reproducer",
+        "dependency-reviewer",
+        "requirements-analyst",
+        "qa-verifier",
+        "solution-architect",
+        "test-engineer"
+      ],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "find-animation-opportunities",
+      "ownership": "FETCHED_THIRD_PARTY",
+      "provenance": "VERIFIED_UPSTREAM",
+      "source": "https://github.com/emilkowalski/skills",
+      "pin": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
+      "license": "MIT (verified upstream LICENSE)",
+      "install_mode": "inherited-global",
+      "required": false,
+      "expected_path": "~/.config/opencode/skills/find-animation-opportunities",
+      "capability_groups": [
+        "motion",
+        "design-studio"
+      ],
+      "authorized_agents": [
+        "design-reviewer"
+      ],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "find-skills",
+      "ownership": "USER_INHERITED",
+      "provenance": "UNRESOLVED",
+      "source": null,
+      "pin": null,
+      "license": "UNRESOLVED",
+      "install_mode": "inherited-global",
+      "required": false,
+      "expected_path": "~/.config/opencode/skills/find-skills",
+      "capability_groups": [
+        "skill-maintenance"
+      ],
+      "authorized_agents": [],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "fix-layout-shift",
+      "ownership": "FETCHED_THIRD_PARTY",
+      "provenance": "VERIFIED_UPSTREAM",
+      "source": "https://github.com/emilkowalski/skills",
+      "pin": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
+      "license": "MIT (verified upstream LICENSE)",
+      "install_mode": "inherited-global",
+      "required": false,
+      "expected_path": "~/.config/opencode/skills/fix-layout-shift",
+      "capability_groups": [
+        "motion",
+        "design-studio"
+      ],
+      "authorized_agents": [
+        "frontend-engineer"
+      ],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "frontend-design",
+      "ownership": "FETCHED_THIRD_PARTY",
+      "provenance": "VERIFIED_UPSTREAM",
+      "source": "https://github.com/anthropics/skills",
+      "pin": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+      "license": "Apache-2.0 (verified upstream LICENSE.txt)",
+      "install_mode": "inherited-global",
+      "required": false,
+      "expected_path": "~/.config/opencode/skills/frontend-design",
+      "capability_groups": [
+        "design-studio"
+      ],
+      "authorized_agents": [
+        "design-reviewer"
+      ],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "gemini-frontend-design",
+      "ownership": "USER_INHERITED",
+      "provenance": "UNRESOLVED",
+      "source": null,
+      "pin": null,
+      "license": "UNRESOLVED",
+      "install_mode": "inherited-global",
+      "required": false,
+      "expected_path": "~/.config/opencode/skills/gemini-frontend-design",
+      "capability_groups": [
+        "design-studio"
+      ],
+      "authorized_agents": [],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "gestures",
+      "ownership": "FETCHED_THIRD_PARTY",
+      "provenance": "VERIFIED_UPSTREAM",
+      "source": "https://github.com/emilkowalski/skills",
+      "pin": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
+      "license": "MIT (verified upstream LICENSE)",
+      "install_mode": "inherited-global",
+      "required": false,
+      "expected_path": "~/.config/opencode/skills/gestures",
+      "capability_groups": [
+        "motion",
+        "design-studio"
+      ],
+      "authorized_agents": [
+        "frontend-engineer",
+        "ui-state-engineer"
+      ],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "git-worktree-isolation",
+      "ownership": "CORE_V19",
+      "provenance": "VERIFIED_LOCAL",
+      "source": "repo:.opencode/skills/git-worktree-isolation",
+      "pin": null,
+      "license": "V19 repository",
+      "install_mode": "bundled",
+      "required": true,
+      "expected_path": ".opencode/skills/git-worktree-isolation",
+      "capability_groups": [],
+      "authorized_agents": [
+        "factory-director"
+      ],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "grill-with-docs",
+      "ownership": "USER_INHERITED",
+      "provenance": "UNRESOLVED",
+      "source": null,
+      "pin": null,
+      "license": "UNRESOLVED",
+      "install_mode": "inherited-global",
+      "required": false,
+      "expected_path": "~/.config/opencode/skills/grill-with-docs",
+      "capability_groups": [
+        "workflow"
+      ],
+      "authorized_agents": [],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "hillclimb",
+      "ownership": "USER_INHERITED",
+      "provenance": "UNRESOLVED",
+      "source": null,
+      "pin": null,
+      "license": "UNRESOLVED",
+      "install_mode": "inherited-global",
+      "required": false,
+      "expected_path": "~/.config/opencode/skills/hillclimb",
+      "capability_groups": [],
+      "authorized_agents": [],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "implement",
+      "ownership": "USER_INHERITED",
+      "provenance": "UNRESOLVED",
+      "source": null,
+      "pin": null,
+      "license": "UNRESOLVED",
+      "install_mode": "inherited-global",
+      "required": false,
+      "expected_path": "~/.config/opencode/skills/implement",
+      "capability_groups": [
+        "workflow"
+      ],
+      "authorized_agents": [],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "implement-spec",
+      "ownership": "USER_INHERITED",
+      "provenance": "UNRESOLVED",
+      "source": null,
+      "pin": null,
+      "license": "UNRESOLVED",
+      "install_mode": "inherited-global",
+      "required": false,
+      "expected_path": "~/.config/opencode/skills/implement-spec",
+      "capability_groups": [
+        "workflow"
+      ],
+      "authorized_agents": [],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "improve-animations",
+      "ownership": "FETCHED_THIRD_PARTY",
+      "provenance": "VERIFIED_UPSTREAM",
+      "source": "https://github.com/emilkowalski/skills",
+      "pin": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
+      "license": "MIT (verified upstream LICENSE)",
+      "install_mode": "inherited-global",
+      "required": false,
+      "expected_path": "~/.config/opencode/skills/improve-animations",
+      "capability_groups": [
+        "motion",
+        "design-studio"
+      ],
+      "authorized_agents": [
+        "design-reviewer"
+      ],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "interface-design",
+      "ownership": "FETCHED_THIRD_PARTY",
+      "provenance": "VERIFIED_UPSTREAM",
+      "source": "https://github.com/Dammyjay93/interface-design",
+      "pin": "2f9be3206855bcb2d1d0af262c8bae25cba6658d",
+      "license": "MIT (verified upstream LICENSE)",
+      "install_mode": "inherited-global",
+      "required": false,
+      "expected_path": "~/.config/opencode/skills/interface-design",
+      "capability_groups": [
+        "design-studio"
+      ],
+      "authorized_agents": [
+        "design-reviewer",
+        "frontend-engineer"
+      ],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "interface-review",
+      "ownership": "FETCHED_THIRD_PARTY",
+      "provenance": "VERIFIED_UPSTREAM",
+      "source": "https://github.com/jakubkrehel/skills",
+      "pin": "2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a",
+      "license": "MIT (verified upstream LICENSE)",
+      "install_mode": "inherited-global",
+      "required": false,
+      "expected_path": "~/.config/opencode/skills/interface-review",
+      "capability_groups": [
+        "design-studio"
+      ],
+      "authorized_agents": [
+        "design-reviewer"
+      ],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "interrogate",
+      "ownership": "USER_INHERITED",
+      "provenance": "UNRESOLVED",
+      "source": null,
+      "pin": null,
+      "license": "UNRESOLVED",
+      "install_mode": "inherited-global",
+      "required": false,
+      "expected_path": "~/.config/opencode/skills/interrogate",
+      "capability_groups": [
+        "workflow"
+      ],
+      "authorized_agents": [],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "interrupt-ui",
+      "ownership": "FETCHED_THIRD_PARTY",
+      "provenance": "VERIFIED_UPSTREAM",
+      "source": "https://github.com/emilkowalski/skills",
+      "pin": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
+      "license": "MIT (verified upstream LICENSE)",
+      "install_mode": "inherited-global",
+      "required": false,
+      "expected_path": "~/.config/opencode/skills/interrupt-ui",
+      "capability_groups": [
+        "motion",
+        "design-studio"
+      ],
+      "authorized_agents": [
+        "frontend-engineer",
+        "ui-state-engineer"
+      ],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "knowledge-ingest",
+      "ownership": "USER_INHERITED",
+      "provenance": "UNRESOLVED",
+      "source": null,
+      "pin": null,
+      "license": "UNRESOLVED",
+      "install_mode": "inherited-global",
+      "required": false,
+      "expected_path": "~/.config/opencode/skills/knowledge-ingest",
+      "capability_groups": [
+        "knowledge"
+      ],
+      "authorized_agents": [],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "knowledge-lint",
+      "ownership": "USER_INHERITED",
+      "provenance": "UNRESOLVED",
+      "source": null,
+      "pin": null,
+      "license": "UNRESOLVED",
+      "install_mode": "inherited-global",
+      "required": false,
+      "expected_path": "~/.config/opencode/skills/knowledge-lint",
+      "capability_groups": [
+        "knowledge"
+      ],
+      "authorized_agents": [],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "knowledge-query",
+      "ownership": "USER_INHERITED",
+      "provenance": "UNRESOLVED",
+      "source": null,
+      "pin": null,
+      "license": "UNRESOLVED",
+      "install_mode": "inherited-global",
+      "required": false,
+      "expected_path": "~/.config/opencode/skills/knowledge-query",
+      "capability_groups": [
+        "knowledge"
+      ],
+      "authorized_agents": [],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "learn-taste",
+      "ownership": "FETCHED_THIRD_PARTY",
+      "provenance": "VERIFIED_UPSTREAM",
+      "source": "https://github.com/emilkowalski/skills",
+      "pin": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
+      "license": "MIT (verified upstream LICENSE)",
+      "install_mode": "inherited-global",
+      "required": false,
+      "expected_path": "~/.config/opencode/skills/learn-taste",
+      "capability_groups": [
+        "motion",
+        "design-studio"
+      ],
+      "authorized_agents": [],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "mobile-native",
+      "ownership": "FETCHED_THIRD_PARTY",
+      "provenance": "VERIFIED_UPSTREAM",
+      "source": "https://github.com/emilkowalski/skills",
+      "pin": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
+      "license": "MIT (verified upstream LICENSE)",
+      "install_mode": "inherited-global",
+      "required": false,
+      "expected_path": "~/.config/opencode/skills/mobile-native",
+      "capability_groups": [
+        "motion",
+        "design-studio"
+      ],
+      "authorized_agents": [
+        "mobile-desktop-engineer"
+      ],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "modern-web-guidance",
+      "ownership": "USER_INHERITED",
+      "provenance": "UNRESOLVED",
+      "source": null,
+      "pin": null,
+      "license": "UNRESOLVED",
+      "install_mode": "inherited-global",
+      "required": false,
+      "expected_path": "~/.config/opencode/skills/modern-web-guidance",
+      "capability_groups": [
+        "design-studio"
+      ],
+      "authorized_agents": [
+        "accessibility-reviewer",
+        "design-reviewer",
+        "frontend-engineer",
+        "ui-state-engineer"
+      ],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "open-pr",
+      "ownership": "USER_INHERITED",
+      "provenance": "UNRESOLVED",
+      "source": null,
+      "pin": null,
+      "license": "UNRESOLVED",
+      "install_mode": "inherited-global",
+      "required": false,
+      "expected_path": "~/.config/opencode/skills/open-pr",
+      "capability_groups": [],
+      "authorized_agents": [],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "privacy-review",
+      "ownership": "USER_INHERITED",
+      "provenance": "UNRESOLVED",
+      "source": null,
+      "pin": null,
+      "license": "UNRESOLVED",
+      "install_mode": "inherited-global",
+      "required": false,
+      "expected_path": "~/.config/opencode/skills/privacy-review",
+      "capability_groups": [
+        "security"
+      ],
+      "authorized_agents": [
+        "policy-auditor",
+        "security-reviewer"
+      ],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "product-specification",
+      "ownership": "CORE_V21",
+      "provenance": "VERIFIED_LOCAL",
+      "source": "repo:.opencode/skills/product-specification",
+      "pin": null,
+      "license": "V21 repository",
+      "install_mode": "bundled",
+      "required": true,
+      "expected_path": ".opencode/skills/product-specification",
+      "capability_groups": [
+        "workflow"
+      ],
+      "authorized_agents": [
+        "dependency-reviewer",
+        "requirements-analyst",
+        "factory-director",
+        "solution-architect"
+      ],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "project-verification",
+      "ownership": "CORE_V21",
+      "provenance": "VERIFIED_LOCAL",
+      "source": "repo:.opencode/skills/project-verification",
+      "pin": null,
+      "license": "V21 repository",
+      "install_mode": "bundled",
+      "required": true,
+      "expected_path": ".opencode/skills/project-verification",
+      "capability_groups": [
+        "verification"
+      ],
+      "authorized_agents": [
+        "backend-engineer",
+        "bug-reproducer",
+        "factory-director",
+        "frontend-engineer",
+        "observability-engineer",
+        "platform-engineer",
+        "qa-verifier",
+        "reliability-reviewer",
+        "test-engineer",
+        "ui-state-engineer"
+      ],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "prototype",
+      "ownership": "USER_INHERITED",
+      "provenance": "UNRESOLVED",
+      "source": null,
+      "pin": null,
+      "license": "UNRESOLVED",
+      "install_mode": "inherited-global",
+      "required": false,
+      "expected_path": "~/.config/opencode/skills/prototype",
+      "capability_groups": [],
+      "authorized_agents": [
+        "frontend-engineer",
+        "ui-state-engineer"
+      ],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "prove-it-works",
+      "ownership": "USER_INHERITED",
+      "provenance": "UNRESOLVED",
+      "source": null,
+      "pin": null,
+      "license": "UNRESOLVED",
+      "install_mode": "inherited-global",
+      "required": false,
+      "expected_path": "~/.config/opencode/skills/prove-it-works",
+      "capability_groups": [],
+      "authorized_agents": [
+        "bug-reproducer",
+        "factory-director",
+        "performance-engineer",
+        "qa-verifier",
+        "test-engineer"
+      ],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "recall",
+      "ownership": "CORE_V19",
+      "provenance": "VERIFIED_LOCAL",
+      "source": "repo:.opencode/skills/recall",
+      "pin": null,
+      "license": "V19 repository",
+      "install_mode": "bundled",
+      "required": true,
+      "expected_path": ".opencode/skills/recall",
+      "capability_groups": [],
+      "authorized_agents": [
+        "factory-director"
+      ],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "release-checklist",
+      "ownership": "USER_INHERITED",
+      "provenance": "UNRESOLVED",
+      "source": null,
+      "pin": null,
+      "license": "UNRESOLVED",
+      "install_mode": "inherited-global",
+      "required": false,
+      "expected_path": "~/.config/opencode/skills/release-checklist",
+      "capability_groups": [],
+      "authorized_agents": [
+        "observability-engineer",
+        "platform-engineer",
+        "reliability-reviewer"
+      ],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "reliability-engineering",
+      "ownership": "CORE_V19",
+      "provenance": "VERIFIED_LOCAL",
+      "source": "repo:.opencode/skills/reliability-engineering",
+      "pin": null,
+      "license": "V19 repository",
+      "install_mode": "bundled",
+      "required": true,
+      "expected_path": ".opencode/skills/reliability-engineering",
+      "capability_groups": [],
+      "authorized_agents": [
+        "observability-engineer",
+        "platform-engineer",
+        "reliability-reviewer"
+      ],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "remove-animations",
+      "ownership": "FETCHED_THIRD_PARTY",
+      "provenance": "VERIFIED_UPSTREAM",
+      "source": "https://github.com/emilkowalski/skills",
+      "pin": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
+      "license": "MIT (verified upstream LICENSE)",
+      "install_mode": "inherited-global",
+      "required": false,
+      "expected_path": "~/.config/opencode/skills/remove-animations",
+      "capability_groups": [
+        "motion",
+        "design-studio"
+      ],
+      "authorized_agents": [
+        "frontend-engineer"
+      ],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "research",
+      "ownership": "USER_INHERITED",
+      "provenance": "UNRESOLVED",
+      "source": null,
+      "pin": null,
+      "license": "UNRESOLVED",
+      "install_mode": "inherited-global",
+      "required": false,
+      "expected_path": "~/.config/opencode/skills/research",
+      "capability_groups": [],
+      "authorized_agents": [
+        "research-triager"
+      ],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "retro",
+      "ownership": "USER_INHERITED",
+      "provenance": "UNRESOLVED",
+      "source": null,
+      "pin": null,
+      "license": "UNRESOLVED",
+      "install_mode": "inherited-global",
+      "required": false,
+      "expected_path": "~/.config/opencode/skills/retro",
+      "capability_groups": [],
+      "authorized_agents": [],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "review-animations",
+      "ownership": "FETCHED_THIRD_PARTY",
+      "provenance": "VERIFIED_UPSTREAM",
+      "source": "https://github.com/emilkowalski/skills",
+      "pin": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
+      "license": "MIT (verified upstream LICENSE)",
+      "install_mode": "inherited-global",
+      "required": false,
+      "expected_path": "~/.config/opencode/skills/review-animations",
+      "capability_groups": [
+        "motion",
+        "design-studio"
+      ],
+      "authorized_agents": [
+        "design-reviewer"
+      ],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "runtime-forensics",
+      "ownership": "USER_INHERITED",
+      "provenance": "UNRESOLVED",
+      "source": null,
+      "pin": null,
+      "license": "UNRESOLVED",
+      "install_mode": "inherited-global",
+      "required": false,
+      "expected_path": "~/.config/opencode/skills/runtime-forensics",
+      "capability_groups": [],
+      "authorized_agents": [],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "security-review",
+      "ownership": "USER_INHERITED",
+      "provenance": "UNRESOLVED",
+      "source": null,
+      "pin": null,
+      "license": "UNRESOLVED",
+      "install_mode": "inherited-global",
+      "required": false,
+      "expected_path": "~/.config/opencode/skills/security-review",
+      "capability_groups": [
+        "security"
+      ],
+      "authorized_agents": [
+        "code-reviewer",
+        "integration-engineer",
+        "policy-auditor",
+        "release-reviewer",
+        "security-reviewer"
+      ],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "session-handoff",
+      "ownership": "USER_INHERITED",
+      "provenance": "UNRESOLVED",
+      "source": null,
+      "pin": null,
+      "license": "UNRESOLVED",
+      "install_mode": "inherited-global",
+      "required": false,
+      "expected_path": "~/.config/opencode/skills/session-handoff",
+      "capability_groups": [],
+      "authorized_agents": [],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "skill-manager",
+      "ownership": "USER_INHERITED",
+      "provenance": "UNRESOLVED",
+      "source": null,
+      "pin": null,
+      "license": "UNRESOLVED",
+      "install_mode": "inherited-global",
+      "required": false,
+      "expected_path": "~/.config/opencode/skills/skill-manager",
+      "capability_groups": [
+        "skill-maintenance"
+      ],
+      "authorized_agents": [],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "source-audit",
+      "ownership": "USER_INHERITED",
+      "provenance": "UNRESOLVED",
+      "source": null,
+      "pin": null,
+      "license": "UNRESOLVED",
+      "install_mode": "inherited-global",
+      "required": false,
+      "expected_path": "~/.config/opencode/skills/source-audit",
+      "capability_groups": [
+        "security"
+      ],
+      "authorized_agents": [
+        "research-triager"
+      ],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "swarm",
+      "ownership": "USER_INHERITED",
+      "provenance": "UNRESOLVED",
+      "source": null,
+      "pin": null,
+      "license": "UNRESOLVED",
+      "install_mode": "inherited-global",
+      "required": false,
+      "expected_path": "~/.config/opencode/skills/swarm",
+      "capability_groups": [],
+      "authorized_agents": [],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "system-design",
+      "ownership": "CORE_V19",
+      "provenance": "VERIFIED_LOCAL",
+      "source": "repo:.opencode/skills/system-design",
+      "pin": null,
+      "license": "V19 repository",
+      "install_mode": "bundled",
+      "required": true,
+      "expected_path": ".opencode/skills/system-design",
+      "capability_groups": [],
+      "authorized_agents": [
+        "dependency-reviewer",
+        "requirements-analyst",
+        "solution-architect"
+      ],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "tdd",
+      "ownership": "USER_INHERITED",
+      "provenance": "UNRESOLVED",
+      "source": null,
+      "pin": null,
+      "license": "UNRESOLVED",
+      "install_mode": "inherited-global",
+      "required": false,
+      "expected_path": "~/.config/opencode/skills/tdd",
+      "capability_groups": [
+        "workflow"
+      ],
+      "authorized_agents": [
+        "backend-engineer",
+        "bug-reproducer",
+        "data-engineer",
+        "frontend-engineer",
+        "migration-reviewer",
+        "evaluation-engineer",
+        "qa-verifier",
+        "test-engineer",
+        "ui-state-engineer"
+      ],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "test-audit",
+      "ownership": "USER_INHERITED",
+      "provenance": "UNRESOLVED",
+      "source": null,
+      "pin": null,
+      "license": "UNRESOLVED",
+      "install_mode": "inherited-global",
+      "required": false,
+      "expected_path": "~/.config/opencode/skills/test-audit",
+      "capability_groups": [],
+      "authorized_agents": [
+        "bug-reproducer",
+        "qa-verifier",
+        "test-engineer"
+      ],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "threat-model",
+      "ownership": "USER_INHERITED",
+      "provenance": "UNRESOLVED",
+      "source": null,
+      "pin": null,
+      "license": "UNRESOLVED",
+      "install_mode": "inherited-global",
+      "required": false,
+      "expected_path": "~/.config/opencode/skills/threat-model",
+      "capability_groups": [
+        "security"
+      ],
+      "authorized_agents": [
+        "policy-auditor",
+        "security-reviewer"
+      ],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "to-spec",
+      "ownership": "USER_INHERITED",
+      "provenance": "UNRESOLVED",
+      "source": null,
+      "pin": null,
+      "license": "UNRESOLVED",
+      "install_mode": "inherited-global",
+      "required": false,
+      "expected_path": "~/.config/opencode/skills/to-spec",
+      "capability_groups": [
+        "workflow"
+      ],
+      "authorized_agents": [],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "to-tickets",
+      "ownership": "USER_INHERITED",
+      "provenance": "UNRESOLVED",
+      "source": null,
+      "pin": null,
+      "license": "UNRESOLVED",
+      "install_mode": "inherited-global",
+      "required": false,
+      "expected_path": "~/.config/opencode/skills/to-tickets",
+      "capability_groups": [
+        "workflow"
+      ],
+      "authorized_agents": [],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "trace-forensics",
+      "ownership": "USER_INHERITED",
+      "provenance": "UNRESOLVED",
+      "source": null,
+      "pin": null,
+      "license": "UNRESOLVED",
+      "install_mode": "inherited-global",
+      "required": false,
+      "expected_path": "~/.config/opencode/skills/trace-forensics",
+      "capability_groups": [],
+      "authorized_agents": [],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "triage",
+      "ownership": "USER_INHERITED",
+      "provenance": "UNRESOLVED",
+      "source": null,
+      "pin": null,
+      "license": "UNRESOLVED",
+      "install_mode": "inherited-global",
+      "required": false,
+      "expected_path": "~/.config/opencode/skills/triage",
+      "capability_groups": [
+        "workflow"
+      ],
+      "authorized_agents": [],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "ui-research",
+      "ownership": "FETCHED_THIRD_PARTY",
+      "provenance": "VERIFIED_UPSTREAM",
+      "source": "https://github.com/emilkowalski/skills",
+      "pin": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
+      "license": "MIT (verified upstream LICENSE)",
+      "install_mode": "inherited-global",
+      "required": false,
+      "expected_path": "~/.config/opencode/skills/ui-research",
+      "capability_groups": [
+        "motion",
+        "design-studio"
+      ],
+      "authorized_agents": [
+        "design-reviewer"
+      ],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "unslop",
+      "ownership": "USER_INHERITED",
+      "provenance": "UNRESOLVED",
+      "source": null,
+      "pin": null,
+      "license": "UNRESOLVED",
+      "install_mode": "inherited-global",
+      "required": false,
+      "expected_path": "~/.config/opencode/skills/unslop",
+      "capability_groups": [
+        "design-studio"
+      ],
+      "authorized_agents": [],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "viewport-audit",
+      "ownership": "FETCHED_THIRD_PARTY",
+      "provenance": "VERIFIED_UPSTREAM",
+      "source": "https://github.com/jakubkrehel/skills",
+      "pin": "2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a",
+      "license": "MIT (verified upstream LICENSE)",
+      "install_mode": "inherited-global",
+      "required": false,
+      "expected_path": "~/.config/opencode/skills/viewport-audit",
+      "capability_groups": [
+        "design-studio"
+      ],
+      "authorized_agents": [],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "visual-parity",
+      "ownership": "USER_INHERITED",
+      "provenance": "UNRESOLVED",
+      "source": null,
+      "pin": null,
+      "license": "UNRESOLVED",
+      "install_mode": "inherited-global",
+      "required": false,
+      "expected_path": "~/.config/opencode/skills/visual-parity",
+      "capability_groups": [
+        "design-studio"
+      ],
+      "authorized_agents": [
+        "accessibility-reviewer",
+        "design-reviewer",
+        "frontend-engineer",
+        "ui-state-engineer"
+      ],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "wayfinder",
+      "ownership": "USER_INHERITED",
+      "provenance": "UNRESOLVED",
+      "source": null,
+      "pin": null,
+      "license": "UNRESOLVED",
+      "install_mode": "inherited-global",
+      "required": false,
+      "expected_path": "~/.config/opencode/skills/wayfinder",
+      "capability_groups": [
+        "workflow"
+      ],
+      "authorized_agents": [],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "writing-for-agents",
+      "ownership": "USER_INHERITED",
+      "provenance": "UNRESOLVED",
+      "source": null,
+      "pin": null,
+      "license": "UNRESOLVED",
+      "install_mode": "inherited-global",
+      "required": false,
+      "expected_path": "~/.config/opencode/skills/writing-for-agents",
+      "capability_groups": [
+        "skill-maintenance"
+      ],
+      "authorized_agents": [],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    }
+  ]
+}

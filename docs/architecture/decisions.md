@@ -1,25 +1,49 @@
 # Decisions
 
+Current decisions for configuration **V22** (installer **1.1.0**).
+
 | Area | Decision | Rationale | Status |
 |---|---|---|---|
-| V19 payload | Install into the live profile with Merge mode | User explicitly authorized the V19 Merge installation in the prior turn; Merge preserves user config | DONE |
-| V18 agents | Preserve all 14 | Master prompt and prior task both say preserve; no V18 file is V19-owned | DONE |
-| performance-engineer | Archive V18 copy to `retired/performance-engineer.v18.md`, install V19 version | Documented collision mechanism in `bootstrap.ps1`; hash verified | DONE |
-| engineering-manager | Keep as legacy primary outside V19 scope | Retirement from the global profile is a separate user-approved stage; inside V19 `factory-director` is the sole primary | PENDING USER STAGE |
-| Default agent | `factory-director` | V19 canonical primary; merge sets it deterministically | DONE |
+| Configuration version | V22 | Roster consolidation, policy single source of truth, layout migration | DONE |
+| Roster | 33 agents: 1 primary + 32 subagents | Six merges, three new roles; capability diff per merge ([V22 roster](v22-roster.md)) | DONE |
+| Policy source | Authored `config/policy/{global,agents,paths,shell}.json` | One authored source; `factory_policy.py` is the only runtime loader | DONE |
+| Policy schemas | `config/schema/*.schema.json` | A policy file that fails its schema is invalid | DONE |
+| Config layout | `config/{source,generated,policy,schema}` | Authored inputs, derived outputs, policy and schemas are distinguishable | DONE |
+| Version source | `config/source/versions.json` (schema 2) | Single source of truth for configuration, installer and artifact | DONE |
+| Installer version | 1.1.0 (`VERSION` mirrors it) | Installer changes never bump the configuration version | DONE |
+| Release artifact | `opencode-software-factory-V22-1.1.0` | Composed by `scripts/package_release.py` | DONE |
+| Shell policy | `read_only` allow, `mutating` ask, `destructive_or_network` deny | Classified before execution; strictest segment wins | DONE |
+| Director push | `git push` is **ask** - the only destructive/network exception | Publishing is requested and approved interactively, never silent | DONE |
+| Write enforcement | Ownership checked for `edit` and shell writes | Static read-only write denies plus the `factory-shell-guard` plugin and post-execution audit | DONE (static); runtime veto needs the plugin |
+| Evidence ownership | `evidence/v22/<owner>/` subtrees | Revision-bound, redacted evidence | DONE |
+| Profiles | One 33-agent roster always installed; CORE/FULL select skills only | No roster divergence between profiles | DONE |
+| Default agent | `factory-director` | Canonical primary | DONE |
 | Model/provider | Never touched | User selection must be preserved; no `model` key added anywhere | DONE |
-| MCP servers | Preserve existing registrations; V19 desired set is seven (2026-12-19 amendment) | Merge never duplicates or overwrites servers | DONE |
-| Supermemory plugin | Preserve 2.3.0 | Already functional; document says preserve when functional | DONE |
-| Factory Runtime plugin | Install and audit | Approved V19 runtime extension; real-session logging verified | DONE |
-| Missing CLI tools (gh, docker, java, …) | Do not install | No selected capability requires them; project-dependent only | SKIPPED |
-| Taste Skill | Audit only, do not install | Requires approval for upstream package execution; contains scripts and a hook | PENDING APPROVAL |
-| AI Templates skills | Audit sample only | Claude Code-origin; per-item license/compat review required | PENDING |
-| PowerShell module-path quirk | Work around in-process | Environment issue, not a repo defect; no system change | FIXED (session-scoped) |
-| Repo VERSION mismatch (0.9.0-rc.2 vs installer 1.0.0) | Resolved in V21: VERSION mirrors `config/versions.json` and is validated | The V21 rebuild authorized version management; one authoritative source per version | FIXED |
-| Permission enforcement claims | Structural probes of the documented last-match-wins model; no live per-path write test | Runtime semantics not exercised in CI; claims stay bounded | PARTIALLY VERIFIED |
+| MCP servers | Seven approved integrations preserved | Merge never duplicates or overwrites servers | DONE |
+| Permission enforcement claims | Merged-policy probes are automated; no live per-path tool denial | Runtime denial needs a model session; claims stay bounded | PARTIALLY VERIFIED |
 
 ## Evidence boundaries
 
 - Static definitions are NOT runtime enforcement.
 - `opencode mcp list` connection success is NOT proof that every agent can or cannot call each tool.
 - A marker file or agent name is not proof of delegation; session IDs from actual runs are recorded in `evidence/SESSION_LOG.md`.
+
+## History (V19 era)
+
+The following were V19 decisions. They are superseded and kept as a record:
+
+| Area | Decision | Status then |
+|---|---|---|
+| V19 payload | Install into the live profile with Merge mode | DONE |
+| V18 agents | Preserve all 14 | DONE |
+| performance-engineer | Archive V18 copy, install V19 version | DONE |
+| engineering-manager | Keep as legacy primary outside V19 scope | PENDING USER STAGE |
+| MCP servers | Preserve existing; V19 desired set seven | DONE |
+| Supermemory plugin | Preserve 2.3.0 | DONE |
+| Factory Runtime plugin | Install and audit | DONE |
+| Missing CLI tools (gh, docker, java, ...) | Do not install | SKIPPED |
+| Taste Skill | Audit only | PENDING APPROVAL |
+| AI Templates skills | Audit sample only | PENDING |
+| Repo VERSION mismatch | Resolved in V21: `VERSION` mirrors the version source | FIXED |
+
+See [V21](v21.md) and the [history index](../history/README.md) for the full records.

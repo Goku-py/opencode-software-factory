@@ -18,11 +18,11 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: "20"
-      - name: Config + permission semantics (36-agent catalog, effective policy, lazy skills, secrets scan)
+      - name: Config + permission semantics (33-role catalog, effective policy, lazy skills, secrets scan)
         run: python scripts/validate.py
       - name: Generated agents match the catalog
         run: python scripts/generate-agents.py --check
-      - name: Roster regression (36 agents, one primary, V20 mapping, disjoint ownership)
+      - name: Roster regression (33 agents, one primary, V21 -> V22 mapping, disjoint ownership)
         run: python tests/roster_regression.py
       - name: Effective-permission regression (last-match-wins, Director read-only)
         run: python tests/permission_regression.py
@@ -43,7 +43,7 @@ jobs:
         run: |
           npm install -g @opencode/cli
           opencode --version
-      - name: Live merged-policy probes (36 agents discovered, effective denies)
+      - name: Live merged-policy probes (33 agents discovered, effective denies)
         if: runner.os == 'Windows'
         run: python scripts/validate.py --agents-live
       - name: CLI path gate (isolated path form, rejecting mutation)

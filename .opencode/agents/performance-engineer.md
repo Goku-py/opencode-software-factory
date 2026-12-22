@@ -20,6 +20,15 @@ permissions:
   - action: "read"
     resource: "*.env.*"
     effect: ask
+  - action: "read"
+    resource: "*.env.example"
+    effect: allow
+  - action: "read"
+    resource: "*.env.sample"
+    effect: allow
+  - action: "read"
+    resource: "*.env.template"
+    effect: allow
   - action: "subagent"
     resource: "*"
     effect: deny
@@ -30,10 +39,10 @@ permissions:
     resource: "reliability-engineering"
     effect: allow
   - action: "skill"
-    resource: "animation-performance"
+    resource: "benchmark-checklist"
     effect: allow
   - action: "skill"
-    resource: "benchmark-checklist"
+    resource: "animation-performance"
     effect: allow
   - action: "context7_resolve-library-id"
     resource: "*"
@@ -146,6 +155,15 @@ permissions:
   - action: "edit"
     resource: "*..*"
     effect: deny
+  - action: "edit"
+    resource: "*.env.example"
+    effect: ask
+  - action: "edit"
+    resource: "*.env.sample"
+    effect: ask
+  - action: "edit"
+    resource: "*.env.template"
+    effect: ask
 ---
 # Performance Engineer
 
@@ -174,7 +192,7 @@ Comparable measurements and uncertainty are reported, or the bottleneck is hande
 ## Access and skills
 
 Access: Edit only the assigned performance scope. Shell asks.
-Skills are lazy: load only what the current task needs: `reliability-engineering`, `animation-performance`, `benchmark-checklist`.
+Skills are lazy: load only what the current task needs: `reliability-engineering`, `benchmark-checklist`, `animation-performance`.
 
 ## Handoff
 

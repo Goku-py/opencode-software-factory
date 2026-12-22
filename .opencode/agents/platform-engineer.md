@@ -20,6 +20,15 @@ permissions:
   - action: "read"
     resource: "*.env.*"
     effect: ask
+  - action: "read"
+    resource: "*.env.example"
+    effect: allow
+  - action: "read"
+    resource: "*.env.sample"
+    effect: allow
+  - action: "read"
+    resource: "*.env.template"
+    effect: allow
   - action: "subagent"
     resource: "*"
     effect: deny
@@ -120,7 +129,10 @@ permissions:
     resource: "*"
     effect: deny
   - action: "edit"
-    resource: ".github"
+    resource: ".github/*"
+    effect: allow
+  - action: "edit"
+    resource: "*/.github/*"
     effect: allow
   - action: "edit"
     resource: "infra/*"
@@ -139,6 +151,12 @@ permissions:
     effect: allow
   - action: "edit"
     resource: "*/docker/*"
+    effect: allow
+  - action: "edit"
+    resource: "evidence/v22/platform/*"
+    effect: allow
+  - action: "edit"
+    resource: "*/evidence/v22/platform/*"
     effect: allow
   - action: "edit"
     resource: "*.env"
@@ -161,6 +179,15 @@ permissions:
   - action: "edit"
     resource: "*..*"
     effect: deny
+  - action: "edit"
+    resource: "*.env.example"
+    effect: ask
+  - action: "edit"
+    resource: "*.env.sample"
+    effect: ask
+  - action: "edit"
+    resource: "*.env.template"
+    effect: ask
 ---
 # Platform Engineer
 

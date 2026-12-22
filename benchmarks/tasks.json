@@ -54,7 +54,7 @@
       "id": "project-verifier",
       "category": "verification tooling",
       "difficulty": "medium",
-      "description": "Reusable project verification runner regression suite (V21 component).",
+      "description": "Reusable project verification runner regression suite (V22 component).",
       "requires": "tests/verify_project_regression.py",
       "steps": ["python tests/verify_project_regression.py"],
       "timeout": 300,

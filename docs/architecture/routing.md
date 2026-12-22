@@ -1,45 +1,42 @@
-# V19 Agent-Skill-MCP Routing (2026-12-19)
+# Routing: agent to skill to MCP
 
-> **V21 supersession (2026-12-21):** the roster is now the 36-agent catalog. The V19 table below is
-> history; the current routing is [agent catalog](agent-catalog.md) and the generated
-> `config/agent-routing.json`. The Director is non-writing and can reach only catalog specialists.
->
-> **V20 amendment (2026-12-20):** `frontend-specialist` now also owns `src/pages`, `src/components`,
-> `src/data`, `src/styles*` and `frontend/` trees; `backend-specialist` owns `src/api`, `src/server`,
-> `src/services`, `src/db` and `backend/` trees; the director is edit-denied there and its shell is
-> deny-by-default with exact read-only allows. See [v20](v20.md).
+Configuration **V22**. Routing is derived from the catalog and the generated agent files,
+never hand-maintained in a second list.
 
-Derived from the approved agent files: `config/agent-routing.json`
-(`python scripts/export-routing.py --check` → PASS). Exact permission sets are enforced by
-`scripts/validate.py` (ALL CHECKS PASSED). MCP desired set: 7 servers in
-`config/opencode.template.json`.
+- Catalog: `config/source/agent-catalog.json`
+- Generated routing: `config/generated/agent-routing.json`
+  (`python scripts/export-routing.py --check`)
+- Generated template: `config/generated/opencode.template.json`
+- Policy: `config/policy/{global,agents,paths,shell}.json`, loaded at runtime only by
+  `scripts/factory_policy.py`
 
-| Agent | Role | Authorized skills | Authorized MCP tools | Delegation | Relevant workflows |
-|---|---|---|---|---|---|
-| factory-director | Sole primary orchestrator; intent, mode, DAG, integration, verification, reporting | factory-delegation, engineering-workflow, git-worktree-isolation, prove-it-works, recall | github read set (5), context7 resolve/query, codegraph_explore, firecrawl scrape/search, supermemory_recall, markitdown convert | subagent `*` deny + allow for the 14 specialists | All modes |
-| chief-architect | Architecture, contracts, ADRs | architecture-improvement, codebase-design, domain-modeling, system-design, feature-map-statechart | context7 (2), github read set (5), codegraph_explore | none | STANDARD/DEEP |
-| creative-director | Design direction and specs | design-system-audit, visual-parity, modern-web-guidance, accessibility-audit, design-md, extract-design-md, checklist-design, review-animations, improve-animations, emil-design-eng, learn-taste | context7 (2), playwright navigate/snapshot/screenshot | none | Design Studio |
-| frontend-specialist | UI implementation | tdd, accessibility-audit, browser-verification, modern-web-guidance, visual-parity, prototype, animate, gestures, choreograph, interrupt-ui, fix-layout-shift, break-ui | context7 (2), playwright navigate/click/type/find/resize/snapshot/screenshot/wait | none | STANDARD/DEEP frontend |
-| backend-specialist | APIs and services | tdd, domain-modeling, blast-radius, database-migration-safety, database-engineering | context7 (2), github read set (5) | none | STANDARD/DEEP backend |
-| qa-lead | Test strategy and verification | tdd, test-audit, browser-verification, diagnosing-bugs, feature-map-statechart, prove-it-works, checklist-design, break-ui, interrupt-ui | playwright interaction set (8) | none | QA gates |
-| security-officer | Threat models and security review | threat-model, security-review, privacy-review | github read set (5) | none | CRITICAL |
-| platform-ops | Infra, CI/CD, release config | release-checklist, blast-radius, reliability-engineering | github read set (5) | none | STANDARD/CRITICAL |
-| research-scientist | Source-backed research | research, source-audit | context7 (2), firecrawl scrape/search, markitdown | none | FAST/STANDARD |
-| principal-reviewer | Independent read-only review | code-review, security-review, review-animations | github read set (4: get_me absent) | none | DEEP/CRITICAL gate |
-| ml-scientist | ML experiments | domain-modeling, tdd | context7 (2) | none | STANDARD |
-| ai-systems-architect | AI system design | codebase-design, architecture-improvement | context7 (2) | none | STANDARD |
-| data-pipeline-engineer | Data pipelines | domain-modeling, tdd, database-engineering | context7 (2) | none | STANDARD |
-| intelligence-analyst | Product/data analysis | domain-modeling | context7_query-docs | none | FAST/STANDARD |
-| performance-engineer | Measured performance | benchmark-checklist, diagnosing-bugs, prove-it-works, animation-performance | none (Chrome DevTools MCP removed) | none | STANDARD |
+`scripts/validate.py` resolves the policy rules and probes their effective outcome. The
+33-agent roster is in [agent catalog](agent-catalog.md); each catalog entry lists that
+agent's skills, MCP tools and handoff.
 
-## Rules and caveats
+## Rules
 
-- Every specialist has `subagent * → deny`; only the director delegates.
+- The Director is the only delegator. Every specialist denies `subagent *`, so a specialist
+  cannot route work onward.
+- Skills are granted explicitly by ID. There is no `skill * allow`.
+- MCP tools are granted explicitly by `<server>_<tool>`. There is no MCP wildcard allow.
 - No agent file contains a `model`/`variant` key: the user's model selection is inherited.
-- MCP grants are declared frontmatter permissions; per-agent MCP enforcement has no runtime
-  negative proof (UNVERIFIED).
-- `opencode-browse` is a native browser tool, not an MCP. The `browser` permission is granted
-  only to frontend-specialist, qa-lead, creative-director and performance-engineer
-  (see [browser](../integrations/browser.md)); a browser call from the director was denied at
-  runtime (`[browser.denied]`). Routing is advisory until a scoped grant is approved.
-- 33 installed skills are granted to no V19 agent (see the inventory).
+- Seven MCP servers are approved: Context7, GitHub, Supermemory, MarkItDown, Playwright,
+  Firecrawl and CodeGraph (the dependency manifest under `config/source/`). Credentials are user-global
+  and never stored here.
+- `opencode-browse` is an OpenCode-native browser tool, not an MCP. Browser availability is
+  runtime-provided; if `[browser.denied]` appears the agent has no browser permission and
+  must not retry blindly.
+- MCP grants are declared frontmatter permissions. Per-agent MCP enforcement has no runtime
+  negative proof in this environment (UNVERIFIED); see
+  [MCP and plugin manifest](../integrations/mcp-plugin-manifest.md).
+
+## Profiles
+
+CORE/FULL select **skills only**; they no longer change the roster. One 33-agent roster is
+always installed. FULL adds the 17 pinned motion skills.
+
+## History
+
+The V19 per-agent routing table is superseded. It is preserved in the
+[history index](../history/README.md) and the [V21 decision record](v21.md).

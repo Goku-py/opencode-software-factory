@@ -1,9 +1,9 @@
 # Dispatch, ownership and evidence
 
-The Director coordinates; it does not implement. Its effective policy denies
-`edit`, `shell` and Code Mode `execute`, and allows only the 35 catalog
-specialists as subagent targets. That is enforced by ordered permission rules,
-not by prose.
+Configuration **V22**: the Director coordinates; it does not implement. Its effective
+policy denies `edit`, `shell` and Code Mode `execute`, and allows only the 32 catalog
+specialists as subagent targets. That is enforced by ordered permission rules from
+`config/policy/`, not by prose.
 
 ## Execution modes
 
@@ -13,8 +13,8 @@ not by prose.
 | STANDARD | normal feature or bug | 2 |
 | EXTENDED | cross-service, ambiguous or high risk | 4 |
 
-The limits are `concurrency` in `config/agent-catalog.json`. A 36-agent catalog
-does not mean 36 simultaneous processes. Raise concurrency only after measuring
+The limits are `concurrency` in `config/source/agent-catalog.json`. A 33-agent catalog
+does not mean 33 simultaneous processes. Raise concurrency only after measuring
 quality, cost, memory and integration effort.
 
 ## Task contract

@@ -1,0 +1,660 @@
+PASS  exists: AGENTS.md
+PASS  exists: README.md
+PASS  exists: VERSION
+PASS  exists: .opencode/opencode.jsonc
+PASS  exists: config/source/agent-catalog.json
+PASS  exists: config/generated/agent-routing.json
+PASS  exists: config/source/versions.json
+PASS  exists: config/source/skills.inventory.json
+PASS  exists: config/source/improvement-registry.json
+PASS  exists: scripts/factory_policy.py
+PASS  exists: scripts/generate-agents.py
+PASS  exists: scripts/dispatch_plan.py
+PASS  exists: scripts/improvement_registry.py
+PASS  exists: scripts/verify.py
+PASS  exists: scripts/verify_project.py
+PASS  exists: scripts/install.py
+PASS  exists: scripts/rollback.py
+PASS  exists: scripts/backup-config.py
+PASS  exists: tests/roster_regression.py
+PASS  exists: tests/permission_regression.py
+PASS  exists: tests/dispatch_regression.py
+PASS  exists: tests/improvement_regression.py
+PASS  exists: docs/architecture/v21.md
+PASS  exists: docs/getting-started/migration-v20-v21.md
+PASS  exists: docs/architecture/agent-catalog.md
+PASS  exists: docs/architecture/dispatch-and-ownership.md
+PASS  exists: docs/architecture/self-improvement.md
+PASS  exists: docs/reference/skill-catalog.md
+PASS  exists: docs/integrations/mcp-auth.md
+PASS  exists: docs/architecture/routing.md
+PASS  exists: docs/architecture/agent-capabilities.md
+PASS  exists: docs/architecture/orchestration.md
+PASS  exists: docs/architecture/overview.md
+PASS  exists: docs/getting-started/recovery.md
+PASS  exists: docs/engineering/verification.md
+PASS  exists: docs/engineering/workflow.md
+PASS  exists: CHANGELOG.md
+PASS  exists: evidence/DELEGATION_EXCEPTIONS.md
+PASS  exists: evidence/SESSION_LOG.md
+PASS  exists: .github/workflows/ci.yml
+PASS  project opencode.jsonc parses as JSONC
+PASS  no model field (user selection preserved)
+PASS  default_agent is factory-director
+PASS  no mcp duplication in project config
+PASS  config/source/versions.json parses
+PASS  configuration version is V22
+PASS  VERSION mirrors the installer version  VERSION='1.1.0' installer='1.1.0'
+PASS  release artifact name matches configuration + installer
+PASS  component manifest parses
+PASS  component manifest configuration matches versions.json
+PASS  catalog agents are unique and non-empty  33
+PASS  catalog has exactly one primary (factory-director)
+PASS  all agent IDs unique
+PASS  all profiles known
+PASS  no writable ownership overlaps between different owners  []
+PASS  every catalog entry has a complete role contract  []
+PASS  every non-director agent has a handoff target
+PASS  factory-director has no writable paths
+PASS  write-capable agents are implementers or maintainers
+PASS  agent directory contains exactly the 33 catalog files  []
+PASS  exactly one primary agent file (factory-director)  ['factory-director.md']
+PASS  no model/variant in any agent frontmatter
+PASS  factory-director: edit any/file.ts denied  got=deny
+PASS  factory-director: shell git status denied  got=deny
+PASS  factory-director: execute console.log(1) denied  got=deny
+PASS  factory-director: subagent explore denied  got=deny
+PASS  factory-director: skill unknown-skill denied  got=deny
+PASS  factory-director: github_create_issue * denied  got=deny
+PASS  factory-director: push is an ask, never an allow  got=ask
+PASS  factory-director: other shell stays denied
+PASS  factory-director: read allowed
+PASS  factory-director: env read asks
+PASS  factory-director: env template read allowed  got=allow
+PASS  factory-director: env template edit denied  got=deny
+PASS  factory-director: every subagent launchable
+PASS  accessibility-reviewer: external-directory asks
+PASS  accessibility-reviewer: env edit denied
+PASS  accessibility-reviewer: env template reads allowed  got=['allow', 'allow', 'allow']
+PASS  accessibility-reviewer: env template edit deny  got=['deny', 'deny', 'deny']
+PASS  accessibility-reviewer: no skill wildcard allow
+PASS  accessibility-reviewer: no MCP wildcard allow
+PASS  accessibility-reviewer: no broad edit allow
+PASS  accessibility-reviewer: role contract rendered
+PASS  accessibility-reviewer: approval and bounded-repair instructions
+PASS  accessibility-reviewer: subagent mode
+PASS  accessibility-reviewer: no recursive delegation
+PASS  accessibility-reviewer: no subagent allow of any kind
+PASS  accessibility-reviewer: no writable tree
+PASS  ai-workflow-engineer: external-directory asks
+PASS  ai-workflow-engineer: env edit denied
+PASS  ai-workflow-engineer: env template reads allowed  got=['allow', 'allow', 'allow']
+PASS  ai-workflow-engineer: env template edit ask  got=['ask', 'ask', 'ask']
+PASS  ai-workflow-engineer: no skill wildcard allow
+PASS  ai-workflow-engineer: no MCP wildcard allow
+PASS  ai-workflow-engineer: no broad edit allow
+PASS  ai-workflow-engineer: role contract rendered
+PASS  ai-workflow-engineer: approval and bounded-repair instructions
+PASS  ai-workflow-engineer: subagent mode
+PASS  ai-workflow-engineer: no recursive delegation
+PASS  ai-workflow-engineer: no subagent allow of any kind
+PASS  ai-workflow-engineer: owns ai (allow)  got=allow
+PASS  ai-workflow-engineer: does not own frontend
+PASS  ai-workflow-engineer: push denied after broad shell ask
+PASS  api-contract-reviewer: external-directory asks
+PASS  api-contract-reviewer: env edit denied
+PASS  api-contract-reviewer: env template reads allowed  got=['allow', 'allow', 'allow']
+PASS  api-contract-reviewer: env template edit deny  got=['deny', 'deny', 'deny']
+PASS  api-contract-reviewer: no skill wildcard allow
+PASS  api-contract-reviewer: no MCP wildcard allow
+PASS  api-contract-reviewer: no broad edit allow
+PASS  api-contract-reviewer: role contract rendered
+PASS  api-contract-reviewer: approval and bounded-repair instructions
+PASS  api-contract-reviewer: subagent mode
+PASS  api-contract-reviewer: no recursive delegation
+PASS  api-contract-reviewer: no subagent allow of any kind
+PASS  api-contract-reviewer: no writable tree
+PASS  backend-engineer: external-directory asks
+PASS  backend-engineer: env edit denied
+PASS  backend-engineer: env template reads allowed  got=['allow', 'allow', 'allow']
+PASS  backend-engineer: env template edit ask  got=['ask', 'ask', 'ask']
+PASS  backend-engineer: no skill wildcard allow
+PASS  backend-engineer: no MCP wildcard allow
+PASS  backend-engineer: no broad edit allow
+PASS  backend-engineer: role contract rendered
+PASS  backend-engineer: approval and bounded-repair instructions
+PASS  backend-engineer: subagent mode
+PASS  backend-engineer: no recursive delegation
+PASS  backend-engineer: no subagent allow of any kind
+PASS  backend-engineer: owns backend (allow)  got=allow
+PASS  backend-engineer: does not own frontend
+PASS  backend-engineer: push denied after broad shell ask
+PASS  bug-reproducer: external-directory asks
+PASS  bug-reproducer: env edit denied
+PASS  bug-reproducer: env template reads allowed  got=['allow', 'allow', 'allow']
+PASS  bug-reproducer: env template edit deny  got=['deny', 'deny', 'deny']
+PASS  bug-reproducer: no skill wildcard allow
+PASS  bug-reproducer: no MCP wildcard allow
+PASS  bug-reproducer: no broad edit allow
+PASS  bug-reproducer: role contract rendered
+PASS  bug-reproducer: approval and bounded-repair instructions
+PASS  bug-reproducer: subagent mode
+PASS  bug-reproducer: no recursive delegation
+PASS  bug-reproducer: no subagent allow of any kind
+PASS  bug-reproducer: no writable tree
+PASS  bug-reproducer: push denied after broad shell ask
+PASS  client-delivery-reviewer: external-directory asks
+PASS  client-delivery-reviewer: env edit denied
+PASS  client-delivery-reviewer: env template reads allowed  got=['allow', 'allow', 'allow']
+PASS  client-delivery-reviewer: env template edit deny  got=['deny', 'deny', 'deny']
+PASS  client-delivery-reviewer: no skill wildcard allow
+PASS  client-delivery-reviewer: no MCP wildcard allow
+PASS  client-delivery-reviewer: no broad edit allow
+PASS  client-delivery-reviewer: role contract rendered
+PASS  client-delivery-reviewer: approval and bounded-repair instructions
+PASS  client-delivery-reviewer: subagent mode
+PASS  client-delivery-reviewer: no recursive delegation
+PASS  client-delivery-reviewer: no subagent allow of any kind
+PASS  client-delivery-reviewer: no writable tree
+PASS  code-reviewer: external-directory asks
+PASS  code-reviewer: env edit denied
+PASS  code-reviewer: env template reads allowed  got=['allow', 'allow', 'allow']
+PASS  code-reviewer: env template edit deny  got=['deny', 'deny', 'deny']
+PASS  code-reviewer: no skill wildcard allow
+PASS  code-reviewer: no MCP wildcard allow
+PASS  code-reviewer: no broad edit allow
+PASS  code-reviewer: role contract rendered
+PASS  code-reviewer: approval and bounded-repair instructions
+PASS  code-reviewer: subagent mode
+PASS  code-reviewer: no recursive delegation
+PASS  code-reviewer: no subagent allow of any kind
+PASS  code-reviewer: no writable tree
+PASS  code-reviewer: push denied after broad shell ask
+PASS  data-engineer: external-directory asks
+PASS  data-engineer: env edit denied
+PASS  data-engineer: env template reads allowed  got=['allow', 'allow', 'allow']
+PASS  data-engineer: env template edit ask  got=['ask', 'ask', 'ask']
+PASS  data-engineer: no skill wildcard allow
+PASS  data-engineer: no MCP wildcard allow
+PASS  data-engineer: no broad edit allow
+PASS  data-engineer: role contract rendered
+PASS  data-engineer: approval and bounded-repair instructions
+PASS  data-engineer: subagent mode
+PASS  data-engineer: no recursive delegation
+PASS  data-engineer: no subagent allow of any kind
+PASS  data-engineer: owns db (allow)  got=allow
+PASS  data-engineer: does not own frontend
+PASS  data-engineer: push denied after broad shell ask
+PASS  dependency-reviewer: external-directory asks
+PASS  dependency-reviewer: env edit denied
+PASS  dependency-reviewer: env template reads allowed  got=['allow', 'allow', 'allow']
+PASS  dependency-reviewer: env template edit deny  got=['deny', 'deny', 'deny']
+PASS  dependency-reviewer: no skill wildcard allow
+PASS  dependency-reviewer: no MCP wildcard allow
+PASS  dependency-reviewer: no broad edit allow
+PASS  dependency-reviewer: role contract rendered
+PASS  dependency-reviewer: approval and bounded-repair instructions
+PASS  dependency-reviewer: subagent mode
+PASS  dependency-reviewer: no recursive delegation
+PASS  dependency-reviewer: no subagent allow of any kind
+PASS  dependency-reviewer: no writable tree
+PASS  design-reviewer: external-directory asks
+PASS  design-reviewer: env edit denied
+PASS  design-reviewer: env template reads allowed  got=['allow', 'allow', 'allow']
+PASS  design-reviewer: env template edit deny  got=['deny', 'deny', 'deny']
+PASS  design-reviewer: no skill wildcard allow
+PASS  design-reviewer: no MCP wildcard allow
+PASS  design-reviewer: no broad edit allow
+PASS  design-reviewer: role contract rendered
+PASS  design-reviewer: approval and bounded-repair instructions
+PASS  design-reviewer: subagent mode
+PASS  design-reviewer: no recursive delegation
+PASS  design-reviewer: no subagent allow of any kind
+PASS  design-reviewer: no writable tree
+PASS  documentation-engineer: external-directory asks
+PASS  documentation-engineer: env edit denied
+PASS  documentation-engineer: env template reads allowed  got=['allow', 'allow', 'allow']
+PASS  documentation-engineer: env template edit ask  got=['ask', 'ask', 'ask']
+PASS  documentation-engineer: no skill wildcard allow
+PASS  documentation-engineer: no MCP wildcard allow
+PASS  documentation-engineer: no broad edit allow
+PASS  documentation-engineer: role contract rendered
+PASS  documentation-engineer: approval and bounded-repair instructions
+PASS  documentation-engineer: subagent mode
+PASS  documentation-engineer: no recursive delegation
+PASS  documentation-engineer: no subagent allow of any kind
+PASS  documentation-engineer: owns docs (allow)  got=allow
+PASS  documentation-engineer: does not own frontend
+PASS  documentation-engineer: push denied after broad shell ask
+PASS  evaluation-engineer: external-directory asks
+PASS  evaluation-engineer: env edit denied
+PASS  evaluation-engineer: env template reads allowed  got=['allow', 'allow', 'allow']
+PASS  evaluation-engineer: env template edit ask  got=['ask', 'ask', 'ask']
+PASS  evaluation-engineer: no skill wildcard allow
+PASS  evaluation-engineer: no MCP wildcard allow
+PASS  evaluation-engineer: no broad edit allow
+PASS  evaluation-engineer: role contract rendered
+PASS  evaluation-engineer: approval and bounded-repair instructions
+PASS  evaluation-engineer: subagent mode
+PASS  evaluation-engineer: no recursive delegation
+PASS  evaluation-engineer: no subagent allow of any kind
+PASS  evaluation-engineer: no writable tree
+PASS  evaluation-engineer: owns benchmarks (allow)  got=allow
+PASS  evaluation-engineer: does not own frontend
+PASS  evaluation-engineer: push denied after broad shell ask
+PASS  factory-director: external-directory asks
+PASS  factory-director: env edit denied
+PASS  factory-director: env template reads allowed  got=['allow', 'allow', 'allow']
+PASS  factory-director: env template edit deny  got=['deny', 'deny', 'deny']
+PASS  factory-director: no skill wildcard allow
+PASS  factory-director: no MCP wildcard allow
+PASS  factory-director: no broad edit allow
+PASS  factory-director: role contract rendered
+PASS  factory-director: approval and bounded-repair instructions
+PASS  factory-maintainer: external-directory asks
+PASS  factory-maintainer: env edit denied
+PASS  factory-maintainer: env template reads allowed  got=['allow', 'allow', 'allow']
+PASS  factory-maintainer: env template edit ask  got=['ask', 'ask', 'ask']
+PASS  factory-maintainer: no skill wildcard allow
+PASS  factory-maintainer: no MCP wildcard allow
+PASS  factory-maintainer: no broad edit allow
+PASS  factory-maintainer: role contract rendered
+PASS  factory-maintainer: approval and bounded-repair instructions
+PASS  factory-maintainer: subagent mode
+PASS  factory-maintainer: no recursive delegation
+PASS  factory-maintainer: no subagent allow of any kind
+PASS  factory-maintainer: owns config (ask)  got=ask
+PASS  factory-maintainer: does not own frontend
+PASS  factory-maintainer: push denied after broad shell ask
+PASS  frontend-engineer: external-directory asks
+PASS  frontend-engineer: env edit denied
+PASS  frontend-engineer: env template reads allowed  got=['allow', 'allow', 'allow']
+PASS  frontend-engineer: env template edit ask  got=['ask', 'ask', 'ask']
+PASS  frontend-engineer: no skill wildcard allow
+PASS  frontend-engineer: no MCP wildcard allow
+PASS  frontend-engineer: no broad edit allow
+PASS  frontend-engineer: role contract rendered
+PASS  frontend-engineer: approval and bounded-repair instructions
+PASS  frontend-engineer: subagent mode
+PASS  frontend-engineer: no recursive delegation
+PASS  frontend-engineer: no subagent allow of any kind
+PASS  frontend-engineer: owns frontend (allow)  got=allow
+PASS  frontend-engineer: does not own backend
+PASS  frontend-engineer: push denied after broad shell ask
+PASS  integration-engineer: external-directory asks
+PASS  integration-engineer: env edit denied
+PASS  integration-engineer: env template reads allowed  got=['allow', 'allow', 'allow']
+PASS  integration-engineer: env template edit ask  got=['ask', 'ask', 'ask']
+PASS  integration-engineer: no skill wildcard allow
+PASS  integration-engineer: no MCP wildcard allow
+PASS  integration-engineer: no broad edit allow
+PASS  integration-engineer: role contract rendered
+PASS  integration-engineer: approval and bounded-repair instructions
+PASS  integration-engineer: subagent mode
+PASS  integration-engineer: no recursive delegation
+PASS  integration-engineer: no subagent allow of any kind
+PASS  integration-engineer: owns integration (allow)  got=allow
+PASS  integration-engineer: does not own frontend
+PASS  integration-engineer: push denied after broad shell ask
+PASS  migration-reviewer: external-directory asks
+PASS  migration-reviewer: env edit denied
+PASS  migration-reviewer: env template reads allowed  got=['allow', 'allow', 'allow']
+PASS  migration-reviewer: env template edit deny  got=['deny', 'deny', 'deny']
+PASS  migration-reviewer: no skill wildcard allow
+PASS  migration-reviewer: no MCP wildcard allow
+PASS  migration-reviewer: no broad edit allow
+PASS  migration-reviewer: role contract rendered
+PASS  migration-reviewer: approval and bounded-repair instructions
+PASS  migration-reviewer: subagent mode
+PASS  migration-reviewer: no recursive delegation
+PASS  migration-reviewer: no subagent allow of any kind
+PASS  migration-reviewer: no writable tree
+PASS  mobile-desktop-engineer: external-directory asks
+PASS  mobile-desktop-engineer: env edit denied
+PASS  mobile-desktop-engineer: env template reads allowed  got=['allow', 'allow', 'allow']
+PASS  mobile-desktop-engineer: env template edit ask  got=['ask', 'ask', 'ask']
+PASS  mobile-desktop-engineer: no skill wildcard allow
+PASS  mobile-desktop-engineer: no MCP wildcard allow
+PASS  mobile-desktop-engineer: no broad edit allow
+PASS  mobile-desktop-engineer: role contract rendered
+PASS  mobile-desktop-engineer: approval and bounded-repair instructions
+PASS  mobile-desktop-engineer: subagent mode
+PASS  mobile-desktop-engineer: no recursive delegation
+PASS  mobile-desktop-engineer: no subagent allow of any kind
+PASS  mobile-desktop-engineer: no writable tree
+PASS  mobile-desktop-engineer: owns mobile (allow)  got=allow
+PASS  mobile-desktop-engineer: does not own frontend
+PASS  mobile-desktop-engineer: push denied after broad shell ask
+PASS  observability-engineer: external-directory asks
+PASS  observability-engineer: env edit denied
+PASS  observability-engineer: env template reads allowed  got=['allow', 'allow', 'allow']
+PASS  observability-engineer: env template edit ask  got=['ask', 'ask', 'ask']
+PASS  observability-engineer: no skill wildcard allow
+PASS  observability-engineer: no MCP wildcard allow
+PASS  observability-engineer: no broad edit allow
+PASS  observability-engineer: role contract rendered
+PASS  observability-engineer: approval and bounded-repair instructions
+PASS  observability-engineer: subagent mode
+PASS  observability-engineer: no recursive delegation
+PASS  observability-engineer: no subagent allow of any kind
+PASS  observability-engineer: owns telemetry (allow)  got=allow
+PASS  observability-engineer: does not own frontend
+PASS  observability-engineer: push denied after broad shell ask
+PASS  performance-engineer: external-directory asks
+PASS  performance-engineer: env edit denied
+PASS  performance-engineer: env template reads allowed  got=['allow', 'allow', 'allow']
+PASS  performance-engineer: env template edit ask  got=['ask', 'ask', 'ask']
+PASS  performance-engineer: no skill wildcard allow
+PASS  performance-engineer: no MCP wildcard allow
+PASS  performance-engineer: no broad edit allow
+PASS  performance-engineer: role contract rendered
+PASS  performance-engineer: approval and bounded-repair instructions
+PASS  performance-engineer: subagent mode
+PASS  performance-engineer: no recursive delegation
+PASS  performance-engineer: no subagent allow of any kind
+PASS  performance-engineer: owns perf (allow)  got=allow
+PASS  performance-engineer: does not own frontend
+PASS  performance-engineer: push denied after broad shell ask
+PASS  platform-engineer: external-directory asks
+PASS  platform-engineer: env edit denied
+PASS  platform-engineer: env template reads allowed  got=['allow', 'allow', 'allow']
+PASS  platform-engineer: env template edit ask  got=['ask', 'ask', 'ask']
+PASS  platform-engineer: no skill wildcard allow
+PASS  platform-engineer: no MCP wildcard allow
+PASS  platform-engineer: no broad edit allow
+PASS  platform-engineer: role contract rendered
+PASS  platform-engineer: approval and bounded-repair instructions
+PASS  platform-engineer: subagent mode
+PASS  platform-engineer: no recursive delegation
+PASS  platform-engineer: no subagent allow of any kind
+PASS  platform-engineer: owns .github (allow)  got=allow
+PASS  platform-engineer: does not own frontend
+PASS  platform-engineer: push denied after broad shell ask
+PASS  policy-auditor: external-directory asks
+PASS  policy-auditor: env edit denied
+PASS  policy-auditor: env template reads allowed  got=['allow', 'allow', 'allow']
+PASS  policy-auditor: env template edit deny  got=['deny', 'deny', 'deny']
+PASS  policy-auditor: no skill wildcard allow
+PASS  policy-auditor: no MCP wildcard allow
+PASS  policy-auditor: no broad edit allow
+PASS  policy-auditor: role contract rendered
+PASS  policy-auditor: approval and bounded-repair instructions
+PASS  policy-auditor: subagent mode
+PASS  policy-auditor: no recursive delegation
+PASS  policy-auditor: no subagent allow of any kind
+PASS  policy-auditor: no writable tree
+PASS  privacy-reviewer: external-directory asks
+PASS  privacy-reviewer: env edit denied
+PASS  privacy-reviewer: env template reads allowed  got=['allow', 'allow', 'allow']
+PASS  privacy-reviewer: env template edit deny  got=['deny', 'deny', 'deny']
+PASS  privacy-reviewer: no skill wildcard allow
+PASS  privacy-reviewer: no MCP wildcard allow
+PASS  privacy-reviewer: no broad edit allow
+PASS  privacy-reviewer: role contract rendered
+PASS  privacy-reviewer: approval and bounded-repair instructions
+PASS  privacy-reviewer: subagent mode
+PASS  privacy-reviewer: no recursive delegation
+PASS  privacy-reviewer: no subagent allow of any kind
+PASS  privacy-reviewer: no writable tree
+PASS  privacy-reviewer: push denied after broad shell ask
+PASS  qa-verifier: external-directory asks
+PASS  qa-verifier: env edit denied
+PASS  qa-verifier: env template reads allowed  got=['allow', 'allow', 'allow']
+PASS  qa-verifier: env template edit deny  got=['deny', 'deny', 'deny']
+PASS  qa-verifier: no skill wildcard allow
+PASS  qa-verifier: no MCP wildcard allow
+PASS  qa-verifier: no broad edit allow
+PASS  qa-verifier: role contract rendered
+PASS  qa-verifier: approval and bounded-repair instructions
+PASS  qa-verifier: subagent mode
+PASS  qa-verifier: no recursive delegation
+PASS  qa-verifier: no subagent allow of any kind
+PASS  qa-verifier: no writable tree
+PASS  qa-verifier: push denied after broad shell ask
+PASS  release-reviewer: external-directory asks
+PASS  release-reviewer: env edit denied
+PASS  release-reviewer: env template reads allowed  got=['allow', 'allow', 'allow']
+PASS  release-reviewer: env template edit deny  got=['deny', 'deny', 'deny']
+PASS  release-reviewer: no skill wildcard allow
+PASS  release-reviewer: no MCP wildcard allow
+PASS  release-reviewer: no broad edit allow
+PASS  release-reviewer: role contract rendered
+PASS  release-reviewer: approval and bounded-repair instructions
+PASS  release-reviewer: subagent mode
+PASS  release-reviewer: no recursive delegation
+PASS  release-reviewer: no subagent allow of any kind
+PASS  release-reviewer: no writable tree
+PASS  reliability-reviewer: external-directory asks
+PASS  reliability-reviewer: env edit denied
+PASS  reliability-reviewer: env template reads allowed  got=['allow', 'allow', 'allow']
+PASS  reliability-reviewer: env template edit deny  got=['deny', 'deny', 'deny']
+PASS  reliability-reviewer: no skill wildcard allow
+PASS  reliability-reviewer: no MCP wildcard allow
+PASS  reliability-reviewer: no broad edit allow
+PASS  reliability-reviewer: role contract rendered
+PASS  reliability-reviewer: approval and bounded-repair instructions
+PASS  reliability-reviewer: subagent mode
+PASS  reliability-reviewer: no recursive delegation
+PASS  reliability-reviewer: no subagent allow of any kind
+PASS  reliability-reviewer: no writable tree
+PASS  reliability-reviewer: push denied after broad shell ask
+PASS  requirements-analyst: external-directory asks
+PASS  requirements-analyst: env edit denied
+PASS  requirements-analyst: env template reads allowed  got=['allow', 'allow', 'allow']
+PASS  requirements-analyst: env template edit deny  got=['deny', 'deny', 'deny']
+PASS  requirements-analyst: no skill wildcard allow
+PASS  requirements-analyst: no MCP wildcard allow
+PASS  requirements-analyst: no broad edit allow
+PASS  requirements-analyst: role contract rendered
+PASS  requirements-analyst: approval and bounded-repair instructions
+PASS  requirements-analyst: subagent mode
+PASS  requirements-analyst: no recursive delegation
+PASS  requirements-analyst: no subagent allow of any kind
+PASS  requirements-analyst: no writable tree
+PASS  research-triager: external-directory asks
+PASS  research-triager: env edit denied
+PASS  research-triager: env template reads allowed  got=['allow', 'allow', 'allow']
+PASS  research-triager: env template edit deny  got=['deny', 'deny', 'deny']
+PASS  research-triager: no skill wildcard allow
+PASS  research-triager: no MCP wildcard allow
+PASS  research-triager: no broad edit allow
+PASS  research-triager: role contract rendered
+PASS  research-triager: approval and bounded-repair instructions
+PASS  research-triager: subagent mode
+PASS  research-triager: no recursive delegation
+PASS  research-triager: no subagent allow of any kind
+PASS  research-triager: no writable tree
+PASS  routing-evaluator: external-directory asks
+PASS  routing-evaluator: env edit denied
+PASS  routing-evaluator: env template reads allowed  got=['allow', 'allow', 'allow']
+PASS  routing-evaluator: env template edit deny  got=['deny', 'deny', 'deny']
+PASS  routing-evaluator: no skill wildcard allow
+PASS  routing-evaluator: no MCP wildcard allow
+PASS  routing-evaluator: no broad edit allow
+PASS  routing-evaluator: role contract rendered
+PASS  routing-evaluator: approval and bounded-repair instructions
+PASS  routing-evaluator: subagent mode
+PASS  routing-evaluator: no recursive delegation
+PASS  routing-evaluator: no subagent allow of any kind
+PASS  routing-evaluator: no writable tree
+PASS  security-reviewer: external-directory asks
+PASS  security-reviewer: env edit denied
+PASS  security-reviewer: env template reads allowed  got=['allow', 'allow', 'allow']
+PASS  security-reviewer: env template edit deny  got=['deny', 'deny', 'deny']
+PASS  security-reviewer: no skill wildcard allow
+PASS  security-reviewer: no MCP wildcard allow
+PASS  security-reviewer: no broad edit allow
+PASS  security-reviewer: role contract rendered
+PASS  security-reviewer: approval and bounded-repair instructions
+PASS  security-reviewer: subagent mode
+PASS  security-reviewer: no recursive delegation
+PASS  security-reviewer: no subagent allow of any kind
+PASS  security-reviewer: no writable tree
+PASS  security-reviewer: push denied after broad shell ask
+PASS  solution-architect: external-directory asks
+PASS  solution-architect: env edit denied
+PASS  solution-architect: env template reads allowed  got=['allow', 'allow', 'allow']
+PASS  solution-architect: env template edit deny  got=['deny', 'deny', 'deny']
+PASS  solution-architect: no skill wildcard allow
+PASS  solution-architect: no MCP wildcard allow
+PASS  solution-architect: no broad edit allow
+PASS  solution-architect: role contract rendered
+PASS  solution-architect: approval and bounded-repair instructions
+PASS  solution-architect: subagent mode
+PASS  solution-architect: no recursive delegation
+PASS  solution-architect: no subagent allow of any kind
+PASS  solution-architect: no writable tree
+PASS  test-engineer: external-directory asks
+PASS  test-engineer: env edit denied
+PASS  test-engineer: env template reads allowed  got=['allow', 'allow', 'allow']
+PASS  test-engineer: env template edit ask  got=['ask', 'ask', 'ask']
+PASS  test-engineer: no skill wildcard allow
+PASS  test-engineer: no MCP wildcard allow
+PASS  test-engineer: no broad edit allow
+PASS  test-engineer: role contract rendered
+PASS  test-engineer: approval and bounded-repair instructions
+PASS  test-engineer: subagent mode
+PASS  test-engineer: no recursive delegation
+PASS  test-engineer: no subagent allow of any kind
+PASS  test-engineer: owns tests (allow)  got=allow
+PASS  test-engineer: does not own frontend
+PASS  test-engineer: push denied after broad shell ask
+PASS  ui-state-engineer: external-directory asks
+PASS  ui-state-engineer: env edit denied
+PASS  ui-state-engineer: env template reads allowed  got=['allow', 'allow', 'allow']
+PASS  ui-state-engineer: env template edit ask  got=['ask', 'ask', 'ask']
+PASS  ui-state-engineer: no skill wildcard allow
+PASS  ui-state-engineer: no MCP wildcard allow
+PASS  ui-state-engineer: no broad edit allow
+PASS  ui-state-engineer: role contract rendered
+PASS  ui-state-engineer: approval and bounded-repair instructions
+PASS  ui-state-engineer: subagent mode
+PASS  ui-state-engineer: no recursive delegation
+PASS  ui-state-engineer: no subagent allow of any kind
+PASS  ui-state-engineer: owns state (allow)  got=allow
+PASS  ui-state-engineer: does not own frontend
+PASS  ui-state-engineer: push denied after broad shell ask
+PASS  routing covers exactly the catalog
+PASS  only the Director can delegate
+PASS  Director reaches every specialist
+PASS  no route has recursive delegation
+PASS  inventory lists the 10 repo-owned CORE skills  ['database-engineering', 'database-migration-safety', 'factory-delegation', 'feature-map-statechart', 'git-worktree-isolation', 'product-specification', 'project-verification', 'recall', 'reliability-engineering', 'system-design']
+PASS  repo skill directories exactly match inventory CORE entries
+PASS  every granted skill exists in the inventory  []
+PASS  inventory authorized_agents reference only catalog IDs  []
+PASS  database-engineering: lazy + name matches directory
+PASS  database-migration-safety: lazy + name matches directory
+PASS  factory-delegation: lazy + name matches directory
+PASS  feature-map-statechart: lazy + name matches directory
+PASS  git-worktree-isolation: lazy + name matches directory
+PASS  product-specification: lazy + name matches directory
+PASS  project-verification: lazy + name matches directory
+PASS  recall: lazy + name matches directory
+PASS  reliability-engineering: lazy + name matches directory
+PASS  system-design: lazy + name matches directory
+PASS  component manifest bundled skills match the inventory
+PASS  component manifest reports every catalog agent  manifest=33 catalog=33
+PASS  no secret-shaped strings in repo text files
+PASS  opencode debug agents exit 0  exit=0
+PASS  opencode discovers agent: factory-director
+PASS  opencode discovers agent: research-triager
+PASS  opencode discovers agent: solution-architect
+PASS  opencode discovers agent: frontend-engineer
+PASS  opencode discovers agent: backend-engineer
+PASS  opencode discovers agent: data-engineer
+PASS  opencode discovers agent: ai-workflow-engineer
+PASS  opencode discovers agent: platform-engineer
+PASS  opencode discovers agent: performance-engineer
+PASS  opencode discovers agent: design-reviewer
+PASS  opencode discovers agent: qa-verifier
+PASS  opencode discovers agent: security-reviewer
+PASS  opencode discovers agent: code-reviewer
+PASS  opencode discovers agent: factory-maintainer
+PASS  opencode discovers agent: requirements-analyst
+PASS  opencode discovers agent: bug-reproducer
+PASS  opencode discovers agent: api-contract-reviewer
+PASS  opencode discovers agent: accessibility-reviewer
+PASS  opencode discovers agent: ui-state-engineer
+PASS  opencode discovers agent: integration-engineer
+PASS  opencode discovers agent: test-engineer
+PASS  opencode discovers agent: migration-reviewer
+PASS  opencode discovers agent: dependency-reviewer
+PASS  opencode discovers agent: observability-engineer
+PASS  opencode discovers agent: routing-evaluator
+PASS  opencode discovers agent: policy-auditor
+PASS  opencode discovers agent: reliability-reviewer
+PASS  opencode discovers agent: release-reviewer
+PASS  opencode discovers agent: documentation-engineer
+PASS  opencode discovers agent: evaluation-engineer
+PASS  opencode discovers agent: client-delivery-reviewer
+PASS  opencode discovers agent: privacy-reviewer
+PASS  opencode discovers agent: mobile-desktop-engineer
+PASS  LIVE factory-director: edit denied  got=deny
+PASS  LIVE factory-director: shell denied  got=deny
+PASS  LIVE factory-director: execute denied  got=deny
+PASS  LIVE research-triager: subagent denied
+PASS  LIVE research-triager: env edit denied
+PASS  LIVE solution-architect: subagent denied
+PASS  LIVE solution-architect: env edit denied
+PASS  LIVE frontend-engineer: subagent denied
+PASS  LIVE frontend-engineer: env edit denied
+PASS  LIVE backend-engineer: subagent denied
+PASS  LIVE backend-engineer: env edit denied
+PASS  LIVE data-engineer: subagent denied
+PASS  LIVE data-engineer: env edit denied
+PASS  LIVE ai-workflow-engineer: subagent denied
+PASS  LIVE ai-workflow-engineer: env edit denied
+PASS  LIVE platform-engineer: subagent denied
+PASS  LIVE platform-engineer: env edit denied
+PASS  LIVE performance-engineer: subagent denied
+PASS  LIVE performance-engineer: env edit denied
+PASS  LIVE design-reviewer: subagent denied
+PASS  LIVE design-reviewer: env edit denied
+PASS  LIVE qa-verifier: subagent denied
+PASS  LIVE qa-verifier: env edit denied
+PASS  LIVE security-reviewer: subagent denied
+PASS  LIVE security-reviewer: env edit denied
+PASS  LIVE code-reviewer: subagent denied
+PASS  LIVE code-reviewer: env edit denied
+PASS  LIVE factory-maintainer: subagent denied
+PASS  LIVE factory-maintainer: env edit denied
+PASS  LIVE requirements-analyst: subagent denied
+PASS  LIVE requirements-analyst: env edit denied
+PASS  LIVE bug-reproducer: subagent denied
+PASS  LIVE bug-reproducer: env edit denied
+PASS  LIVE api-contract-reviewer: subagent denied
+PASS  LIVE api-contract-reviewer: env edit denied
+PASS  LIVE accessibility-reviewer: subagent denied
+PASS  LIVE accessibility-reviewer: env edit denied
+PASS  LIVE ui-state-engineer: subagent denied
+PASS  LIVE ui-state-engineer: env edit denied
+PASS  LIVE integration-engineer: subagent denied
+PASS  LIVE integration-engineer: env edit denied
+PASS  LIVE test-engineer: subagent denied
+PASS  LIVE test-engineer: env edit denied
+PASS  LIVE migration-reviewer: subagent denied
+PASS  LIVE migration-reviewer: env edit denied
+PASS  LIVE dependency-reviewer: subagent denied
+PASS  LIVE dependency-reviewer: env edit denied
+PASS  LIVE observability-engineer: subagent denied
+PASS  LIVE observability-engineer: env edit denied
+PASS  LIVE routing-evaluator: subagent denied
+PASS  LIVE routing-evaluator: env edit denied
+PASS  LIVE policy-auditor: subagent denied
+PASS  LIVE policy-auditor: env edit denied
+PASS  LIVE reliability-reviewer: subagent denied
+PASS  LIVE reliability-reviewer: env edit denied
+PASS  LIVE release-reviewer: subagent denied
+PASS  LIVE release-reviewer: env edit denied
+PASS  LIVE documentation-engineer: subagent denied
+PASS  LIVE documentation-engineer: env edit denied
+PASS  LIVE evaluation-engineer: subagent denied
+PASS  LIVE evaluation-engineer: env edit denied
+PASS  LIVE client-delivery-reviewer: subagent denied
+PASS  LIVE client-delivery-reviewer: env edit denied
+PASS  LIVE privacy-reviewer: subagent denied
+PASS  LIVE privacy-reviewer: env edit denied
+PASS  LIVE mobile-desktop-engineer: subagent denied
+PASS  LIVE mobile-desktop-engineer: env edit denied
+
+ALL CHECKS PASSED

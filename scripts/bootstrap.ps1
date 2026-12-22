@@ -84,17 +84,17 @@ if ($missing.Count -gt 0) {
 }
 Info ("Dependencies present: " + (($wanted.Keys | Where-Object { Find-Cmd $_ }) -join ', '))
 
-# Profile selection: FULL (CORE + 17 pinned motion skills) is the recommended default when its
-# dependency is available (git, needed for the pinned fetch); CORE is the safe minimum.
+# Profile selection: FULL (CORE + the pinned third-party skills) is the recommended default
+# when its dependency is available (git, needed for the pinned fetch); CORE is the safe minimum.
 # -Profile CORE|FULL forces a choice and makes a FULL fetch failure fatal instead of a fallback.
 $profileExplicit = $PSBoundParameters.ContainsKey('Profile')
 if ($Profile -eq 'AUTO') {
   if (Find-Cmd 'git') {
     $Profile = 'FULL'
-    Info 'Profile: AUTO -> FULL (recommended; git available for the pinned motion skills)'
+    Info 'Profile: AUTO -> FULL (recommended; git available for the pinned skills)'
   } else {
     $Profile = 'CORE'
-    Info 'Profile: AUTO -> CORE (git unavailable, motion skills cannot be fetched)'
+    Info 'Profile: AUTO -> CORE (git unavailable, pinned skills cannot be fetched)'
   }
 } else {
   Info "Profile: $Profile (explicit)"
@@ -154,7 +154,7 @@ if (-not $oc) {
 }
 $cfgVersion = 'unknown'
 $installerVersion = 'unknown'
-$versionsFile = Join-Path $Root 'config\versions.json'
+$versionsFile = Join-Path $Root 'config\source\versions.json'
 if (Test-Path $versionsFile) {
   $vj = Get-Content $versionsFile -Raw | ConvertFrom-Json
   $cfgVersion = $vj.configuration
@@ -202,13 +202,13 @@ $hasJson = Test-Path (Join-Path $Target 'opencode.json')
 $hasJsonc = Test-Path (Join-Path $Target 'opencode.jsonc')
 $configExistedBefore = $hasJson -or $hasJsonc
 if (-not $hasJson -and -not $hasJsonc) {
-  $tplSeed = Join-Path $Root 'config\opencode.template.json'
+  $tplSeed = Join-Path $Root 'config\generated\opencode.template.json'
   if (Test-Path $tplSeed) {
     if (-not $DryRun) {
       New-Item -ItemType Directory -Force -Path $Target | Out-Null
       Copy-Item $tplSeed (Join-Path $Target 'opencode.json')
     }
-    Info 'No existing config: seeded opencode.json from config/opencode.template.json'
+    Info 'No existing config: seeded opencode.json from config/generated/opencode.template.json'
   }
 }
 if (Test-Path (Join-Path $Target 'opencode.json')) {
@@ -297,7 +297,7 @@ try {
 
   if (-not $NoConfigMerge -and -not $DryRun) {
     Step 'Merging configuration template'
-    $tpl = Join-Path $Root 'config\opencode.template.json'
+    $tpl = Join-Path $Root 'config\generated\opencode.template.json'
     $jsonPath = Join-Path $Target 'opencode.json'
     $jsoncPath = Join-Path $Target 'opencode.jsonc'
     if (-not (Test-Path $jsonPath) -and (Test-Path $jsoncPath)) {
@@ -393,15 +393,31 @@ try {
   }
 
   if ($Profile -eq 'FULL' -and -not $DryRun) {
-    Step 'Installing pinned motion skills (FULL profile)'
-    $motionManifest = Join-Path $Root 'config\skills.motion.json'
-    $motionIds = @((Get-Content $motionManifest -Raw | ConvertFrom-Json).skills.id)
-    $motionBefore = @($motionIds | Where-Object { Test-Path (Join-Path $Target "skills\$_") })
-    & $py.Source (Join-Path $PSScriptRoot 'fetch-skills.py') --target (Join-Path $Target 'skills') --manifest $motionManifest
-    if ($LASTEXITCODE -ne 0) {
-      if ($profileExplicit) { throw "fetch-skills.py failed (exit $LASTEXITCODE)" }
+    Step 'Installing pinned skills (FULL profile)'
+    $skillManifests = @('skills.motion.json', 'skills.frontend-design.json',
+      'skills.interface-design.json', 'skills.jakub-ui.json') |
+      ForEach-Object { Join-Path $Root "config\source\$_" }
+    $motionIds = @()
+    $motionBefore = @()
+    $fetchFailed = $null
+    foreach ($skillManifest in $skillManifests) {
+      if (-not (Test-Path $skillManifest)) {
+        $fetchFailed = "missing manifest: $skillManifest"
+        break
+      }
+      $manifestIds = @((Get-Content $skillManifest -Raw | ConvertFrom-Json).skills.id)
+      $motionIds += $manifestIds
+      $motionBefore += @($manifestIds | Where-Object { Test-Path (Join-Path $Target "skills\$_") })
+      & $py.Source (Join-Path $PSScriptRoot 'fetch-skills.py') --target (Join-Path $Target 'skills') --manifest $skillManifest
+      if ($LASTEXITCODE -ne 0) {
+        $fetchFailed = "fetch-skills.py failed (exit $LASTEXITCODE) for $(Split-Path -Leaf $skillManifest)"
+        break
+      }
+    }
+    if ($fetchFailed) {
+      if ($profileExplicit) { throw $fetchFailed }
       # AUTO-selected FULL: an offline or rate-limited fetch must not fail the whole install.
-      Info 'FULL motion skills unavailable - continuing with the CORE skill set.'
+      Info "FULL pinned skills unavailable ($fetchFailed) - continuing with the CORE skill set."
       foreach ($m in $motionIds) {
         if ($motionBefore -notcontains $m) {
           $md = Join-Path $Target "skills\$m"

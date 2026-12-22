@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""V21 effective-permission regression (last-match-wins, agent rules append to global)."""
+"""V22 effective-permission regression (last-match-wins, agent rules append to global)."""
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
-from factory_policy import (catalog_agents, effective, parse_rules,  # noqa: E402
-                            paths_overlap)
+from factory_policy import (catalog_agents, classify_write_path, effective,  # noqa: E402
+                            parse_rules, paths_overlap)
 
 fails = []
 
@@ -73,10 +73,50 @@ for aid in agents:
               effective(M, "shell", "git push origin main") == "deny",
               f"got={effective(M, 'shell', 'git push origin main')}")
 
+# --- environment templates -------------------------------------------------
+# *.env.example / *.env.sample / *.env.template carry no secrets: readable by
+# every role, editable (ask) by write-capable profiles only. Real env files and
+# near-miss names stay protected.
+ENV_TEMPLATES = [".env.example", ".env.sample", ".env.template"]
+ENV_PROTECTED = [".env", ".env.local", ".env.production"]
+READ_ONLY_PROFILES = {"director", "reviewer", "verifier"}
+
+for aid in agents:
+    M = merged(aid)
+    template_edit = "deny" if agents[aid]["profile"] in READ_ONLY_PROFILES else "ask"
+    for tpl in ENV_TEMPLATES:
+        check(f"{aid}: merged read {tpl} allowed", effective(M, "read", tpl) == "allow",
+              f"got={effective(M, 'read', tpl)}")
+        check(f"{aid}: merged edit {tpl} is {template_edit}",
+              effective(M, "edit", tpl) == template_edit,
+              f"got={effective(M, 'edit', tpl)}")
+        nested = f"sub/{tpl}"
+        check(f"{aid}: nested edit {nested} matches root template effect",
+              effective(M, "edit", nested) == template_edit,
+              f"got={effective(M, 'edit', nested)}")
+    for path in ENV_PROTECTED:
+        check(f"{aid}: merged edit {path} denied", effective(M, "edit", path) == "deny",
+              f"got={effective(M, 'edit', path)}")
+    check(f"{aid}: merged read .env still asks", effective(M, "read", ".env") == "ask",
+          f"got={effective(M, 'read', '.env')}")
+    check(f"{aid}: near-miss edit .env.example.bak denied",
+          effective(M, "edit", ".env.example.bak") == "deny",
+          f"got={effective(M, 'edit', '.env.example.bak')}")
+
 # --- ownership -------------------------------------------------------------
+def probe_for(path):
+    """A real file probe: a directory area needs a child, a file stays exact.
+
+    ``classify_write_path`` uses a known-file suffix list, never "the last
+    segment contains a dot", so ``.github`` is a directory (probe
+    ``.github/probe.txt``) and ``README.md`` is a file.
+    """
+    return path if classify_write_path(path) == "file" else f"{path}/probe.txt"
+
+
 for aid, meta in agents.items():
     for path in meta.get("write_paths", []):
-        probe = path if "." in path.rsplit("/", 1)[-1] else f"{path}/probe.txt"
+        probe = probe_for(path)
         expected = "ask" if meta["profile"] == "maintainer" else "allow"
         check(f"{aid}: owns {path}", effective(merged(aid), "edit", probe) == expected,
               f"got={effective(merged(aid), 'edit', probe)}")
@@ -86,7 +126,7 @@ for aid, meta in agents.items():
             for opath in ometa.get("write_paths", []):
                 if paths_overlap(path, opath):
                     continue
-                oprobe = opath if "." in opath.rsplit("/", 1)[-1] else f"{opath}/probe.txt"
+                oprobe = probe_for(opath)
                 check(f"{aid}: denies {other}'s {opath}", effective(merged(aid), "edit", oprobe) == "deny",
                       f"got={effective(merged(aid), 'edit', oprobe)}")
 
@@ -114,6 +154,25 @@ check("ownership normalizes dot segments", paths_overlap("frontend", "./frontend
 check("ownership is case-insensitive", paths_overlap("Frontend", "frontend/x"))
 check("different trees do not overlap", not paths_overlap("src/pages", "src/api"))
 check("prefix trees overlap", paths_overlap("src", "src/pages"))
+
+# --- V22 merged and new owners --------------------------------------------
+if "ai-workflow-engineer" in agents:
+    check("ai-workflow-engineer owns the merged prompts area",
+          any(p in agents["ai-workflow-engineer"]["write_paths"] for p in ("prompts", "src/prompts")),
+          str(agents["ai-workflow-engineer"]["write_paths"]))
+if "factory-maintainer" in agents:
+    check("factory-maintainer owns the merged skills area",
+          ".opencode/skills" in agents["factory-maintainer"]["write_paths"],
+          str(agents["factory-maintainer"]["write_paths"]))
+check("mobile-desktop-engineer is in the V22 roster", "mobile-desktop-engineer" in agents)
+if "mobile-desktop-engineer" in agents:
+    md_paths = agents["mobile-desktop-engineer"].get("write_paths", [])
+    check("mobile-desktop-engineer owns at least one writable area", bool(md_paths), str(md_paths))
+    if md_paths:
+        md_probe = probe_for(md_paths[0])
+        check("mobile-desktop-engineer can write its own area",
+              effective(merged("mobile-desktop-engineer"), "edit", md_probe) in ("allow", "ask"),
+              f"got={effective(merged('mobile-desktop-engineer'), 'edit', md_probe)}")
 
 print(f"\n{'ALL PERMISSION CHECKS PASSED' if not fails else str(len(fails)) + ' PERMISSION CHECK(S) FAILED'}")
 sys.exit(1 if fails else 0)

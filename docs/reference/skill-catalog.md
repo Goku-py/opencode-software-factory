@@ -1,6 +1,91 @@
-> **V21 update (2026-12-21):** `config/skills.inventory.json` is the machine-readable authority (80 entries: 10 repo-owned CORE skills, 17 pinned motion skills, 53 user-inherited). V21 adds the repo-owned `product-specification` and `project-verification` skills; see [v21](../architecture/v21.md). The V19 audit below is retained as history.
+# Skill catalog
 
-# V19 Canonical Skill Catalog, Source Audit & Deduplication (Phase 5)
+Configuration **V22**. `config/source/skills.inventory.json` is the machine-readable authority
+(92 entries: 10 CORE, 29 pinned third-party, 53 user-inherited - the file's
+`primary_ownership_totals` block still reports 80 and disagrees with its own entries):
+
+| Class | Count | Notes |
+|---|---|---|
+| Repo-owned CORE | 10 | database-engineering, database-migration-safety, factory-delegation, feature-map-statechart, git-worktree-isolation, product-specification, project-verification, recall, reliability-engineering, system-design |
+| Pinned third-party | 29 | fetched and hash-verified in the FULL profile: emilkowalski/skills 17 (MIT), jakubkrehel/skills 10 (MIT), anthropics/skills 1 (Apache-2.0), Dammyjay93/interface-design 1 (MIT) |
+| User-inherited | 53 | from your global library; not redistributed |
+
+Only the 10 CORE skills are bundled. Agents grant skills explicitly by ID; there is no
+`skill * allow`. The inventory is validated by `scripts/validate.py` (on-disk CORE directories
+match, every granted skill exists, owners are current catalog IDs).
+
+## Pinned third-party UI collections (FULL profile)
+
+Declared in `config/source/skills.motion.json`, `skills.frontend-design.json`,
+`skills.interface-design.json` and `skills.jakub-ui.json`. Each manifest pins one upstream commit
+and a SHA-256 per file (LF text); skills are fetched only at the pinned commit and hash-verified.
+`scripts/bootstrap.ps1` fetches all four manifests in the FULL profile. `emilkowalski/skills` was
+already integrated on 2026-12-19 and is **not duplicated** - the other three are new on 2026-12-22.
+Provenance class: `FETCHED_THIRD_PARTY` / `VERIFIED_UPSTREAM` (inventory).
+
+| Collection | Source | Pinned commit | License (SPDX) | Skills |
+|---|---|---|---|---|
+| motion | https://github.com/emilkowalski/skills | `82d613b20ae1ef6e8c1951232d8f8edabf784f95` | MIT | 17 |
+| frontend-design | https://github.com/anthropics/skills | `c82f95bc9d46711013adb11f692bcd915f559ce0` | Apache-2.0 | 1 (frontend-design) |
+| interface-design | https://github.com/Dammyjay93/interface-design | `2f9be3206855bcb2d1d0af262c8bae25cba6658d` | MIT | 1 (interface-design) |
+| jakub-ui | https://github.com/jakubkrehel/skills | `2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a` | MIT | 10 |
+
+Authorized agents per skill (inventory `authorized_agents`; "none" means no agent is granted it):
+
+| Skill | Collection | Authorized agents |
+|---|---|---|
+| animate | motion | frontend-engineer, ui-state-engineer |
+| animation-performance | motion | performance-engineer |
+| animation-vocabulary | motion | none |
+| apple-design | motion | none |
+| break-ui | motion | bug-reproducer, frontend-engineer, qa-verifier, test-engineer, ui-state-engineer |
+| choreograph | motion | frontend-engineer, ui-state-engineer |
+| emil-design-eng | motion | accessibility-reviewer, design-reviewer |
+| find-animation-opportunities | motion | none |
+| fix-layout-shift | motion | frontend-engineer, ui-state-engineer |
+| gestures | motion | frontend-engineer, ui-state-engineer |
+| improve-animations | motion | accessibility-reviewer, design-reviewer |
+| interrupt-ui | motion | bug-reproducer, frontend-engineer, qa-verifier, test-engineer, ui-state-engineer |
+| learn-taste | motion | accessibility-reviewer, design-reviewer |
+| mobile-native | motion | none |
+| remove-animations | motion | none |
+| review-animations | motion | accessibility-reviewer, code-reviewer, design-reviewer, integration-engineer, release-reviewer |
+| ui-research | motion | none |
+| better-accessibility | jakub-ui | accessibility-reviewer |
+| better-colors | jakub-ui | design-reviewer |
+| better-interface | jakub-ui | accessibility-reviewer, design-reviewer |
+| better-layout | jakub-ui | frontend-engineer |
+| better-motion | jakub-ui | frontend-engineer, ui-state-engineer |
+| better-typography | jakub-ui | design-reviewer |
+| better-ui | jakub-ui | frontend-engineer |
+| build-design | jakub-ui | frontend-engineer |
+| interface-review | jakub-ui | design-reviewer |
+| viewport-audit | jakub-ui | frontend-engineer |
+| frontend-design | frontend-design | design-reviewer |
+| interface-design | interface-design | design-reviewer, frontend-engineer |
+
+Note: `ui-research` has an empty `authorized_agents` list here, but the V22 agent catalog lists it
+in `design-reviewer`'s skills array - the two sources disagree.
+
+### Not included
+
+- **emilkowalski/skills** - already integrated (17 skills); not duplicated.
+- Five remaining upstream skills were skipped: `animate-expo`, `pick-ui-library` and `prototype`
+  (`prototype` collides with an existing inherited skill ID - it is `USER_INHERITED` in the
+  inventory), plus `ask-emil` and `ask-sonner`.
+- jakubkrehel workflow/meta skills - `afk`, `upskill`, `break`, `variant`, `state-machine`,
+  `explain-interface`, `better-writing` - are not included; `skills.jakub-ui.json` lists only the
+  10 assigned UI skills and its provenance note says workflow/meta skills are excluded by scope.
+
+## History: V19 skill audit
+
+The audit below was written for the V19 roster and is retained as a historical record. Agent
+names in it are V19 names and are not current. See the [history index](../history/README.md) and
+the [V21 record](../architecture/v21.md).
+
+---
+
+## V19 canonical skill catalog, source audit and deduplication (Phase 5)
 
 Status date: 2026-12-16. Statuses: PLANNED · CREATED (repo-local, unproven) · DISCOVERED (registered/visible to agents) ·
 LOADED (actually loaded via skill tool in a session) · FUNCTIONAL (loaded + representative task executed + director-verified) ·

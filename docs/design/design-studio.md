@@ -1,62 +1,90 @@
-# Design Studio — Canonical Design Direction, Visual Standards & Workflow (Phase 7)
+# Design Studio - design direction, visual standards and workflow
 
-## Upstream audit (2026-12-16, GitHub API; nothing installed or copied)
+Configuration **V22**. The design roles are `design-reviewer` (direction and critique),
+`frontend-engineer` (implementation), `accessibility-reviewer` (barriers), `qa-verifier`
+(rendered verification) and `code-reviewer` (independent review). Browser/MCP authentication is
+environment-dependent and is reported blocked when unavailable.
+
+## Upstream audit (2026-12-16; nothing installed or copied)
 
 | Source | Commit pinned | License | Disposition |
 |---|---|---|---|
 | Anthropic `anthropics/skills` (frontend-design) | `c82f95bc` | **no LICENSE file found** | REFERENCE ONLY (no copying without license) |
-| Vercel Labs `agent-skills` (web-design-guidelines, react-best-practices) | `18e8440f` (Phase 5 audit) | **no LICENSE file** | REFERENCE ONLY (Phase 5 decision stands) |
-| shadcn/ui `shadcn-ui/ui` | `e6e247e8` | MIT | REFERENCE (component philosophy: composable/accessible defaults; no code copied — fixtures are dependency-free) |
-| Motion Primitives `ibelick/motion-primitives` | `120f64f6` | MIT | REFERENCE (purposeful micro-interactions; no library adopted — CSS-only motion in fixtures) |
-| HumanLayer `humanlayer/skills` → `plugins/show-me/skills/show-me` | `4d69d20f` | MIT | CONCEPT ADAPTED (`feature-map-statechart` + interactive HTML prototypes; upstream is transcript/diagram-oriented, Cursor-plugin packaged) |
-| Existing V18/global design skills | local | user-owned install | CANONICAL where proven: `design-system-audit`, `visual-parity`, `accessibility-audit`, `modern-web-guidance`, `browser-verification` |
+| Vercel Labs `agent-skills` (web-design-guidelines, react-best-practices) | `18e8440f` | **no LICENSE file** | REFERENCE ONLY |
+| shadcn/ui `shadcn-ui/ui` | `e6e247e8` | MIT | REFERENCE (component philosophy; no code copied) |
+| Motion Primitives `ibelick/motion-primitives` | `120f64f6` | MIT | REFERENCE (micro-interactions; CSS-only motion in fixtures) |
+| HumanLayer `humanlayer/skills` | `4d69d20f` | MIT | CONCEPT ADAPTED (`feature-map-statechart`) |
+| Existing V18/global design skills | local | user-owned install | CANONICAL where proven |
 
-Dedupe: one canonical direction capability (`creative-director` + `design-system-audit`/`visual-parity` skills),
-one implementation path (`frontend-specialist` + tokens/CSS-first), one verification path (Playwright screenshots +
-measurable contrast + QA in-browser checks + principal-reviewer visual audit). No UI library installed globally.
+Dedupe: one direction capability (`design-reviewer` + `design-system-audit`), one implementation
+path (`frontend-engineer` + tokens/CSS-first), one verification path (Playwright screenshots +
+measured contrast + QA in-browser checks + `code-reviewer` visual audit). No UI library is
+installed globally.
 
 ## Workflow (design-first, for substantial interface work)
-1. **Understand**: audience, business goal, functional requirements (from the dispatch brief; missing goals = BLOCKED question, not invented positioning).
-2. **Research references**: 2–3 named professional references with what to borrow/avoid (creative-director artifact).
-3. **Directions**: 2–3 candidate visual directions with trade-offs; director/user selects (subjective/consequential → human approval gate).
-4. **Systems**: typography scale, palette (with contrast intent), layout grid, spacing scale, imagery, motion rules — written as tokens before code.
-5. **Prototype**: interactive HTML in the fixture tree (real DOM, rendered — never a generated mockup image as evidence).
+
+1. **Understand**: audience, business goal, functional requirements (missing goals = a BLOCKED
+   question, not invented positioning).
+2. **Research references**: 2-3 named professional references with what to borrow/avoid
+   (`design-reviewer` artifact).
+3. **Directions**: 2-3 candidate visual directions with trade-offs; the Director/user selects
+   (subjective/consequential -> human approval gate).
+4. **Systems**: typography scale, palette (with contrast intent), layout grid, spacing scale,
+   imagery, motion rules - written as tokens before code.
+5. **Prototype**: interactive HTML in the fixture tree (real DOM, rendered - never a generated
+   mockup image as evidence).
 6. **Render evidence**: Playwright screenshots desktop/tablet/mobile + interaction/error-state captures.
-7. **Critique**: Creative Director independently critiques screenshots vs brief/rubric (distinct session from builder).
-8. **Correct**: Frontend Specialist fixes accepted critique items (one bounded round unless director extends).
-9. **Verify**: QA lead (rendered interactions, states, responsive) + measured contrast check (WCAG ratios recorded by the director).
-10. **Accept**: only when rubric must-pass items (§Rubric) are met; subjective verdicts labeled subjective, with the critic named.
+7. **Critique**: `design-reviewer` independently critiques screenshots vs brief/rubric (distinct
+   session from the builder).
+8. **Correct**: `frontend-engineer` fixes accepted critique items (one bounded round unless the
+   Director extends).
+9. **Verify**: `qa-verifier` (rendered interactions, states, responsive) + measured contrast check.
+10. **Accept**: only when rubric must-pass items are met; subjective verdicts are labeled with the
+    critic named.
 
 ## Design quality contract (assessed per fixture)
-Layout/composition · typography/hierarchy · color harmony + measured contrast · spacing consistency ·
-component/interaction states (hover/focus/active/disabled/loading/empty/error) · motion purpose+performance ·
-responsive behavior (320px→desktop, no h-scroll) · accessibility (labels, focus visible, keyboard, reduced-motion) ·
-brand suitability (per brief) · distinctiveness (anti-generic-template check: at least one brief-specific compositional decision a template wouldn't make).
-Default prohibitions (unless brief explicitly requires): gradients as decoration, glassmorphism, card-grid-everything,
-animated backgrounds, stock-feeling hero+3-cards SaaS template, unearned animation libraries.
 
-## Motion & interaction standards
-Purposeful only (feedback, wayfinding, state change comprehension). `prefers-reduced-motion` respected (media query
-disables non-essential animation). Touch targets ≥44px; all interactions keyboard-operable with visible focus.
-Performance measured, not assumed: animations limited to transform/opacity; screenshot + interaction timing recorded
-where claimed. No animation library adopted in fixtures (CSS transitions only).
+Layout/composition · typography/hierarchy · color harmony + measured contrast · spacing
+consistency · component/interaction states (hover/focus/active/disabled/loading/empty/error) ·
+motion purpose+performance · responsive behavior (320px to desktop, no horizontal scroll) ·
+accessibility (labels, focus visible, keyboard, reduced-motion) · brand suitability · distinctiveness
+(at least one brief-specific compositional decision a template would not make).
 
-## Visual evaluation rubric (QA + reviewer use)
-Must-pass (objective): renders without console errors (except known favicon), no horizontal scroll at 320/375/768/1280,
-all interactive elements reachable/operable, contrast pairs ≥4.5 text / ≥3.0 UI (measured), focus visible,
-reduced-motion respected, empty/error states present where brief requires.
-Subjective (labeled, named critic): distinctiveness, brand fit, hierarchy quality, delight. Subjective PASS never substitutes for a failed must-pass.
+Default prohibitions unless the brief requires them: decorative gradients, glassmorphism,
+card-grid-everything, animated backgrounds, stock hero+3-cards SaaS templates, unearned animation
+libraries.
 
-## Anti-slop engineering (Dex amendment, Phase 7 pilot)
-Upstream audited: `SprocketLab/slop-code-bench` (MIT, `de70a479` — sequential-change erosion benchmark),
-`dmmulroy/anti-slop` (MIT, `63dbb09f` — Oxlint rules; TS/JS only, **pilot-not-enforced**: rules evaluated conceptually against the repo gates), `Factory-AI/eslint-plugin` (Apache-2.0, `e713ca4f` — custom linters; not installed, evaluated as reference).
-V19 position: deterministic gates already in repo (exact-set validator, installer/config regression suites)
-are the anti-slop enforcement; benchmark = sequential-change exercise on a disposable copy measuring regression
-suite + LOC/complexity deltas + gate violations per checkpoint (historical records in `evidence/SESSION_LOG.md`).
-New rules enter as report-only pilots first; proven recurring defects graduate to gates (recall skill conversion path).
-Token/time costs recorded per checkpoint where measurable; no improvement claimed without before/after numbers.
+## Motion and interaction standards
 
-## Trust-ladder / planning scaling (Dex amendment)
-Planning depth scales with reversal cost: trivial changes → direct small PR-style change; expensive-to-reverse
-(architecture/data) → ADR + alternatives + MEASURED assumptions (system-design skill). Feature flags only where a
-real staged rollout exists. Disposable prototypes live in scratch trees outside this installer repository.
+Purposeful only (feedback, wayfinding, state-change comprehension). `prefers-reduced-motion` is
+respected. Touch targets >=44px; all interactions keyboard-operable with visible focus.
+Performance is measured, not assumed: animations limited to transform/opacity; timing recorded
+where claimed. No animation library is adopted in fixtures (CSS transitions only).
+
+## Visual evaluation rubric (QA + reviewer)
+
+Must-pass (objective): renders without console errors (except a known favicon), no horizontal
+scroll at 320/375/768/1280, all interactive elements reachable/operable, contrast pairs >=4.5 text
+/ >=3.0 UI (measured), focus visible, reduced-motion respected, empty/error states present where
+the brief requires.
+
+Subjective (labeled, named critic): distinctiveness, brand fit, hierarchy quality, delight.
+Subjective PASS never substitutes for a failed must-pass.
+
+## Anti-slop engineering
+
+Deterministic gates in the repo (catalog/policy validator, installer/config regression suites) are
+the anti-slop enforcement. New rules enter as report-only pilots first; proven recurring defects
+graduate to gates.
+
+## Trust-ladder / planning scaling
+
+Planning depth scales with reversal cost: trivial changes -> direct small change;
+expensive-to-reverse (architecture/data) -> ADR + alternatives + measured assumptions. Disposable
+prototypes live in scratch trees outside this installer repository.
+
+## History
+
+The V19 phase record (with `creative-director`, `frontend-specialist`, `qa-lead`,
+`principal-reviewer`, and the V19 autonomy probes) is superseded. See the
+[history index](../history/README.md).

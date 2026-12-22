@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://opencode-software-factory.local/schema/global.schema.json",
+  "title": "Global policy",
+  "description": "Schema for config/policy/global.json.",
+  "type": "object",
+  "required": ["schema", "description", "source", "last_match_wins", "rules"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": 1},
+    "description": {"type": "string", "minLength": 1},
+    "source": {"type": "string", "minLength": 1},
+    "last_match_wins": {"const": true},
+    "rules": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/rule"}}
+  },
+  "$defs": {
+    "rule": {
+      "type": "object",
+      "required": ["id", "action", "resource", "effect", "reason"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$"},
+        "action": {"type": "string", "minLength": 1},
+        "resource": {"type": "string", "minLength": 1},
+        "effect": {"enum": ["allow", "ask", "deny"]},
+        "reason": {"type": "string", "minLength": 1}
+      }
+    }
+  }
+}

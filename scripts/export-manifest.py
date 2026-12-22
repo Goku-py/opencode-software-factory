@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Assemble config/component-manifest.json from the authoritative inputs.
+"""Assemble config/generated/component-manifest.json from the authoritative inputs.
 
-Inputs: .opencode/agents/*.md (via config/agent-routing.json), config/skills.inventory.json,
-config/opencode.template.json, dependencies.json, config/versions.json.
+Inputs: .opencode/agents/*.md (via config/generated/agent-routing.json),
+config/source/skills.inventory.json, config/generated/opencode.template.json,
+config/source/dependencies.json, config/source/versions.json.
 No counts are hardcoded here; totals are computed from the inputs.
 
 Usage: python scripts/export-manifest.py [--check]
@@ -11,8 +12,11 @@ import json
 import sys
 from pathlib import Path
 
+from config_paths import generated, source
+from version_info import configuration
+
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "config/component-manifest.json"
+OUT = generated("component-manifest.json")
 
 
 def load(rel):
@@ -20,12 +24,13 @@ def load(rel):
 
 
 def main():
-    routing = load("config/agent-routing.json")
-    skills = load("config/skills.inventory.json")
-    template = load("config/opencode.template.json")
-    deps = load("dependencies.json")
-    versions = load("config/versions.json")
-    motion = load("config/skills.motion.json")
+    routing = load(generated("agent-routing.json"))
+    skills = load(source("skills.inventory.json"))
+    template = load(generated("opencode.template.json"))
+    deps = load(source("dependencies.json"))
+    pinned_manifests = ["skills.motion.json", "skills.frontend-design.json",
+                        "skills.interface-design.json", "skills.jakub-ui.json"]
+    pinned = [(name, load(source(name))) for name in pinned_manifests if source(name).is_file()]
 
     agents = routing["agents"]
     mcp = {}
@@ -39,11 +44,13 @@ def main():
     doc = {
         "schema": 1,
         "generated_from": [
-            "config/agent-routing.json", "config/skills.inventory.json",
-            "config/opencode.template.json", "config/skills.motion.json",
-            "dependencies.json", "config/versions.json",
+            "config/generated/agent-routing.json", "config/source/skills.inventory.json",
+            "config/generated/opencode.template.json", "config/source/skills.motion.json",
+            "config/source/skills.frontend-design.json", "config/source/skills.interface-design.json",
+            "config/source/skills.jakub-ui.json",
+            "config/source/dependencies.json", "config/source/versions.json",
         ],
-        "configuration_version": versions.get("configuration"),
+        "configuration_version": configuration(),
         "agents": {
             "total": len(agents),
             "primary": sorted(a for a, v in agents.items() if v["mode"] == "primary"),
@@ -55,7 +62,7 @@ def main():
             "reference_inventory_total": skills["reference_environment"]["total"],
             "ownership_totals": skills["primary_ownership_totals"],
             "bundled": sorted(e["id"] for e in skills["skills"] if str(e["ownership"]).startswith("CORE")),
-            "manifest": "config/skills.inventory.json",
+            "manifest": "config/source/skills.inventory.json",
             "redistribution_rule": skills["redistribution_rule"],
         },
         "mcp": {"desired_count": len(mcp), "servers": mcp},
@@ -71,17 +78,18 @@ def main():
         ],
         "profiles": {
             "CORE": {
-                "agents": f"all {len(agents)} approved {versions.get('configuration')} agents",
+                "agents": f"all {len(agents)} approved {configuration()} agents",
                 "skills": sorted(e["id"] for e in skills["skills"] if str(e["ownership"]).startswith("CORE")),
                 "mcp_servers": sorted(mcp),
                 "plugins": ["factory-runtime", "opencode-supermemory"],
-                "routing": "config/agent-routing.json",
+                "routing": "config/generated/agent-routing.json",
             },
             "FULL": {
                 "extends": "CORE",
-                "additional_skills": [s["id"] for s in motion["skills"]],
-                "additional_skills_source": "config/skills.motion.json "
-                                           f"({motion['source']} @ {motion['commit']}, {motion['license']['spdx']})",
+                "additional_skills": [s["id"] for _, m in pinned for s in m["skills"]],
+                "additional_skills_source": "; ".join(
+                    f"config/source/{name} ({m['source']} @ {m['commit']}, {m['license']['spdx']})"
+                    for name, m in pinned),
                 "additional_permissions": "motion/design skill grants already present in the agent files",
                 "installed_by": "scripts/bootstrap.ps1 -Profile FULL (runs scripts/fetch-skills.py)",
                 "excluded": {
@@ -101,7 +109,7 @@ def main():
         },
         "evidence": {
             "source_registry": "docs/reference/component-sources.md",
-            "routing": "config/agent-routing.json",
+            "routing": "config/generated/agent-routing.json",
             "session_records": "evidence/SESSION_LOG.md",
         },
     }

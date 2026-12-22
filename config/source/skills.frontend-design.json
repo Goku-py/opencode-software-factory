@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "recorded": "2026-12-22",
+  "source": "https://github.com/anthropics/skills",
+  "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+  "commit_date": "2026-12-04T17:28:56Z",
+  "license": {
+    "spdx": "Apache-2.0",
+    "copyright": "Not stated in LICENSE.txt (Apache-2.0); publisher Anthropic, PBC",
+    "source_path": "skills/frontend-design/LICENSE.txt",
+    "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
+    "install_to_each_skill": false
+  },
+  "hash_method": "sha256 over UTF-8 text with LF line endings (git checkout line endings do not affect it)",
+  "provenance_method": "Fetched with git at the pinned commit into a temp staging dir; every file in the skill folder is listed and hash-pinned; the Apache-2.0 LICENSE.txt ships inside the folder and is itself a pinned file.",
+  "install_policy": "Fetch only at the pinned commit, verify every hash, never execute upstream files. LICENSE.txt is copied with the skill folder (install_to_each_skill is false to avoid a duplicate LICENSE).",
+  "skills": [
+    {
+      "id": "frontend-design",
+      "files": {
+        "LICENSE.txt": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
+        "SKILL.md": "d91970639e9f5c37682ac7ab60094d35f1c7c1f38d731bd56396563aee10c1d3"
+      }
+    }
+  ]
+}

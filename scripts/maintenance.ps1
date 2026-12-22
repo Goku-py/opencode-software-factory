@@ -124,7 +124,7 @@ switch ($Action) {
   }
   'doctor' {
     $cfgVersion = 'unknown'; $installerVersion = 'unknown'
-    $versionsFile = Join-Path $Root 'config\versions.json'
+    $versionsFile = Join-Path $Root 'config\source\versions.json'
     if (Test-Path $versionsFile) {
       $vj = Get-Content $versionsFile -Raw | ConvertFrom-Json
       $cfgVersion = $vj.configuration

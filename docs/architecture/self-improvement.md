@@ -12,7 +12,7 @@ unknown, never as zero. Retention and redaction are set before collection.
 
 ## Failure classes
 
-`run-analyst` groups recurring failures into distinct classes:
+`research-triager` groups recurring failures into distinct classes:
 
 - permission errors;
 - missing dependencies or tools;
@@ -30,7 +30,7 @@ Prefer the cheapest durable fix:
 
 ## Registry
 
-`config/improvement-registry.json` stores versioned candidates. A proposal has:
+`config/source/improvement-registry.json` stores versioned candidates. A proposal has:
 
 ```json
 {

@@ -2,7 +2,7 @@
 """SYNC: capture useful local agent/skill/plugin changes into this repository.
 
 Only files already owned by the repo's .opencode/ tree are considered:
-  - the 36 agent files under agents/
+  - the 33 agent files under agents/
   - files under each of the repo's skills/<id>/
   - plugins/factory-runtime/**
 It NEVER copies opencode.json, MCP/auth configuration, service.json, model

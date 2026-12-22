@@ -1,0 +1,266 @@
+{
+  "schema": 1,
+  "generated_from": [
+    "config/generated/agent-routing.json",
+    "config/source/skills.inventory.json",
+    "config/generated/opencode.template.json",
+    "config/source/skills.motion.json",
+    "config/source/skills.frontend-design.json",
+    "config/source/skills.interface-design.json",
+    "config/source/skills.jakub-ui.json",
+    "config/source/dependencies.json",
+    "config/source/versions.json"
+  ],
+  "configuration_version": "V22",
+  "agents": {
+    "total": 33,
+    "primary": [
+      "factory-director"
+    ],
+    "specialists": [
+      "accessibility-reviewer",
+      "ai-workflow-engineer",
+      "api-contract-reviewer",
+      "backend-engineer",
+      "bug-reproducer",
+      "client-delivery-reviewer",
+      "code-reviewer",
+      "data-engineer",
+      "dependency-reviewer",
+      "design-reviewer",
+      "documentation-engineer",
+      "evaluation-engineer",
+      "factory-maintainer",
+      "frontend-engineer",
+      "integration-engineer",
+      "migration-reviewer",
+      "mobile-desktop-engineer",
+      "observability-engineer",
+      "performance-engineer",
+      "platform-engineer",
+      "policy-auditor",
+      "privacy-reviewer",
+      "qa-verifier",
+      "release-reviewer",
+      "reliability-reviewer",
+      "requirements-analyst",
+      "research-triager",
+      "routing-evaluator",
+      "security-reviewer",
+      "solution-architect",
+      "test-engineer",
+      "ui-state-engineer"
+    ],
+    "subagent_delegation_denied": [
+      "accessibility-reviewer",
+      "ai-workflow-engineer",
+      "api-contract-reviewer",
+      "backend-engineer",
+      "bug-reproducer",
+      "client-delivery-reviewer",
+      "code-reviewer",
+      "data-engineer",
+      "dependency-reviewer",
+      "design-reviewer",
+      "documentation-engineer",
+      "evaluation-engineer",
+      "factory-maintainer",
+      "frontend-engineer",
+      "integration-engineer",
+      "migration-reviewer",
+      "mobile-desktop-engineer",
+      "observability-engineer",
+      "performance-engineer",
+      "platform-engineer",
+      "policy-auditor",
+      "privacy-reviewer",
+      "qa-verifier",
+      "release-reviewer",
+      "reliability-reviewer",
+      "requirements-analyst",
+      "research-triager",
+      "routing-evaluator",
+      "security-reviewer",
+      "solution-architect",
+      "test-engineer",
+      "ui-state-engineer"
+    ]
+  },
+  "skills": {
+    "reference_inventory_total": 92,
+    "ownership_totals": {
+      "CORE_V19": 8,
+      "CORE_V21": 2,
+      "FETCHED_THIRD_PARTY": 29,
+      "USER_INHERITED": 53
+    },
+    "bundled": [
+      "database-engineering",
+      "database-migration-safety",
+      "factory-delegation",
+      "feature-map-statechart",
+      "git-worktree-isolation",
+      "product-specification",
+      "project-verification",
+      "recall",
+      "reliability-engineering",
+      "system-design"
+    ],
+    "manifest": "config/source/skills.inventory.json",
+    "redistribution_rule": "Only CORE_V19 and CORE_V21 entries are redistributed. FETCHED_THIRD_PARTY and USER_INHERITED entries are not copied until provenance and license are recorded."
+  },
+  "mcp": {
+    "desired_count": 7,
+    "servers": {
+      "codegraph": {
+        "transport": "local",
+        "endpoint": "codegraph serve --mcp",
+        "auth_env": []
+      },
+      "context7": {
+        "transport": "remote",
+        "endpoint": "https://mcp.context7.com/mcp",
+        "auth_env": [
+          "CONTEXT7_API_KEY"
+        ]
+      },
+      "firecrawl": {
+        "transport": "remote",
+        "endpoint": "https://mcp.firecrawl.dev/v2/mcp",
+        "auth_env": [
+          "Authorization"
+        ]
+      },
+      "github": {
+        "transport": "remote",
+        "endpoint": "https://api.githubcopilot.com/mcp/",
+        "auth_env": [
+          "Authorization"
+        ]
+      },
+      "markitdown": {
+        "transport": "local",
+        "endpoint": "uvx markitdown-mcp",
+        "auth_env": []
+      },
+      "playwright": {
+        "transport": "local",
+        "endpoint": "npx -y @playwright/mcp@0.0.87 --browser chrome --isolated --headless",
+        "auth_env": []
+      },
+      "supermemory": {
+        "transport": "remote",
+        "endpoint": "https://mcp.supermemory.ai/mcp",
+        "auth_env": []
+      }
+    }
+  },
+  "browser": {
+    "native": "opencode-browse (OpenCode-native browser tool, not an MCP)",
+    "verification": "Playwright MCP",
+    "agent_grants": []
+  },
+  "plugins": [
+    {
+      "id": "factory-runtime",
+      "source": "repo:.opencode/plugins/factory-runtime",
+      "required": true
+    },
+    {
+      "id": "opencode-supermemory",
+      "source": "npm",
+      "required": false,
+      "observed_version": "2.3.0"
+    }
+  ],
+  "profiles": {
+    "CORE": {
+      "agents": "all 33 approved V22 agents",
+      "skills": [
+        "database-engineering",
+        "database-migration-safety",
+        "factory-delegation",
+        "feature-map-statechart",
+        "git-worktree-isolation",
+        "product-specification",
+        "project-verification",
+        "recall",
+        "reliability-engineering",
+        "system-design"
+      ],
+      "mcp_servers": [
+        "codegraph",
+        "context7",
+        "firecrawl",
+        "github",
+        "markitdown",
+        "playwright",
+        "supermemory"
+      ],
+      "plugins": [
+        "factory-runtime",
+        "opencode-supermemory"
+      ],
+      "routing": "config/generated/agent-routing.json"
+    },
+    "FULL": {
+      "extends": "CORE",
+      "additional_skills": [
+        "animate",
+        "gestures",
+        "animation-performance",
+        "improve-animations",
+        "review-animations",
+        "interrupt-ui",
+        "emil-design-eng",
+        "fix-layout-shift",
+        "choreograph",
+        "apple-design",
+        "break-ui",
+        "find-animation-opportunities",
+        "remove-animations",
+        "learn-taste",
+        "mobile-native",
+        "ui-research",
+        "animation-vocabulary",
+        "frontend-design",
+        "interface-design",
+        "better-accessibility",
+        "better-colors",
+        "better-interface",
+        "better-layout",
+        "better-motion",
+        "better-typography",
+        "better-ui",
+        "build-design",
+        "interface-review",
+        "viewport-audit"
+      ],
+      "additional_skills_source": "config/source/skills.motion.json (https://github.com/emilkowalski/skills @ 82d613b20ae1ef6e8c1951232d8f8edabf784f95, MIT); config/source/skills.frontend-design.json (https://github.com/anthropics/skills @ c82f95bc9d46711013adb11f692bcd915f559ce0, Apache-2.0); config/source/skills.interface-design.json (https://github.com/Dammyjay93/interface-design @ 2f9be3206855bcb2d1d0af262c8bae25cba6658d, MIT); config/source/skills.jakub-ui.json (https://github.com/jakubkrehel/skills @ 2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a, MIT)",
+      "additional_permissions": "motion/design skill grants already present in the agent files",
+      "installed_by": "scripts/bootstrap.ps1 -Profile FULL (runs scripts/fetch-skills.py)",
+      "excluded": {
+        "user_inherited_skills": 53,
+        "reason": "no verified source/license; personal global library, not redistributed"
+      }
+    }
+  },
+  "installer": {
+    "entrypoint": "install.cmd",
+    "bootstrap": "scripts/bootstrap.ps1",
+    "payload": "scripts/install.py",
+    "merge": "scripts/merge-template.py",
+    "rollback": "scripts/rollback.py",
+    "doctor": "scripts/doctor.py",
+    "dependencies": {
+      "git": "https://git-scm.com",
+      "python": ">=3.10 (https://python.org)",
+      "node": ">=18 (https://nodejs.org)"
+    }
+  },
+  "evidence": {
+    "source_registry": "docs/reference/component-sources.md",
+    "routing": "config/generated/agent-routing.json",
+    "session_records": "evidence/SESSION_LOG.md"
+  }
+}

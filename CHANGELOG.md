@@ -1,5 +1,89 @@
 # Changelog - OpenCode Software Factory
 
+## V22 (2026-12-22) - 33-role roster, policy single source of truth, version SSOT
+
+Configuration release. Installer **1.1.0**; release artifact
+**`opencode-software-factory-V22-1.1.0`**. The installer contract is retained.
+
+### Changed
+
+- **Roster consolidated 36 -> 33** (1 primary `factory-director` + 32 subagents). Six merges:
+  `domain-analyst` -> `requirements-analyst`; `prompt-engineer` -> `ai-workflow-engineer`;
+  `benchmark-engineer` + `model-evaluator` -> `evaluation-engineer`; `skill-maintainer` ->
+  `factory-maintainer`; `run-analyst` -> `research-triager`; `design-researcher` ->
+  `design-reviewer`. Three new roles: `client-delivery-reviewer`, `privacy-reviewer`,
+  `mobile-desktop-engineer`. Each merge keeps the absorbed role's skills and acceptance gates
+  ([V22 roster](docs/architecture/v22-roster.md)).
+- **Policy is the sole rule source** under `config/policy/{global,agents,paths,shell}.json`,
+  schema-validated by `config/schema/*.schema.json` and loaded at runtime only by
+  `scripts/factory_policy.py`.
+- **Config layout migrated** to `config/source/` (authored inputs), `config/generated/` (derived
+  outputs), `config/policy/` (authored policy) and `config/schema/` (JSON Schemas).
+  `dependencies.json` moved under `config/source/`. Scripts resolve paths through
+  `scripts/config_paths.py`; no compatibility shim is kept.
+- **Version single source of truth:** `config/source/versions.json` (schema 2); `VERSION` mirrors
+  the installer version; the artifact name is composed and validated by
+  `scripts/version_info.py`.
+- **Profiles select skills only:** one 33-agent roster is always installed; CORE/FULL no longer
+  change the roster.
+
+### Added
+
+- **Shell guard and static write denies:** `config/policy/shell.json` classifies commands
+  `read_only` (allow), `mutating` (ask) and `destructive_or_network` (deny), with the Director's
+  `git push` as the only ask exception. `scripts/factory_shell_check.py` and the
+  `factory-shell-guard` plugin provide the runtime veto and post-execution audit; read-only
+  agents get static denies for redirects and write verbs.
+- **Policy scenario corpus** (`tests/policy-scenarios.json`, **130 rows**) shared by the
+  generator and the probe; `tests/policy_corpus_check.py`.
+- **Mutation gate** (`tests/gate_mutation.py`): each factory gate is shown able to fail on a
+  mutated input.
+- `config/validate_policy.py`: stdlib-only policy validation for environments without
+  `jsonschema`.
+- `docs/history/README.md` history index, and a finalized
+  `docs/getting-started/migration-v21-v22.md`.
+
+### Incident: the shell guard was shipped without its CLI
+
+- The **first live install** shipped the `factory-shell-guard` plugin without the
+  `scripts/factory_shell_check.py` CLI it calls, so **every shell call in that profile was
+  vetoed**.
+- The owner **disabled the plugin** to unblock the profile.
+- The repository fix makes a **missing CLI inert and logged**, while genuine runtime errors
+  stay **fail-closed**, and scopes enforcement to factory projects.
+- The fixed plugin was reinstalled with **merge semantics**; `doctor` and
+  `validate --agents-live` passed on the reinstalled profile.
+- **Live state:** the guard is **enforcing in this repository** and **inert in the live
+  profile**. No stronger claim is made here.
+- Backup taken before the repair: `C:\Users\Pratik\opencode-backups\20261222-135745`.
+
+### Verification
+
+- `python scripts/validate.py` - **ALL CHECKS PASSED** (33-agent catalog, one primary,
+  effective-policy probes, ownership disjointness, 10 CORE skills, required docs present).
+- `python scripts/verify.py` - **15/15 gates passed, captured twice** in
+  `evidence/v22/platform/verify-v22.json` and `verify-v22-check.json`: every gate has
+  `exit_code: 0` and `status: passed`, and the portable toolkit gate measured **117.4 s** and
+  **116.9 s**. The 15 gates are validate, generate-agents, roster, permissions, dispatch,
+  improvement, portable toolkit, fetch-skills, CLI path gate, plugin containment, project
+  verifier, release artifact, manifest, routing and docs-claims.
+- An earlier standalone measurement of the portable toolkit gate was **918.2 s** under heavier
+  load. That figure is load-dependent and is not the captured result above. The comment at
+  `scripts/verify.py:37` still repeats it; correcting that comment is `factory-maintainer`'s item.
+
+### Accepted risks and unverified items
+
+- **Plain single `>` redirect** is not statically denied for read-only agents and is
+  wrapper-only. With the shell guard currently **inert in the live profile**, it is
+  **human-supervised** there.
+- A **live denied tool call in a model session** is **BLOCKED / unverified**.
+- The **60/40 verification-spend split is UNMEASURABLE**: runtime events lack agent, token and
+  cost fields.
+- The **npm shim**, **clean-machine discovery** and **browser/MCP auth** are not tested.
+- **Windows case-normalization residual:** the runtime permission match is case-sensitive while
+  ownership normalization is case-insensitive on Windows; the Director passes canonical paths.
+- V22 **doctor / `validate --agents-live` captures** are being added under `evidence/`.
+
 ## V21 (2026-12-21) - 36-agent catalog, enforced ownership, honest verification
 
 Configuration release. The installer contract is retained; the roster is expanded from
@@ -76,6 +160,16 @@ V20 baseline and fixed.
 - Documentation: `docs/architecture/agent-catalog.md`,
   `dispatch-and-ownership.md`, `self-improvement.md`, and updated migration and
   recovery instructions.
+
+### Changed
+
+- **Environment template exception.** `*.env.example`, `*.env.sample` and
+  `*.env.template` are now readable (`read` allow) by all 36 agents, and editable
+  profiles may `edit` them only after an interactive ask. Real secret-bearing files
+  (`.env`, `.env.local`, `.env.production` and other `*.env.*`) keep `read` ask /
+  `edit` deny. The template rules follow the `*.env.*` rules (last-match-wins) and
+  live in the agent rules and `config/opencode.template.json`; the human-managed
+  `.opencode/opencode.jsonc` is unchanged.
 
 ### Verification (actual)
 

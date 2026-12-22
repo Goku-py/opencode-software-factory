@@ -1,4 +1,6 @@
-# Updating and Customizing
+# Updating and customizing
+
+Configuration **V22** (installer **1.1.0**).
 
 ## Refresh an installed environment
 
@@ -22,13 +24,21 @@ secrets. Review the result with `git diff -- .opencode` before committing.
 
 ## Customize
 
-Edit `.opencode/agents`, `.opencode/skills` or `.opencode/plugins`, then reinstall with
-`.\install.cmd -Live` (or update with `.\update.cmd -Live`).
+Change authored sources, then regenerate and reinstall:
+
+- roster or role contract: edit `config/source/agent-catalog.json`, then
+  `python scripts/generate-agents.py`;
+- policy: edit `config/policy/*.json` and validate with `python config/validate_policy.py`;
+- skills: edit `.opencode/skills/` or the inventory;
+- plugins: edit `.opencode/plugins/`.
+
+Then reinstall with `.\install.cmd -Live` (or update with `.\update.cmd -Live`). Do not hand-edit
+generated files under `.opencode/agents/` or `config/generated/`.
 
 For JSONC-only config merging:
 
 ```powershell
-python scripts/merge-template.py --target <dir> --template config/opencode.template.json --jsonc
+python scripts/merge-template.py --target <dir> --template config/generated/opencode.template.json --jsonc
 ```
 
 Line comments are not preserved by that merge.
@@ -51,6 +61,7 @@ Backups may contain credentials - keep them outside source control.
 ```powershell
 .\doctor.cmd
 python scripts/validate.py --agents-live
+python scripts/verify.py
 ```
 
 See [troubleshooting](troubleshooting.md) if a component is reported missing.

@@ -20,6 +20,15 @@ permissions:
   - action: "read"
     resource: "*.env.*"
     effect: ask
+  - action: "read"
+    resource: "*.env.example"
+    effect: allow
+  - action: "read"
+    resource: "*.env.sample"
+    effect: allow
+  - action: "read"
+    resource: "*.env.template"
+    effect: allow
   - action: "subagent"
     resource: "*"
     effect: deny
@@ -34,6 +43,9 @@ permissions:
     effect: allow
   - action: "skill"
     resource: "test-audit"
+    effect: allow
+  - action: "skill"
+    resource: "break-ui"
     effect: allow
   - action: "context7_resolve-library-id"
     resource: "*"
@@ -158,6 +170,15 @@ permissions:
   - action: "edit"
     resource: "*..*"
     effect: deny
+  - action: "edit"
+    resource: "*.env.example"
+    effect: ask
+  - action: "edit"
+    resource: "*.env.sample"
+    effect: ask
+  - action: "edit"
+    resource: "*.env.template"
+    effect: ask
 ---
 # Test Engineer
 
@@ -186,7 +207,7 @@ Tests detect the defect and pass after correction.
 ## Access and skills
 
 Access: Edit assigned test files. Shell asks.
-Skills are lazy: load only what the current task needs: `reliability-engineering`, `tdd`, `test-audit`.
+Skills are lazy: load only what the current task needs: `reliability-engineering`, `tdd`, `test-audit`, `break-ui`.
 
 ## Handoff
 

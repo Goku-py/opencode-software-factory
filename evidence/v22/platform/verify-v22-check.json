@@ -1,0 +1,117 @@
+{
+  "gates": [
+    {
+      "label": "validate (33-role roster, effective permissions, discovery, hygiene)",
+      "command": "C:\\Users\\Pratik\\AppData\\Local\\Programs\\Python\\Python314\\python.exe scripts/validate.py",
+      "exit_code": 0,
+      "status": "passed",
+      "duration_s": 0.4
+    },
+    {
+      "label": "generate-agents (catalog matches committed agent files)",
+      "command": "C:\\Users\\Pratik\\AppData\\Local\\Programs\\Python\\Python314\\python.exe scripts/generate-agents.py --check",
+      "exit_code": 0,
+      "status": "passed",
+      "duration_s": 0.1
+    },
+    {
+      "label": "roster (33 roles, one primary, 32 subagents, V21 -> V22 mapping, disjoint ownership)",
+      "command": "C:\\Users\\Pratik\\AppData\\Local\\Programs\\Python\\Python314\\python.exe tests/roster_regression.py",
+      "exit_code": 0,
+      "status": "passed",
+      "duration_s": 0.2
+    },
+    {
+      "label": "permissions (last-match-wins, Director read-only, ownership, path equivalence)",
+      "command": "C:\\Users\\Pratik\\AppData\\Local\\Programs\\Python\\Python314\\python.exe tests/permission_regression.py",
+      "exit_code": 0,
+      "status": "passed",
+      "duration_s": 0.4
+    },
+    {
+      "label": "dispatch (dependencies, concurrency caps, retries, evidence gate)",
+      "command": "C:\\Users\\Pratik\\AppData\\Local\\Programs\\Python\\Python314\\python.exe tests/dispatch_regression.py",
+      "exit_code": 0,
+      "status": "passed",
+      "duration_s": 0.1
+    },
+    {
+      "label": "improvement (evidence, review, rollback, no self-granted power)",
+      "command": "C:\\Users\\Pratik\\AppData\\Local\\Programs\\Python\\Python314\\python.exe tests/improvement_regression.py",
+      "exit_code": 0,
+      "status": "passed",
+      "duration_s": 0.1
+    },
+    {
+      "label": "portable toolkit (installer/merge/backup/restore/rollback regressions)",
+      "command": "C:\\Users\\Pratik\\AppData\\Local\\Programs\\Python\\Python314\\python.exe tests/portable_toolkit_regression.py",
+      "exit_code": 0,
+      "status": "passed",
+      "duration_s": 116.9
+    },
+    {
+      "label": "fetch-skills (pinned checkout, hash verify, idempotence, tamper)",
+      "command": "C:\\Users\\Pratik\\AppData\\Local\\Programs\\Python\\Python314\\python.exe tests/fetch_skills_regression.py",
+      "exit_code": 0,
+      "status": "passed",
+      "duration_s": 2.6
+    },
+    {
+      "label": "CLI path gate (isolated path form + rejecting mutation)",
+      "command": "C:\\Users\\Pratik\\AppData\\Local\\Programs\\Python\\Python314\\python.exe tests/cli_path_gate_test.py",
+      "exit_code": 0,
+      "status": "passed",
+      "duration_s": 8.2
+    },
+    {
+      "label": "plugin log containment",
+      "command": "node tests/plugin_log_containment_test.mjs",
+      "exit_code": 0,
+      "status": "passed",
+      "duration_s": 0.1
+    },
+    {
+      "label": "project verifier (structured statuses, timeouts, redaction)",
+      "command": "C:\\Users\\Pratik\\AppData\\Local\\Programs\\Python\\Python314\\python.exe tests/verify_project_regression.py",
+      "exit_code": 0,
+      "status": "passed",
+      "duration_s": 10.9
+    },
+    {
+      "label": "release artifact (extract + shipped validator)",
+      "command": "C:\\Users\\Pratik\\AppData\\Local\\Programs\\Python\\Python314\\python.exe tests/release_artifact_check.py",
+      "exit_code": 0,
+      "status": "passed",
+      "duration_s": 0.4
+    },
+    {
+      "label": "manifest (exported component manifest matches sources)",
+      "command": "C:\\Users\\Pratik\\AppData\\Local\\Programs\\Python\\Python314\\python.exe scripts/export-manifest.py --check",
+      "exit_code": 0,
+      "status": "passed",
+      "duration_s": 0.0
+    },
+    {
+      "label": "routing (exported routing matches agent files)",
+      "command": "C:\\Users\\Pratik\\AppData\\Local\\Programs\\Python\\Python314\\python.exe scripts/export-routing.py --check",
+      "exit_code": 0,
+      "status": "passed",
+      "duration_s": 0.0
+    },
+    {
+      "label": "docs claims (README/CHANGELOG/active docs match config)",
+      "command": "C:\\Users\\Pratik\\AppData\\Local\\Programs\\Python\\Python314\\python.exe scripts/check_docs_claims.py",
+      "exit_code": 0,
+      "status": "passed",
+      "duration_s": 0.2
+    }
+  ],
+  "summary": {
+    "total": 15,
+    "passed": 15,
+    "failed": 0,
+    "blocked": 0,
+    "timeout": 0,
+    "gates_passed": "15/15"
+  }
+}

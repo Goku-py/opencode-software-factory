@@ -1,0 +1,77 @@
+{
+  "configuration": "V22",
+  "migrated_from": "fixtures/v21/plans/extended-authorization-migration.json",
+  "mode": "extended",
+  "tasks": [
+    {
+      "task_id": "E-1",
+      "owner": "solution-architect",
+      "goal": "Define compatibility window, rollout and rollback for the authorization migration",
+      "write_paths": [],
+      "depends_on": [],
+      "acceptance": ["Contract and rollback limits recorded"],
+      "risk": "high",
+      "max_attempts": 2
+    },
+    {
+      "task_id": "E-2",
+      "owner": "data-engineer",
+      "goal": "Prepare and test the schema migration on disposable data",
+      "write_paths": ["migrations"],
+      "depends_on": ["E-1"],
+      "acceptance": ["Integrity and recovery evidence on disposable data", "No production run"],
+      "risk": "high",
+      "max_attempts": 2
+    },
+    {
+      "task_id": "E-3",
+      "owner": "backend-engineer",
+      "goal": "Implement authorization changes against the agreed contract",
+      "write_paths": ["backend"],
+      "depends_on": ["E-1"],
+      "acceptance": ["Valid request succeeds", "Unauthenticated and cross-user requests fail"],
+      "risk": "high",
+      "max_attempts": 2
+    },
+    {
+      "task_id": "E-4",
+      "owner": "security-reviewer",
+      "goal": "Inspect authorization and secret handling and request negative tests",
+      "write_paths": [],
+      "depends_on": ["E-3"],
+      "acceptance": ["Findings have severity, location and evidence"],
+      "risk": "high",
+      "max_attempts": 2
+    },
+    {
+      "task_id": "E-5",
+      "owner": "migration-reviewer",
+      "goal": "Review data compatibility, locking, rollback and recovery",
+      "write_paths": [],
+      "depends_on": ["E-2"],
+      "acceptance": ["Risks and recovery gaps explicit"],
+      "risk": "high",
+      "max_attempts": 2
+    },
+    {
+      "task_id": "E-6",
+      "owner": "qa-verifier",
+      "goal": "Run integrated authorization, migration and recovery checks",
+      "write_paths": [],
+      "depends_on": ["E-4", "E-5"],
+      "acceptance": ["Negative authorization cases pass", "Recovery evidence reproduced"],
+      "risk": "high",
+      "max_attempts": 2
+    },
+    {
+      "task_id": "E-7",
+      "owner": "release-reviewer",
+      "goal": "Assess release readiness and rollback evidence",
+      "write_paths": [],
+      "depends_on": ["E-6"],
+      "acceptance": ["Ready for human approval or blocked with reasons"],
+      "risk": "high",
+      "max_attempts": 2
+    }
+  ]
+}
