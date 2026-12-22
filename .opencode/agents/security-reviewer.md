@@ -63,17 +63,206 @@ permissions:
     resource: "*"
     effect: ask
   - action: "shell"
-    resource: "git push*"
-    effect: deny
+    resource: "git *"
+    effect: allow
   - action: "shell"
-    resource: "git -C * push*"
-    effect: deny
+    resource: "git rm *"
+    effect: ask
   - action: "shell"
-    resource: "git -c * push*"
-    effect: deny
+    resource: "git * rm *"
+    effect: ask
   - action: "shell"
-    resource: "git --* push*"
-    effect: deny
+    resource: "git mv *"
+    effect: ask
+  - action: "shell"
+    resource: "git * mv *"
+    effect: ask
+  - action: "shell"
+    resource: "git clean *"
+    effect: ask
+  - action: "shell"
+    resource: "git clean*"
+    effect: ask
+  - action: "shell"
+    resource: "git * clean*"
+    effect: ask
+  - action: "shell"
+    resource: "git branch -D *"
+    effect: ask
+  - action: "shell"
+    resource: "git branch -d*"
+    effect: ask
+  - action: "shell"
+    resource: "git branch -D*"
+    effect: ask
+  - action: "shell"
+    resource: "git branch --delete*"
+    effect: ask
+  - action: "shell"
+    resource: "git * branch -D*"
+    effect: ask
+  - action: "shell"
+    resource: "git * branch --delete*"
+    effect: ask
+  - action: "shell"
+    resource: "git tag -d *"
+    effect: ask
+  - action: "shell"
+    resource: "git tag -d*"
+    effect: ask
+  - action: "shell"
+    resource: "git tag --delete*"
+    effect: ask
+  - action: "shell"
+    resource: "git * tag -d*"
+    effect: ask
+  - action: "shell"
+    resource: "git reset --hard*"
+    effect: ask
+  - action: "shell"
+    resource: "git reset --merge*"
+    effect: ask
+  - action: "shell"
+    resource: "git reset --keep*"
+    effect: ask
+  - action: "shell"
+    resource: "git * reset --hard*"
+    effect: ask
+  - action: "shell"
+    resource: "git * reset --merge*"
+    effect: ask
+  - action: "shell"
+    resource: "git * reset --keep*"
+    effect: ask
+  - action: "shell"
+    resource: "git checkout -- *"
+    effect: ask
+  - action: "shell"
+    resource: "git checkout .*"
+    effect: ask
+  - action: "shell"
+    resource: "git checkout -f*"
+    effect: ask
+  - action: "shell"
+    resource: "git * checkout -- *"
+    effect: ask
+  - action: "shell"
+    resource: "git switch -f*"
+    effect: ask
+  - action: "shell"
+    resource: "git switch --discard-changes*"
+    effect: ask
+  - action: "shell"
+    resource: "git restore *"
+    effect: ask
+  - action: "shell"
+    resource: "git * restore *"
+    effect: ask
+  - action: "shell"
+    resource: "git stash drop*"
+    effect: ask
+  - action: "shell"
+    resource: "git stash clear*"
+    effect: ask
+  - action: "shell"
+    resource: "git stash pop*"
+    effect: ask
+  - action: "shell"
+    resource: "git worktree remove*"
+    effect: ask
+  - action: "shell"
+    resource: "git update-ref -d*"
+    effect: ask
+  - action: "shell"
+    resource: "git reflog expire*"
+    effect: ask
+  - action: "shell"
+    resource: "git reflog delete*"
+    effect: ask
+  - action: "shell"
+    resource: "git gc --prune*"
+    effect: ask
+  - action: "shell"
+    resource: "git prune*"
+    effect: ask
+  - action: "shell"
+    resource: "git filter-branch*"
+    effect: ask
+  - action: "shell"
+    resource: "git filter-repo*"
+    effect: ask
+  - action: "shell"
+    resource: "git notes remove*"
+    effect: ask
+  - action: "shell"
+    resource: "git replace -d*"
+    effect: ask
+  - action: "shell"
+    resource: "git fast-import*"
+    effect: ask
+  - action: "shell"
+    resource: "git submodule deinit*"
+    effect: ask
+  - action: "shell"
+    resource: "git am --abort*"
+    effect: ask
+  - action: "shell"
+    resource: "git rebase --abort*"
+    effect: ask
+  - action: "shell"
+    resource: "git merge --abort*"
+    effect: ask
+  - action: "shell"
+    resource: "git cherry-pick --abort*"
+    effect: ask
+  - action: "shell"
+    resource: "git push *--force*"
+    effect: ask
+  - action: "shell"
+    resource: "git push *-f*"
+    effect: ask
+  - action: "shell"
+    resource: "git push *--mirror*"
+    effect: ask
+  - action: "shell"
+    resource: "git push *--delete*"
+    effect: ask
+  - action: "shell"
+    resource: "git push *--all*"
+    effect: ask
+  - action: "shell"
+    resource: "git push *--prune*"
+    effect: ask
+  - action: "shell"
+    resource: "git push * +*"
+    effect: ask
+  - action: "shell"
+    resource: "git push * :*"
+    effect: ask
+  - action: "shell"
+    resource: "git * push *--force*"
+    effect: ask
+  - action: "shell"
+    resource: "git * push *-f*"
+    effect: ask
+  - action: "shell"
+    resource: "git * push *--mirror*"
+    effect: ask
+  - action: "shell"
+    resource: "git * push *--delete*"
+    effect: ask
+  - action: "shell"
+    resource: "git * push *--all*"
+    effect: ask
+  - action: "shell"
+    resource: "git * push *--prune*"
+    effect: ask
+  - action: "shell"
+    resource: "git * push * +*"
+    effect: ask
+  - action: "shell"
+    resource: "git * push * :*"
+    effect: ask
   - action: "shell"
     resource: "*deploy*"
     effect: ask

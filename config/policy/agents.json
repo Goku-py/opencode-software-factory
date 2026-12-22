@@ -124,12 +124,6 @@
       "effect": "deny",
       "reason": "This role gets no shell, except a listed exception."
     },
-    "git_push": {
-      "action": "shell",
-      "resource": "git push forms",
-      "effect": "deny",
-      "reason": "Publishing is not a specialist action."
-    },
     "execute_all": {
       "action": "execute",
       "resource": "*",
@@ -138,136 +132,285 @@
     }
   },
   "shell_modes": {
-    "ask_with_push_deny": {
+    "ask_with_git_allow": {
       "mode": "ask_per_command",
       "classes": {
         "read_only": "ask",
         "mutating": "ask",
         "destructive_or_network": "ask"
       },
-      "exceptions": [
-        {
-          "pattern": "git push*",
-          "effect": "deny"
-        },
-        {
-          "pattern": "git -C * push*",
-          "effect": "deny"
-        },
-        {
-          "pattern": "git -c * push*",
-          "effect": "deny"
-        },
-        {
-          "pattern": "git --* push*",
-          "effect": "deny"
-        }
-      ],
-      "reassert_ask": [
-        "*deploy*",
-        "* deploy*",
-        "deploy*",
-        "terraform apply*",
-        "kubectl apply*",
-        "docker push*",
-        "npm publish*",
-        "vercel --prod*",
-        "Remove-Item *",
-        "rm *",
-        "rmdir *",
-        "del *",
-        "erase *",
-        "git rm *",
-        "git clean *",
-        "git branch -D *",
-        "*Remove-Item *",
-        "* rm *"
-      ],
-      "reason": "Broad shell ask; publishing is denied after it, then these commands are re-asserted as ask in the baseline order."
-    },
-    "ask_with_push_ask": {
-      "mode": "ask_per_command",
-      "classes": {
-        "read_only": "ask",
-        "mutating": "ask",
-        "destructive_or_network": "ask"
+      "git": {
+        "default": "allow",
+        "ask_on_destructive": true
       },
       "exceptions": [
         {
-          "pattern": "git push*",
+          "pattern": "git *",
+          "effect": "allow"
+        },
+        {
+          "pattern": "git rm *",
           "effect": "ask"
         },
         {
-          "pattern": "git push --force*",
-          "effect": "deny"
+          "pattern": "git * rm *",
+          "effect": "ask"
         },
         {
-          "pattern": "git push * --force*",
-          "effect": "deny"
+          "pattern": "git mv *",
+          "effect": "ask"
         },
         {
-          "pattern": "git push -f*",
-          "effect": "deny"
+          "pattern": "git * mv *",
+          "effect": "ask"
         },
         {
-          "pattern": "git push * -f*",
-          "effect": "deny"
+          "pattern": "git clean *",
+          "effect": "ask"
         },
         {
-          "pattern": "git push --mirror*",
-          "effect": "deny"
+          "pattern": "git clean*",
+          "effect": "ask"
         },
         {
-          "pattern": "git push * --mirror*",
-          "effect": "deny"
+          "pattern": "git * clean*",
+          "effect": "ask"
         },
         {
-          "pattern": "git push --delete*",
-          "effect": "deny"
+          "pattern": "git branch -D *",
+          "effect": "ask"
         },
         {
-          "pattern": "git push * --delete*",
-          "effect": "deny"
+          "pattern": "git branch -d*",
+          "effect": "ask"
         },
         {
-          "pattern": "git push --all*",
-          "effect": "deny"
+          "pattern": "git branch -D*",
+          "effect": "ask"
         },
         {
-          "pattern": "git push * --all*",
-          "effect": "deny"
+          "pattern": "git branch --delete*",
+          "effect": "ask"
         },
         {
-          "pattern": "git push --prune*",
-          "effect": "deny"
+          "pattern": "git * branch -D*",
+          "effect": "ask"
         },
         {
-          "pattern": "git push * --prune*",
-          "effect": "deny"
+          "pattern": "git * branch --delete*",
+          "effect": "ask"
         },
         {
-          "pattern": "git push +*",
-          "effect": "deny"
+          "pattern": "git tag -d *",
+          "effect": "ask"
+        },
+        {
+          "pattern": "git tag -d*",
+          "effect": "ask"
+        },
+        {
+          "pattern": "git tag --delete*",
+          "effect": "ask"
+        },
+        {
+          "pattern": "git * tag -d*",
+          "effect": "ask"
+        },
+        {
+          "pattern": "git reset --hard*",
+          "effect": "ask"
+        },
+        {
+          "pattern": "git reset --merge*",
+          "effect": "ask"
+        },
+        {
+          "pattern": "git reset --keep*",
+          "effect": "ask"
+        },
+        {
+          "pattern": "git * reset --hard*",
+          "effect": "ask"
+        },
+        {
+          "pattern": "git * reset --merge*",
+          "effect": "ask"
+        },
+        {
+          "pattern": "git * reset --keep*",
+          "effect": "ask"
+        },
+        {
+          "pattern": "git checkout -- *",
+          "effect": "ask"
+        },
+        {
+          "pattern": "git checkout .*",
+          "effect": "ask"
+        },
+        {
+          "pattern": "git checkout -f*",
+          "effect": "ask"
+        },
+        {
+          "pattern": "git * checkout -- *",
+          "effect": "ask"
+        },
+        {
+          "pattern": "git switch -f*",
+          "effect": "ask"
+        },
+        {
+          "pattern": "git switch --discard-changes*",
+          "effect": "ask"
+        },
+        {
+          "pattern": "git restore *",
+          "effect": "ask"
+        },
+        {
+          "pattern": "git * restore *",
+          "effect": "ask"
+        },
+        {
+          "pattern": "git stash drop*",
+          "effect": "ask"
+        },
+        {
+          "pattern": "git stash clear*",
+          "effect": "ask"
+        },
+        {
+          "pattern": "git stash pop*",
+          "effect": "ask"
+        },
+        {
+          "pattern": "git worktree remove*",
+          "effect": "ask"
+        },
+        {
+          "pattern": "git update-ref -d*",
+          "effect": "ask"
+        },
+        {
+          "pattern": "git reflog expire*",
+          "effect": "ask"
+        },
+        {
+          "pattern": "git reflog delete*",
+          "effect": "ask"
+        },
+        {
+          "pattern": "git gc --prune*",
+          "effect": "ask"
+        },
+        {
+          "pattern": "git prune*",
+          "effect": "ask"
+        },
+        {
+          "pattern": "git filter-branch*",
+          "effect": "ask"
+        },
+        {
+          "pattern": "git filter-repo*",
+          "effect": "ask"
+        },
+        {
+          "pattern": "git notes remove*",
+          "effect": "ask"
+        },
+        {
+          "pattern": "git replace -d*",
+          "effect": "ask"
+        },
+        {
+          "pattern": "git fast-import*",
+          "effect": "ask"
+        },
+        {
+          "pattern": "git submodule deinit*",
+          "effect": "ask"
+        },
+        {
+          "pattern": "git am --abort*",
+          "effect": "ask"
+        },
+        {
+          "pattern": "git rebase --abort*",
+          "effect": "ask"
+        },
+        {
+          "pattern": "git merge --abort*",
+          "effect": "ask"
+        },
+        {
+          "pattern": "git cherry-pick --abort*",
+          "effect": "ask"
+        },
+        {
+          "pattern": "git push *--force*",
+          "effect": "ask"
+        },
+        {
+          "pattern": "git push *-f*",
+          "effect": "ask"
+        },
+        {
+          "pattern": "git push *--mirror*",
+          "effect": "ask"
+        },
+        {
+          "pattern": "git push *--delete*",
+          "effect": "ask"
+        },
+        {
+          "pattern": "git push *--all*",
+          "effect": "ask"
+        },
+        {
+          "pattern": "git push *--prune*",
+          "effect": "ask"
         },
         {
           "pattern": "git push * +*",
-          "effect": "deny"
+          "effect": "ask"
         },
         {
           "pattern": "git push * :*",
-          "effect": "deny"
+          "effect": "ask"
         },
         {
-          "pattern": "git -C * push*",
-          "effect": "deny"
+          "pattern": "git * push *--force*",
+          "effect": "ask"
         },
         {
-          "pattern": "git -c * push*",
-          "effect": "deny"
+          "pattern": "git * push *-f*",
+          "effect": "ask"
         },
         {
-          "pattern": "git --* push*",
-          "effect": "deny"
+          "pattern": "git * push *--mirror*",
+          "effect": "ask"
+        },
+        {
+          "pattern": "git * push *--delete*",
+          "effect": "ask"
+        },
+        {
+          "pattern": "git * push *--all*",
+          "effect": "ask"
+        },
+        {
+          "pattern": "git * push *--prune*",
+          "effect": "ask"
+        },
+        {
+          "pattern": "git * push * +*",
+          "effect": "ask"
+        },
+        {
+          "pattern": "git * push * :*",
+          "effect": "ask"
         }
       ],
       "reassert_ask": [
@@ -290,7 +433,7 @@
         "*Remove-Item *",
         "* rm *"
       ],
-      "reason": "Broad shell ask; an interactive git push may be requested, destructive push forms are denied after it, then these commands are re-asserted as ask in the baseline order."
+      "reason": "Broad shell ask; specialists may run any git command after it (git * allows, destructive git actions are re-asserted as ask), then these commands are re-asserted as ask in the baseline order."
     },
     "deny_all": {
       "mode": "deny_all",
@@ -401,7 +544,6 @@
         "skills_outside_grants",
         "edit_outside_ownership",
         "sensitive_paths",
-        "git_push",
         "execute_all"
       ],
       "extra_tool_grants": [
@@ -487,7 +629,7 @@
         "src/styles"
       ],
       "write_effect": "allow",
-      "shell": "ask_with_push_deny",
+      "shell": "ask_with_git_allow",
       "subagent_allowlist": [],
       "skills": [
         "feature-map-statechart",
@@ -521,8 +663,7 @@
         "subagents_outside_allowlist",
         "skills_outside_grants",
         "edit_outside_ownership",
-        "sensitive_paths",
-        "git_push"
+        "sensitive_paths"
       ]
     },
     {
@@ -539,7 +680,7 @@
         "src/services"
       ],
       "write_effect": "allow",
-      "shell": "ask_with_push_deny",
+      "shell": "ask_with_git_allow",
       "subagent_allowlist": [],
       "skills": [
         "system-design",
@@ -558,8 +699,7 @@
         "subagents_outside_allowlist",
         "skills_outside_grants",
         "edit_outside_ownership",
-        "sensitive_paths",
-        "git_push"
+        "sensitive_paths"
       ]
     },
     {
@@ -574,7 +714,7 @@
         "data"
       ],
       "write_effect": "allow",
-      "shell": "ask_with_push_deny",
+      "shell": "ask_with_git_allow",
       "subagent_allowlist": [],
       "skills": [
         "database-engineering",
@@ -590,8 +730,7 @@
         "subagents_outside_allowlist",
         "skills_outside_grants",
         "edit_outside_ownership",
-        "sensitive_paths",
-        "git_push"
+        "sensitive_paths"
       ]
     },
     {
@@ -606,7 +745,7 @@
         "src/prompts"
       ],
       "write_effect": "allow",
-      "shell": "ask_with_push_deny",
+      "shell": "ask_with_git_allow",
       "subagent_allowlist": [],
       "skills": [
         "reliability-engineering",
@@ -624,8 +763,7 @@
         "subagents_outside_allowlist",
         "skills_outside_grants",
         "edit_outside_ownership",
-        "sensitive_paths",
-        "git_push"
+        "sensitive_paths"
       ]
     },
     {
@@ -640,7 +778,7 @@
         "evidence/v22/platform"
       ],
       "write_effect": "allow",
-      "shell": "ask_with_push_ask",
+      "shell": "ask_with_git_allow",
       "subagent_allowlist": [],
       "skills": [
         "reliability-engineering",
@@ -668,7 +806,7 @@
         "perf"
       ],
       "write_effect": "allow",
-      "shell": "ask_with_push_deny",
+      "shell": "ask_with_git_allow",
       "subagent_allowlist": [],
       "skills": [
         "reliability-engineering",
@@ -685,8 +823,7 @@
         "subagents_outside_allowlist",
         "skills_outside_grants",
         "edit_outside_ownership",
-        "sensitive_paths",
-        "git_push"
+        "sensitive_paths"
       ]
     },
     {
@@ -735,7 +872,7 @@
       "profile": "verifier",
       "write_paths": [],
       "write_effect": "allow",
-      "shell": "ask_with_push_deny",
+      "shell": "ask_with_git_allow",
       "subagent_allowlist": [],
       "skills": [
         "feature-map-statechart",
@@ -756,8 +893,7 @@
         "subagents_outside_allowlist",
         "skills_outside_grants",
         "edit_outside_ownership",
-        "sensitive_paths",
-        "git_push"
+        "sensitive_paths"
       ]
     },
     {
@@ -766,7 +902,7 @@
       "profile": "reviewer",
       "write_paths": [],
       "write_effect": "allow",
-      "shell": "ask_with_push_deny",
+      "shell": "ask_with_git_allow",
       "subagent_allowlist": [],
       "skills": [
         "reliability-engineering",
@@ -784,8 +920,7 @@
         "subagents_outside_allowlist",
         "skills_outside_grants",
         "edit_outside_ownership",
-        "sensitive_paths",
-        "git_push"
+        "sensitive_paths"
       ]
     },
     {
@@ -794,7 +929,7 @@
       "profile": "reviewer",
       "write_paths": [],
       "write_effect": "allow",
-      "shell": "ask_with_push_deny",
+      "shell": "ask_with_git_allow",
       "subagent_allowlist": [],
       "skills": [
         "system-design",
@@ -811,8 +946,7 @@
         "subagents_outside_allowlist",
         "skills_outside_grants",
         "edit_outside_ownership",
-        "sensitive_paths",
-        "git_push"
+        "sensitive_paths"
       ]
     },
     {
@@ -827,7 +961,7 @@
         ".opencode/skills"
       ],
       "write_effect": "ask",
-      "shell": "ask_with_push_deny",
+      "shell": "ask_with_git_allow",
       "subagent_allowlist": [],
       "skills": [
         "recall",
@@ -844,8 +978,7 @@
         "subagents_outside_allowlist",
         "skills_outside_grants",
         "edit_outside_ownership",
-        "sensitive_paths",
-        "git_push"
+        "sensitive_paths"
       ]
     },
     {
@@ -883,7 +1016,7 @@
       "profile": "verifier",
       "write_paths": [],
       "write_effect": "allow",
-      "shell": "ask_with_push_deny",
+      "shell": "ask_with_git_allow",
       "subagent_allowlist": [],
       "skills": [
         "reliability-engineering",
@@ -900,8 +1033,7 @@
         "subagents_outside_allowlist",
         "skills_outside_grants",
         "edit_outside_ownership",
-        "sensitive_paths",
-        "git_push"
+        "sensitive_paths"
       ]
     },
     {
@@ -969,7 +1101,7 @@
         "src/hooks"
       ],
       "write_effect": "allow",
-      "shell": "ask_with_push_deny",
+      "shell": "ask_with_git_allow",
       "subagent_allowlist": [],
       "skills": [
         "feature-map-statechart",
@@ -987,8 +1119,7 @@
         "subagents_outside_allowlist",
         "skills_outside_grants",
         "edit_outside_ownership",
-        "sensitive_paths",
-        "git_push"
+        "sensitive_paths"
       ]
     },
     {
@@ -1000,7 +1131,7 @@
         "src/integration"
       ],
       "write_effect": "allow",
-      "shell": "ask_with_push_deny",
+      "shell": "ask_with_git_allow",
       "subagent_allowlist": [],
       "skills": [
         "system-design"
@@ -1016,8 +1147,7 @@
         "subagents_outside_allowlist",
         "skills_outside_grants",
         "edit_outside_ownership",
-        "sensitive_paths",
-        "git_push"
+        "sensitive_paths"
       ]
     },
     {
@@ -1030,7 +1160,7 @@
         "src/__tests__"
       ],
       "write_effect": "allow",
-      "shell": "ask_with_push_deny",
+      "shell": "ask_with_git_allow",
       "subagent_allowlist": [],
       "skills": [
         "reliability-engineering",
@@ -1048,8 +1178,7 @@
         "subagents_outside_allowlist",
         "skills_outside_grants",
         "edit_outside_ownership",
-        "sensitive_paths",
-        "git_push"
+        "sensitive_paths"
       ]
     },
     {
@@ -1112,7 +1241,7 @@
         "src/telemetry"
       ],
       "write_effect": "allow",
-      "shell": "ask_with_push_deny",
+      "shell": "ask_with_git_allow",
       "subagent_allowlist": [],
       "skills": [
         "reliability-engineering"
@@ -1127,8 +1256,7 @@
         "subagents_outside_allowlist",
         "skills_outside_grants",
         "edit_outside_ownership",
-        "sensitive_paths",
-        "git_push"
+        "sensitive_paths"
       ]
     },
     {
@@ -1182,7 +1310,7 @@
       "profile": "reviewer",
       "write_paths": [],
       "write_effect": "allow",
-      "shell": "ask_with_push_deny",
+      "shell": "ask_with_git_allow",
       "subagent_allowlist": [],
       "skills": [
         "reliability-engineering"
@@ -1196,8 +1324,7 @@
         "subagents_outside_allowlist",
         "skills_outside_grants",
         "edit_outside_ownership",
-        "sensitive_paths",
-        "git_push"
+        "sensitive_paths"
       ]
     },
     {
@@ -1234,7 +1361,7 @@
         "CHANGELOG.md"
       ],
       "write_effect": "allow",
-      "shell": "ask_with_push_deny",
+      "shell": "ask_with_git_allow",
       "subagent_allowlist": [],
       "skills": [
         "writing-for-agents"
@@ -1248,8 +1375,7 @@
         "subagents_outside_allowlist",
         "skills_outside_grants",
         "edit_outside_ownership",
-        "sensitive_paths",
-        "git_push"
+        "sensitive_paths"
       ]
     },
     {
@@ -1260,7 +1386,7 @@
         "benchmarks"
       ],
       "write_effect": "allow",
-      "shell": "ask_with_push_deny",
+      "shell": "ask_with_git_allow",
       "subagent_allowlist": [],
       "skills": [
         "benchmark-checklist",
@@ -1274,8 +1400,7 @@
         "subagents_outside_allowlist",
         "skills_outside_grants",
         "edit_outside_ownership",
-        "sensitive_paths",
-        "git_push"
+        "sensitive_paths"
       ]
     },
     {
@@ -1310,7 +1435,7 @@
       "profile": "reviewer",
       "write_paths": [],
       "write_effect": "allow",
-      "shell": "ask_with_push_deny",
+      "shell": "ask_with_git_allow",
       "subagent_allowlist": [],
       "skills": [
         "privacy-review",
@@ -1326,8 +1451,7 @@
         "subagents_outside_allowlist",
         "skills_outside_grants",
         "edit_outside_ownership",
-        "sensitive_paths",
-        "git_push"
+        "sensitive_paths"
       ]
     },
     {
@@ -1344,7 +1468,7 @@
         "src/desktop"
       ],
       "write_effect": "allow",
-      "shell": "ask_with_push_deny",
+      "shell": "ask_with_git_allow",
       "subagent_allowlist": [],
       "skills": [
         "project-verification",
@@ -1360,8 +1484,7 @@
         "subagents_outside_allowlist",
         "skills_outside_grants",
         "edit_outside_ownership",
-        "sensitive_paths",
-        "git_push"
+        "sensitive_paths"
       ]
     }
   ]

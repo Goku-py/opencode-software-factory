@@ -24,7 +24,7 @@
     "mode": {"enum": ["primary", "subagent"]},
     "profileId": {"enum": ["director", "implementer", "reviewer", "verifier", "maintainer"]},
     "denyId": {
-      "enum": ["unlisted_tools", "subagents_outside_allowlist", "skills_outside_grants", "edit_outside_ownership", "sensitive_paths", "shell_all", "git_push", "execute_all"]
+      "enum": ["unlisted_tools", "subagents_outside_allowlist", "skills_outside_grants", "edit_outside_ownership", "sensitive_paths", "shell_all", "execute_all"]
     },
     "rule": {
       "type": "object",
@@ -86,7 +86,7 @@
     },
     "denyLegend": {
       "type": "object",
-      "required": ["unlisted_tools", "subagents_outside_allowlist", "skills_outside_grants", "edit_outside_ownership", "sensitive_paths", "shell_all", "git_push", "execute_all"],
+      "required": ["unlisted_tools", "subagents_outside_allowlist", "skills_outside_grants", "edit_outside_ownership", "sensitive_paths", "shell_all", "execute_all"],
       "additionalProperties": false,
       "properties": {
         "unlisted_tools": {"$ref": "#/$defs/deny"},
@@ -95,7 +95,6 @@
         "edit_outside_ownership": {"$ref": "#/$defs/deny"},
         "sensitive_paths": {"$ref": "#/$defs/deny"},
         "shell_all": {"$ref": "#/$defs/deny"},
-        "git_push": {"$ref": "#/$defs/deny"},
         "execute_all": {"$ref": "#/$defs/deny"}
       }
     },
@@ -118,6 +117,16 @@
         "destructive_or_network": {"$ref": "#/$defs/effect"}
       }
     },
+    "shellGit": {
+      "description": "Git behavior a shell mode declares for its agents. The classifier reads this instead of hardcoding a mode name.",
+      "type": "object",
+      "required": ["default", "ask_on_destructive"],
+      "additionalProperties": false,
+      "properties": {
+        "default": {"$ref": "#/$defs/effect"},
+        "ask_on_destructive": {"type": "boolean"}
+      }
+    },
     "shellMode": {
       "type": "object",
       "required": ["mode", "classes", "exceptions", "reason"],
@@ -125,6 +134,7 @@
       "properties": {
         "mode": {"enum": ["ask_per_command", "deny_all"]},
         "classes": {"$ref": "#/$defs/shellClasses"},
+        "git": {"$ref": "#/$defs/shellGit"},
         "exceptions": {"type": "array", "items": {"$ref": "#/$defs/shellException"}},
         "reassert_ask": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
         "reason": {"type": "string", "minLength": 1}
@@ -132,11 +142,10 @@
     },
     "shellModes": {
       "type": "object",
-      "required": ["ask_with_push_deny", "ask_with_push_ask", "deny_all", "director_push_ask"],
+      "required": ["ask_with_git_allow", "deny_all", "director_push_ask"],
       "additionalProperties": false,
       "properties": {
-        "ask_with_push_deny": {"$ref": "#/$defs/shellMode"},
-        "ask_with_push_ask": {"$ref": "#/$defs/shellMode"},
+        "ask_with_git_allow": {"$ref": "#/$defs/shellMode"},
         "deny_all": {"$ref": "#/$defs/shellMode"},
         "director_push_ask": {"$ref": "#/$defs/shellMode"}
       }
@@ -151,7 +160,7 @@
         "profile": {"$ref": "#/$defs/profileId"},
         "write_paths": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
         "write_effect": {"$ref": "#/$defs/effect"},
-        "shell": {"enum": ["ask_with_push_deny", "ask_with_push_ask", "deny_all", "director_push_ask"]},
+        "shell": {"enum": ["ask_with_git_allow", "deny_all", "director_push_ask"]},
         "subagent_allowlist": {"type": "array", "items": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$"}, "uniqueItems": true},
         "skills": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
         "mcp_tools": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},

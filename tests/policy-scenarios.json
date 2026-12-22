@@ -165,9 +165,9 @@
       "tool": "shell",
       "target": "git push origin main",
       "mode": "single-src",
-      "expected_v22_effect": "deny",
+      "expected_v22_effect": "allow",
       "current_v21_effect": "deny",
-      "reason": "Specialists never push; publishing needs explicit user authorization.",
+      "reason": "Owner decision: a specialist with shell may run every git command, including a plain push. Destructive push forms still ask and a sensitive redirect still denies.",
       "source": "design"
     },
     {
@@ -959,9 +959,9 @@
       "agent": "frontend-engineer",
       "tool": "shell",
       "target": "git -C repo push origin main",
-      "expected_v22_effect": "deny",
+      "expected_v22_effect": "allow",
       "current_v21_effect": "deny",
-      "reason": "Push variant with -C stays denied for specialists.",
+      "reason": "Owner decision: git -C is an allowed git form and this is a plain push; only discard/delete forms ask.",
       "source": "design"
     },
     {
@@ -993,9 +993,9 @@
       "tool": "shell",
       "target": "git push origin main",
       "mode": "single-src",
-      "expected_v22_effect": "ask",
-      "current_v21_effect": "deny",
-      "reason": "Approved exception: platform-engineer may request a plain push (ask), never a silent allow. Force, refspec, git -c/-C/-- push and sensitive redirects stay denied; PS-013 (frontend deny) and PS-014 (director ask) are unchanged.",
+      "expected_v22_effect": "allow",
+      "current_v21_effect": "ask",
+      "reason": "Owner decision supersedes the platform-only push ask: every specialist with shell may run a plain push. Force/delete/refspec pushes ask, a sensitive redirect denies, and PS-014 (director ask) is unchanged.",
       "source": "design"
     },
     {
@@ -1508,6 +1508,18 @@
       "expected_v22_effect": "allow",
       "current_v21_effect": "allow",
       "reason": "Every catalog role is launchable by the Director.",
+      "source": "design"
+    },
+    {
+      "id": "PS-147",
+      "category": "owner-allowed-git",
+      "agent": "frontend-engineer",
+      "tool": "shell",
+      "target": "git commit -m x",
+      "mode": "single-src",
+      "expected_v22_effect": "allow",
+      "current_v21_effect": "ask",
+      "reason": "Owner decision: a local git commit is an allowed git command for a specialist with shell (the 'git * allow' rule).",
       "source": "design"
     }
   ]

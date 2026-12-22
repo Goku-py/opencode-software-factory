@@ -18,15 +18,21 @@ Every shell command is classified before execution (`config/policy/shell.json`):
 A compound command is split outside quotes and every segment is classified; the strictest
 result wins. A command is never allowed because its first segment is read-only.
 
-The `destructive_or_network` class is denied by default. Two interactive push requests
-are the only exceptions: the **Director's `git push`** and **`platform-engineer`'s
-`git push`** are `ask`, so publishing can be requested and approved interactively,
-never allowed silently. For `platform-engineer` the ask is narrow: force
-(`-f`/`--force`), `--mirror`, `--delete`, `--all`, `--prune`, `+` refspecs, `:branch`
-deletions, `git -c ... push`, `git --... push`, `git -C ... push` and pushes that
-redirect output to a sensitive path stay denied. Every other specialist stays
-push-denied, and every other destructive/network command stays denied, including for
-the Director.
+The `destructive_or_network` class is denied by default, and agent rules narrow it:
+
+- **Specialists with shell may run every git command**, including `git push`,
+  `git config` and `git -c ...` (owner decision). Git commands that delete or discard
+  work or history are re-asserted as **ask**: `git rm`, `git clean`, `git reset --hard`,
+  `git branch -D`, `git tag -d`, `git stash drop`, `git checkout -- <file>`,
+  `git restore`, `git worktree remove`, and the destructive push forms (`-f`/`--force`,
+  `--mirror`, `--delete`, `--all`, `--prune`, `+` refspecs, `:branch` deletions).
+  Pushes and other commands that redirect output to a sensitive path (for example
+  `git push > .env`) stay denied.
+- **The Director is unchanged:** its `git push` is an **ask**, and every other shell
+  command stays denied, including every other destructive/network command.
+- **Reviewer agents whose shell is denied are unchanged:** they get no git command.
+
+Every other destructive/network command stays denied for every agent.
 
 ## Static write denies
 
@@ -43,8 +49,9 @@ it records an audit of actual writes. This is defense in depth, not an OS sandbo
 
 Allow shell, project edits, reads, search, specialist launches, skills, web, MCP tools and
 Code Mode where the role is granted them. Ask for external directories and sensitive
-`.env` reads. `git push` is `ask` only for the Director and `platform-engineer`; every other
-specialist is push-denied. Request user approval for formal plans.
+`.env` reads. `git push` is an **ask** for the Director and permitted for shell-capable
+specialists under the owner's standing decision; deleting or discarding git commands ask,
+and sensitive target writes stay denied. Request user approval for formal plans.
 
 Environment template files (`*.env.example`, `*.env.sample`, `*.env.template`) are an
 explicit exception: every agent may `read` them, and agents that can edit (implementer and
@@ -65,3 +72,16 @@ or a script. Agents must request explicit approval in chat before destructive or
 actions. An `ask` is only as strong as the approval mode: auto-accept can turn it into an
 implicit allow, so the policy intends an interactive human approval - use interactive mode
 and OS controls for stronger enforcement. MCP grants cover the seven configured servers.
+
+## Residual risks of full git access (owner-accepted)
+
+The owner accepted these after review when deciding that shell-capable specialists may run
+every git command:
+
+- A specialist can push **without an interactive approval**. The repository guidance "never
+  push without authorization" now relies on the owner's standing decision, not on a prompt.
+- `git config` and `git -c alias.x='!cmd' x` can execute persistent code (aliases, hooks,
+  pager and other configured commands).
+- `git clone <url> <path>` and `git worktree add` write outside the detected ownership
+  checks.
+- Reviewer agents (shell deny) are unchanged.

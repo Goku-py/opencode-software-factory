@@ -1,5 +1,30 @@
 # Changelog - OpenCode Software Factory
 
+## Unreleased - owner decision: specialists may run all git commands
+
+### Changed
+
+- **Owner decision: every specialist with shell may run all git commands**, including
+  `git push`, `git config` and `git -c ...`. Only git commands that delete or discard work
+  or history are re-asserted as **ask** (`git rm`, `git clean`, `git reset --hard`,
+  `git branch -D`, `git tag -d`, `git stash drop`, `git checkout -- <file>`, `git restore`,
+  `git worktree remove`, and push `-f`/`--force`, `--delete`, `--mirror`, `--all`,
+  `--prune`, `+` refspecs, `:branch`). Sensitive target writes such as `git push > .env`
+  stay denied. The **Director is unchanged**: `git push` ask, every other shell command
+  denied. **Reviewer agents whose shell is denied are unchanged.** This supersedes the
+  narrower `platform-engineer` push ask recorded in the entry below
+  ([permission choices](docs/architecture/permission-choices.md)).
+
+### Residual risks (owner-accepted after review)
+
+- A specialist can push **without an interactive approval**. The repository guidance
+  "never push without authorization" now relies on the owner's standing decision rather
+  than on a prompt.
+- `git config` and `git -c alias.x='!cmd' x` can execute persistent code (aliases, hooks,
+  pager and other configured commands).
+- `git clone <url> <path>` and `git worktree add` write outside the detected ownership
+  checks.
+
 ## Unreleased - platform-engineer interactive push request
 
 ### Changed

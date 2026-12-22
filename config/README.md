@@ -58,8 +58,9 @@ It implements the JSON Schema subset the schemas use, then asserts that
 `global.json` reproduces the generated template permissions in order, that every
 agent matches the catalog grants, that the Director is the only primary and the
 only delegator, that evidence subtrees stay under `evidence/v22/`, and that the
-shell exceptions are exactly the Director `git push` ask and the
-platform-engineer interactive push ask (with destructive push forms denied).
+shell exceptions are exactly the Director `git push` ask (specialists get their
+git behavior from the `ask_with_git_allow` shell mode: any git command is
+allowed, destructive git actions ask).
 Exit code `0` means all
 checks passed; `1` means a validation or assertion failed.
 

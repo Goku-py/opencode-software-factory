@@ -49,9 +49,10 @@ rules come before exceptions. `scripts/validate.py` resolves the rules and probe
 outcome.
 
 Shell commands are classified `read_only` (allow), `mutating` (ask) or `destructive_or_network`
-(deny). The Director and `platform-engineer` may request an interactive `git push` (`ask`);
-every other specialist stays push-denied and every other destructive/network command stays
-denied. Writes are ownership-checked. Details:
+(deny). Under the owner's standing decision, specialists with shell may run every git command,
+including `git push`, `git config` and `git -c ...`; git commands that delete or discard work or
+history ask, and sensitive target writes stay denied. The Director is unchanged: `git push` is an
+ask and every other shell command is denied. Writes are ownership-checked. Details:
 [permission choices](../architecture/permission-choices.md).
 
 The project-level `.opencode/opencode.jsonc` in this repository asks on `.env` reads; push and

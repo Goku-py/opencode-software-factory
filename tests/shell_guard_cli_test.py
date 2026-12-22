@@ -39,16 +39,38 @@ CASES = [
     ("C7", "factory-director", "git status", 3, None),
     ("C8", "unknown-agent", "git status", 2, None),
     ("C9", "frontend-engineer", "", 2, None),
-    # The platform-engineer push exception is ask-only: a plain push permits,
-    # while destructive forms, a git option before push, a compound destructive
-    # segment and a sensitive redirect all deny. Other agents stay push-denied.
-    ("C10", "platform-engineer", "git push origin main", 0, None),
-    ("C11", "platform-engineer", "git push --force origin main", 3, None),
-    ("C12", "platform-engineer", "git -c core.sshCommand=x push", 3, None),
-    ("C13", "platform-engineer", "git push origin main && git reset --hard HEAD~1", 3, None),
-    ("C14", "platform-engineer", "git push origin main && git status", 0, None),
-    ("C15", "platform-engineer", "git push > .env", 3, ".env"),
-    ("C16", "frontend-engineer", "git push origin main", 3, None),
+    # Owner decision: for specialists with shell, ALL git commands permit
+    # (exit 0 for allow and for the interactive ask). Only git commands that
+    # delete or discard work/history ask; non-git destructive commands and a
+    # sensitive write target deny (exit 3).
+    ("C10", "frontend-engineer", "git status", 0, None),
+    ("C11", "frontend-engineer", "git commit -m x", 0, None),
+    ("C12", "frontend-engineer", "git push origin main", 0, None),
+    ("C13", "frontend-engineer", "git config --global core.pager x", 0, None),
+    ("C14", "frontend-engineer", "git reset --hard", 0, None),
+    ("C15", "frontend-engineer", "git clean -fdx", 0, None),
+    ("C16", "frontend-engineer", "git branch -D x", 0, None),
+    ("C17", "frontend-engineer", "git tag -d x", 0, None),
+    ("C18", "frontend-engineer", "git stash drop", 0, None),
+    ("C19", "frontend-engineer", "git checkout -- file", 0, None),
+    ("C20", "frontend-engineer", "git push --force origin main", 0, None),
+    ("C21", "frontend-engineer", "git push origin +main", 0, None),
+    ("C22", "frontend-engineer", "git push origin :main", 0, None),
+    ("C23", "frontend-engineer", "git push > .env", 3, ".env"),
+    ("C24", "frontend-engineer", "rm -rf x", 3, None),
+    ("C25", "frontend-engineer", "curl x", 3, None),
+    ("C26", "frontend-engineer", "FOO=1 git push", 0, None),
+    ("C27", "frontend-engineer", "git push && rm -rf x", 3, None),
+    ("C28", "frontend-engineer", "git status; git clean -fdx", 0, None),
+    ("C29", "frontend-engineer", "git push '--force'", 0, None),
+    ("C30", "frontend-engineer", "git -C repo reset --hard", 0, None),
+    ("C31", "frontend-engineer", "git branch --delete x", 0, None),
+    ("C32", "platform-engineer", "git push origin main", 0, None),
+    ("C33", "platform-engineer", "git push --force origin main", 0, None),
+    ("C34", "platform-engineer", "git -c core.sshCommand=x push", 0, None),
+    ("C35", "platform-engineer", "git push origin main && git reset --hard HEAD~1", 0, None),
+    ("C36", "platform-engineer", "git push origin main && git status", 0, None),
+    ("C37", "platform-engineer", "git push > .env", 3, ".env"),
 ]
 
 DENY_PREFIX = "shell write denied: target '"

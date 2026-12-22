@@ -14,8 +14,10 @@ denies `subagent *`.
 ## Shell and write permissions
 
 - Shell commands are classified by `config/policy/shell.json`: `read_only` allow, `mutating`
-  ask, `destructive_or_network` deny. The Director's and `platform-engineer`'s `git push`
-  are the only ask exceptions; every other specialist stays push-denied.
+  ask, `destructive_or_network` deny. Under an owner decision, shell-capable specialists may
+  run every git command (including `git push`, `git config` and `git -c ...`); git commands
+  that delete or discard work or history ask, and sensitive target writes stay denied. The
+  Director is unchanged: only `git push` is an ask.
 - Writes are checked against ownership for the `edit` tool **and** shell writes. Read-only
   agents (empty `write_paths`) get static write denies for redirects and write verbs.
 - The `factory-shell-guard` plugin and `scripts/factory_shell_check.py` provide the runtime
@@ -25,9 +27,11 @@ denies `subagent *`.
 
 Shell access can still modify files outside an agent's edit scope, read secrets or run
 destructive commands if the OS permits it. Edit permissions do not sandbox shell processes.
-Instructions prohibit unauthorized pushes, deployment and destructive operations, but
-instructions are not a security boundary. Use OS-level isolation or a stricter shell policy
-for untrusted repositories.
+Instructions discourage unauthorized pushes, deployment and destructive operations, but
+instructions are not a security boundary. Since shell-capable specialists may now run
+`git push` without an interactive approval (owner decision), that guidance relies on the
+owner's standing decision, and `git config`/`git -c` can execute persistent code. Use
+OS-level isolation or a stricter shell policy for untrusted repositories.
 
 ## Verify
 

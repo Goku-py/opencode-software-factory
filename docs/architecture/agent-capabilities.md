@@ -1,5 +1,12 @@
 # V19 Agent Capability & Dependency Manifest (Phase 4 - historical roster)
 
+> **V22 amendment (2026-12-22, owner decision):** shell-capable specialists may run every git
+> command, including `git push`, `git config` and `git -c ...`; deleting or discarding git
+> commands ask, and sensitive target writes stay denied. The Director is unchanged (`git push`
+> ask, every other shell command denied), and reviewer agents whose shell is denied are
+> unchanged. See [permission choices](permission-choices.md). The roster tables below are
+> retained as V19 history.
+
 > **V21 supersession (2026-12-21):** the active roster is the 36-agent catalog in
 > [agent-catalog](agent-catalog.md). This V19 manifest is retained as history. Current contracts:
 > the Director is non-writing, specialists edit only assigned areas, reviewers and verifiers hold no
@@ -45,7 +52,9 @@ project the factory works in - this installer repository itself ships no fixture
   (user-selected model/provider preserved; no automatic provider switching), lazy skills only (allowlisted per agent below).
 - Every task: `DELEGATION_LOG.md` in owned tree (ISO timestamps — date-only acceptable when no clock tool, must say so;
   files; exact checks + exit codes; blockers verbatim). No autonomous approvals (merge/deploy/publish always user-authorized via director).
-  No unauthorized remote changes: push is at most an interactive ask for the Director and `platform-engineer`; every other specialist is push-denied, and destructive push forms stay denied.
+  No unauthorized remote changes: under the V22 owner decision, shell-capable specialists may run every git command,
+  including `git push`, while deleting or discarding git commands ask; the Director's push stays an interactive ask,
+  reviewer agents with shell deny are unchanged, and sensitive target writes stay denied.
 - Activation gate (applied to all 11 in Phase 4): definition + director allowlist + exact-set validator + representative
   functional task with child-session evidence + cross-department flow + independent review.
 

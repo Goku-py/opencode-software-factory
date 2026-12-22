@@ -13,7 +13,7 @@ Current decisions for configuration **V22** (installer **1.1.0**).
 | Installer version | 1.1.0 (`VERSION` mirrors it) | Installer changes never bump the configuration version | DONE |
 | Release artifact | `opencode-software-factory-V22-1.1.0` | Composed by `scripts/package_release.py` | DONE |
 | Shell policy | `read_only` allow, `mutating` ask, `destructive_or_network` deny | Classified before execution; strictest segment wins | DONE |
-| Push asks | The Director and `platform-engineer` may request `git push` as **ask** - the only destructive/network exceptions | Publishing is requested and approved interactively, never silent; `platform-engineer` still cannot force, mirror, delete, prune, push all, use `+` refspecs or `:branch` deletions, use `git -c/--/-C ... push`, or redirect output to a sensitive path; every other specialist stays push-denied | DONE |
+| Git access (owner decision) | Specialists with shell may run every git command, including `git push`, `git config` and `git -c ...`; deleting or discarding git commands ask; the Director keeps `git push` ask with every other shell command denied | All git workflows stay available to workers; destructive/discarding forms still prompt; sensitive target writes stay denied | DONE |
 | Write enforcement | Ownership checked for `edit` and shell writes | Static read-only write denies plus the `factory-shell-guard` plugin and post-execution audit | DONE (static); runtime veto needs the plugin |
 | Evidence ownership | `evidence/v22/<owner>/` subtrees | Revision-bound, redacted evidence | DONE |
 | Profiles | One 33-agent roster always installed; CORE/FULL select skills only | No roster divergence between profiles | DONE |

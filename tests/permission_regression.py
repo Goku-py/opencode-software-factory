@@ -5,8 +5,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
-from factory_policy import (catalog_agents, classify_write_path, effective,  # noqa: E402
-                            parse_rules, paths_overlap)
+from factory_policy import (catalog_agents, classify_shell,  # noqa: E402
+                            classify_write_path, effective, parse_rules,
+                            paths_overlap)
 
 fails = []
 
@@ -68,33 +69,53 @@ for aid in agents:
         check(f"{aid}: merged subagent denied", effective(M, "subagent", "factory-director") == "deny")
         check(f"{aid}: no subagent allow of any kind",
               not any(a == "subagent" and e == "allow" for a, r, e in rules[aid]))
-    if effective(M, "shell", "git status") != "deny":
-        # Approved exception: platform-engineer may request a plain push, but
-        # only as ASK. Every other shell-capable agent stays push-denied; the
-        # Director is handled separately (it is shell-denied except its ask).
-        expected_push = "ask" if aid == "platform-engineer" else "deny"
-        check(f"{aid}: merged push is {expected_push}",
-              effective(M, "shell", "git push origin main") == expected_push,
-              f"got={effective(M, 'shell', 'git push origin main')}")
 
-# --- push exception: platform-engineer asks, no one is allowed -------------
-# The approved exception permits only a plain push for platform-engineer. Every
-# destructive form, git option before push, and sensitive redirect stays denied;
-# other agents stay denied and the Director keeps its interactive ask.
-PUSH_CASES = [
-    ("platform-engineer", "git push origin main", "ask"),
-    ("platform-engineer", "git push --force origin main", "deny"),
-    ("platform-engineer", "git push origin main --force", "deny"),
-    ("platform-engineer", "git push -f origin main", "deny"),
-    ("platform-engineer", "git push origin +main", "deny"),
-    ("platform-engineer", "git -c core.sshCommand=x push", "deny"),
-    ("platform-engineer", "git --exec-path=x push", "deny"),
-    ("frontend-engineer", "git push origin main", "deny"),
-    ("factory-director", "git push origin main", "ask"),
-]
-for aid, command, expected in PUSH_CASES:
-    got = effective(merged(aid), "shell", command)
-    check(f"{aid}: {command} is {expected}", got == expected, f"got={got}")
+# --- git policy: every specialist with shell may run any git command -------
+# Owner decision (supersedes the old specialist push deny and the
+# platform-engineer-only ask): for specialists that have shell, ALL git
+# commands are allowed, including push, `git config` and `git -c/-C`. Only git
+# commands that DELETE or DISCARD work/history ask. Non-git destructive
+# commands and a sensitive write target stay denied (asserted at runtime
+# below). The Director keeps its interactive push ask and is otherwise
+# shell-denied.
+SHELL_CAPABLE = [aid for aid in agents
+                 if aid != "factory-director"
+                 and effective(merged(aid), "shell", "__shell_probe__") == "ask"]
+
+GIT_ALLOWED = ["git status", "git commit -m x", "git push origin main",
+               "git config --global core.pager x"]
+GIT_ASKED = ["git reset --hard", "git clean -fdx", "git branch -D x",
+             "git tag -d x", "git stash drop", "git checkout -- file",
+             "git push --force origin main", "git push origin +main",
+             "git push origin :main"]
+for aid in SHELL_CAPABLE:
+    for command in GIT_ALLOWED:
+        got = effective(merged(aid), "shell", command)
+        check(f"{aid}: {command} allowed", got == "allow", f"got={got}")
+    for command in GIT_ASKED:
+        got = effective(merged(aid), "shell", command)
+        check(f"{aid}: {command} asks", got == "ask", f"got={got}")
+
+# The hardcoded global baseline still denies push; every agent rule is appended
+# after it, so a specialist's `git * allow` wins last while the baseline itself
+# is unchanged.
+check("global rules alone still deny git push",
+      effective(GLOBAL, "shell", "git push origin main") == "deny")
+
+# A static glob cannot see a sensitive redirect target or a destructive command
+# buried in a segment. The runtime classifier is the authority for those, so
+# the deny side of the matrix is asserted through it - never weakened to allow.
+for aid in SHELL_CAPABLE:
+    for command in ["git push > .env", "rm -rf x", "curl x"]:
+        got = classify_shell(command, aid)["effect"]
+        check(f"{aid}: runtime {command} denied", got == "deny", f"got={got}")
+
+# The Director is unchanged: push asks (never allows) and every other shell
+# command is denied.
+check("director: push asks", effective(merged("factory-director"), "shell", "git push origin main") == "ask",
+      f"got={effective(merged('factory-director'), 'shell', 'git push origin main')}")
+check("director: git status denied", effective(merged("factory-director"), "shell", "git status") == "deny",
+      f"got={effective(merged('factory-director'), 'shell', 'git status')}")
 
 # --- environment templates -------------------------------------------------
 # *.env.example / *.env.sample / *.env.template carry no secrets: readable by

@@ -46,14 +46,15 @@ Every shell command is classified before execution:
 | `mutating` | ask | Anything that can change files or state |
 | `destructive_or_network` | deny | Deletion, publishing and network actions |
 
-The `destructive_or_network` class is denied by default, with two interactive
-exceptions: the **Director's** `git push` and **`platform-engineer`'s** `git push` stay
-**ask**, so publishing can be requested and approved interactively, never allowed
-silently. `platform-engineer` still cannot force, mirror, delete, prune, push all
-branches, use `+` refspecs or `:branch` deletions, use the `git -c/--/-C ... push`
-forms, or redirect push output to a sensitive path. Every other specialist stays
-push-denied, and every other `destructive_or_network` command stays denied, including
-for the Director.
+The `destructive_or_network` class is denied by default, and agent rules narrow it. Under
+an owner decision, **specialists with shell may run every git command** - including
+`git push`, `git config` and `git -c ...`. Git commands that delete or discard work or
+history stay **ask** (`git rm`, `git clean`, `git reset --hard`, `git branch -D`,
+`git tag -d`, `git stash drop`, `git checkout -- <file>`, `git restore`, `git worktree
+remove`, and push `-f`/`--force`, `--mirror`, `--delete`, `--all`, `--prune`, `+` refspecs,
+`:branch`). Sensitive target writes such as `git push > .env` stay denied. The **Director**
+is unchanged: `git push` stays **ask** and every other shell command is denied. Reviewer
+agents whose shell is denied are unchanged.
 
 Classification rules live in `config/policy/shell.json`. A command that is not
 classified as `read_only` does not inherit an allow from a broader rule: the class

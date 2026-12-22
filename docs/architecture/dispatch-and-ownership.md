@@ -107,16 +107,25 @@ not a loop to continue.
 OpenCode evaluates an ordered list and the last matching rule wins. Agent rules
 append to the user's global rules, so an agent's broad `shell * ask` would
 otherwise turn the global `git push` deny into an ask. Every shell-capable agent
-therefore restates the push rules *after* its broad ask. The Director's final rules
-are `edit * deny`, `shell * deny`, `execute * deny`, followed by narrow `git push`
-**asks** (an owner decision): the Director may request a push and you approve it, but
-it can never push silently and no other shell command is allowed. `platform-engineer`
-keeps its broad shell ask but restates a narrow `git push` **ask** after it: force,
-mirror, delete, all, prune, `+` refspecs, `:branch` deletions, the
-`git -c/--/-C ... push` forms and output redirected to a sensitive path stay denied.
-No other specialist may push. An `ask` is only as strong as the approval mode:
-auto-accept can approve it implicitly, so the intended approval is an interactive
-human decision.
+therefore restates its git rules *after* its broad ask.
+
+- `factory-director` is unchanged: its final rules are `edit * deny`, `shell * deny`,
+  `execute * deny`, followed by narrow `git push` **asks** (an owner decision): it may
+  request a push and you approve it, but it can never push silently and no other shell
+  command is allowed.
+- Specialists with shell may run every git command, including `git push`, `git config`
+  and `git -c ...` (owner decision). Deleting or discarding git commands are re-asserted
+  as **ask** after that allow: `git rm`, `git clean`, `git reset --hard`, `git branch -D`,
+  `git tag -d`, `git stash drop`, `git checkout -- <file>`, `git restore`,
+  `git worktree remove`, and push `-f`/`--force`, `--delete`, `--mirror`, `--all`,
+  `--prune`, `+` refspecs, `:branch`. Sensitive target writes such as `git push > .env`
+  stay denied.
+- Reviewer agents whose shell is denied get no git command at all.
+
+An `ask` is only as strong as the approval mode: auto-accept can approve it implicitly.
+`git push` no longer prompts shell-capable specialists, so the "never push without
+authorization" guidance now rests on the owner's standing decision, not on an interactive
+prompt.
 
 The `--agents-live` validator parses `opencode debug agents` - the real merged
 policy including the runtime default and global rules - and probes effective

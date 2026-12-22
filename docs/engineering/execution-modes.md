@@ -19,8 +19,10 @@ Rules:
   heavyweight work in FAST clothing.
 - DEEP/CRITICAL concurrency only with disjoint owned trees (permission-enforced) and
   dedupe-by-root-cause first (`tests/issue_dedupe.py`).
-- CRITICAL preserves every existing authorization boundary: push/deploy/global-install/
-  merge-to-shared remain user-authorized (L4) regardless of mode.
+- CRITICAL preserves every existing authorization boundary: deploy/global-install/
+  merge-to-shared remain user-authorized (L4) regardless of mode. `git push` follows the
+  permission policy (Director ask; shell-capable specialists under the owner's standing
+  decision), not the mode.
 - Downgrading mode to skip gates is prohibited: mode selects *proportional* verification,
   never zero verification for substantial work.
 - Retry bound: max 2 focused retries per failure in any mode; mode does not extend it.

@@ -17,8 +17,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-from factory_policy import (ROOT, catalog_agents, classify_write_path, effective,
-                            load_catalog, ownership_conflicts, parse_rules)
+from factory_policy import (ROOT, catalog_agents, classify_shell, classify_write_path,
+                            effective, load_catalog, ownership_conflicts, parse_rules)
 from version_info import configuration, installer
 
 fails = []
@@ -167,15 +167,42 @@ check("factory-director: every subagent launchable",
       all(effective(director, "subagent", aid) == "allow" for aid in catalog if aid != "factory-director"))
 
 platform = rules("platform-engineer")
-check("platform-engineer: push asks, never allows",
-      effective(platform, "shell", "git push origin main") == "ask",
-      f"got={effective(platform, 'shell', 'git push origin main')}")
-check("platform-engineer: destructive push stays denied",
-      effective(platform, "shell", "git push --force origin main") == "deny",
-      f"got={effective(platform, 'shell', 'git push --force origin main')}")
-check("platform-engineer: push through a git option stays denied",
-      effective(platform, "shell", "git -c x push") == "deny",
-      f"got={effective(platform, 'shell', 'git -c x push')}")
+# Owner decision: specialists may run any git command; only actions that delete
+# or discard work/history ask. platform-engineer now shares ask_with_git_allow,
+# so a plain push is allowed (static rule and runtime classifier agree).
+for label, command, expected in [
+        ("plain push allowed", "git push origin main", "allow"),
+        ("destructive push asks", "git push --force origin main", "ask"),
+        ("hard reset asks", "git reset --hard HEAD~1", "ask"),
+        ("clean asks", "git clean -fdx", "ask"),
+        ("git option before push allowed", "git -c x push", "allow"),
+        ("global config allowed", "git config --global core.pager x", "allow")]:
+    got = effective(platform, "shell", command)
+    check(f"platform-engineer static: {label}", got == expected, f"got={got}")
+for label, command, expected in [
+        ("plain push permits", "git push origin main", "allow"),
+        ("destructive push asks", "git push --force origin main", "ask"),
+        ("hard reset asks", "git reset --hard HEAD~1", "ask"),
+        ("clean asks", "git clean -fdx", "ask"),
+        ("sensitive redirect denied", "git push > .env", "deny")]:
+    got = classify_shell(command, "platform-engineer")["effect"]
+    check(f"platform-engineer runtime: {label}", got == expected, f"got={got}")
+
+frontend = rules("frontend-engineer")
+for label, command, expected in [
+        ("plain push allowed", "git push origin main", "allow"),
+        ("destructive push asks", "git push --force origin main", "ask"),
+        ("hard reset asks", "git reset --hard HEAD~1", "ask"),
+        ("clean asks", "git clean -fdx", "ask"),
+        ("global config allowed", "git config --global core.pager x", "allow")]:
+    got = effective(frontend, "shell", command)
+    check(f"frontend-engineer static: {label}", got == expected, f"got={got}")
+for label, command, expected in [
+        ("plain push permits", "git push origin main", "allow"),
+        ("hard reset asks", "git reset --hard HEAD~1", "ask"),
+        ("clean asks", "git clean -fdx", "ask")]:
+    got = classify_shell(command, "frontend-engineer")["effect"]
+    check(f"frontend-engineer runtime: {label}", got == expected, f"got={got}")
 
 for aid, meta in sorted(catalog.items()):
     rs = rules(aid)
@@ -227,12 +254,18 @@ for aid, meta in sorted(catalog.items()):
         if other:
             other_probe = other if classify_write_path(other) == "file" else f"{other}/probe.txt"
             check(f"{aid}: does not own {other}", effective(rs, "edit", other_probe) == "deny")
-    # platform-engineer is the one specialist whose shell mode asks for an
-    # interactive `git push` (destructive forms stay denied, checked above);
-    # every other non-director agent must stay push-denied after the broad ask.
-    if aid != "platform-engineer" and effective(rs, "shell", "git status") != "deny":
-        check(f"{aid}: push denied after broad shell ask",
-              effective(rs, "shell", "git push origin main") == "deny")
+    # Owner decision: every specialist with shell may run git; only destructive
+    # actions ask. Reviewers keep deny_all (no shell at all). The Director is
+    # handled above (a push asks, everything else is denied).
+    if aid != "factory-director":
+        if effective(rs, "shell", "git status") == "deny":
+            check(f"{aid}: no shell (deny_all)",
+                  effective(rs, "shell", "git push origin main") == "deny")
+        else:
+            check(f"{aid}: plain git push allowed",
+                  effective(rs, "shell", "git push origin main") == "allow")
+            check(f"{aid}: destructive git asks",
+                  effective(rs, "shell", "git reset --hard HEAD~1") == "ask")
 
 # --- routing completeness --------------------------------------------------
 try:

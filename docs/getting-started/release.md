@@ -29,7 +29,10 @@ documents - never backups, screenshots, logs, or historical reports.
 - [ ] No credentials or generated artifacts in the payload (the packager refuses secret-shaped content)
 - [ ] User authorization recorded for any publish/push step
 
-Publishing (`git push`, tags, GitHub releases) always requires explicit user authorization.
+Publishing (`git push`, tags, GitHub releases) requires explicit user authorization as a
+working rule. The permission policy permits shell-capable specialists to run `git push`
+under the owner's standing decision, so this authorization is a process rule, not an
+enforced prompt ([permission choices](../architecture/permission-choices.md)).
 
 ## Accepted risks and unverified items
 

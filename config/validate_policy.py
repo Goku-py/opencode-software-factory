@@ -189,17 +189,30 @@ def main() -> int:
         exception_agents = {}
         for exc in exceptions:
             exception_agents.setdefault(exc["agent"], set()).add(exc["effect"])
-        check(exception_agents == {"factory-director": {"ask"},
-                                   "platform-engineer": {"ask", "deny"}},
-              "shell exceptions are exactly the Director ask and platform-engineer ask/deny",
-              repr(exception_agents))
+        check(exception_agents == {"factory-director": {"ask"}},
+              "shell exceptions are exactly the Director push ask", repr(exception_agents))
         denied = set(shell["classes"]["destructive_or_network"]["patterns"])
         check(all(any(fnmatchcase(pattern, broad) for broad in denied)
                   for exc in exceptions for pattern in exc["patterns"]),
               "every shell exception pattern is covered by a destructive_or_network pattern")
-        check(all(exc["agent"] in {"factory-director", "platform-engineer"}
-                  for exc in exceptions if exc["effect"] == "ask"),
-              "only the Director and platform-engineer may ask for a push")
+        check(all(exc["agent"] == "factory-director" for exc in exceptions if exc["effect"] == "ask"),
+              "only the Director has a shell exception that asks")
+        # The specialist git behavior lives in the ask_with_git_allow shell mode,
+        # not in shell.json exceptions: every destructive git pattern (except the
+        # four broad push forms, which stay allowed for a plain push) must be
+        # re-asserted as ask after the ``git *`` allow so the two files cannot drift.
+        git_mode = agents["shell_modes"]["ask_with_git_allow"]
+        check(git_mode["exceptions"][0] == {"pattern": "git *", "effect": "allow"},
+              "ask_with_git_allow starts with the git * allow")
+        check(git_mode.get("git") == {"default": "allow", "ask_on_destructive": True},
+              "ask_with_git_allow declares the git behavior", repr(git_mode.get("git")))
+        ask_patterns = {e["pattern"] for e in git_mode["exceptions"] if e["effect"] == "ask"}
+        broad_push = {"git push*", "git -C * push*", "git -c * push*", "git --* push*"}
+        git_destructive = {p for p in denied if p.startswith("git ")} - broad_push
+        missing = sorted(git_destructive - ask_patterns)
+        check(not missing, "every destructive git pattern is re-asserted as ask in the mode",
+              ", ".join(missing))
+        check("ask_with_push_ask" not in agents["shell_modes"], "ask_with_push_ask is retired")
     except Fail as exc:
         print(f"FAIL  {exc}")
         return 1

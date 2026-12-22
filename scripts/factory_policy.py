@@ -796,6 +796,70 @@ def _segment_class(segment: str, policy: dict | None = None) -> str:
     return result
 
 
+# Git global options that consume the following token as their value.
+_GIT_VALUE_OPTIONS = {"-C", "-c", "--git-dir", "--work-tree", "--exec-path", "--config-env"}
+
+
+def _git_command(tokens: list[str]) -> tuple[str, list[str], int] | None:
+    """Return ``(subcommand, args, start)`` for a git segment, or None.
+
+    Leading ``NAME=value`` assignments are skipped (``FOO=1 git push`` behaves
+    like ``git push``) and git global options with their values are consumed,
+    so ``git -C repo push`` is seen as ``push``. ``start`` is the index of the
+    ``git`` token so the class can be read from the git command alone.
+    """
+    index = 0
+    while index < len(tokens) and re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*=.*", tokens[index]):
+        index += 1
+    if index >= len(tokens) or tokens[index].lower() != "git":
+        return None
+    rest = tokens[index + 1:]
+    i = 0
+    while i < len(rest):
+        token = rest[i]
+        if token in _GIT_VALUE_OPTIONS:
+            i += 2
+            continue
+        if token.startswith("-") and token != "-":
+            i += 1
+            continue
+        return token, rest[i + 1:], index
+    return "", [], index
+
+
+def _push_is_destructive(args: list[str]) -> bool:
+    """True when a push argument forces, mirrors, deletes or prunes refs.
+
+    Covers ``-f`` / ``--force*`` (including ``--force-with-lease`` and short
+    clusters such as ``-uf``), ``--mirror``, ``--delete``, ``--all``,
+    ``--prune`` and a ``+`` (force) or ``:`` (delete) refspec.
+    """
+    for arg in args:
+        if arg.startswith(("+", ":")):
+            return True
+        if arg.startswith("--force") or arg.startswith(("--mirror", "--delete", "--all", "--prune")):
+            return True
+        if re.fullmatch(r"-[A-Za-z]+", arg) and "f" in arg[1:]:
+            return True
+    return False
+
+
+def _git_effect(subcommand: str, args: list[str], cls: str, git: dict) -> tuple[str, str]:
+    """The effect a shell mode declares for a git segment.
+
+    Owner decision: specialists may run any git command; only actions that
+    delete or discard work/history ask. A plain push never asks. The mode
+    declares the behavior, so no mode name is hardcoded here.
+    """
+    if subcommand == "push" and not _push_is_destructive(args):
+        return ALLOW, "git push"
+    if cls == "destructive_or_network":
+        if git.get("ask_on_destructive", True):
+            return ASK, "destructive git command"
+        return git.get("default", ALLOW), "destructive git command"
+    return git.get("default", ALLOW), "git command"
+
+
 def owned_target(target: str, write_paths=None) -> bool:
     """True when a normalized target matches an expanded ownership pattern.
 
@@ -892,6 +956,16 @@ def classify_shell(command: str, agent: str, policy: dict | None = None,
                 continue
             if item["target"] not in reported:
                 reported.append(item["target"])
+        git = mode.get("git")
+        git_effect = git_reason = None
+        if git:
+            parsed = _git_command(tokens)
+            if parsed is not None:
+                subcommand, args, start = parsed
+                # Classify the git command itself, so a leading NAME=value
+                # assignment cannot hide a destructive git action.
+                git_cls = _segment_class(" ".join(tokens[start:]), policy)
+                git_effect, git_reason = _git_effect(subcommand, args, git_cls, git)
         if cls == "destructive_or_network":
             effect = DENY
             for exc in shell["exceptions"]:
@@ -940,6 +1014,21 @@ def classify_shell(command: str, agent: str, policy: dict | None = None,
             effect, reason = _strictest(ASK, agent_effect), "mutating command"
         else:
             effect, reason = ASK, "unclassified command"
+        if git_effect is not None:
+            # Owner decision: a declared git mode may lift a plain destructive
+            # deny to allow/ask, but it must never mask a hard deny. Writes are
+            # still bounded by the ownership ladder (an allow needs no write; a
+            # read-only agent, an unresolved target or a foreign target blocks).
+            deny_option = any(word in deny_options for word in lowered)
+            sensitive_target = any(matches_sensitive(t, sensitive) for t in reported)
+            unresolved_write = bool(writes) and (
+                not own_paths
+                or any(w["dynamic"] or not w["target"] or is_unsafe_relative_path(w["target"])
+                       for w in writes)
+                or any(not owned_target(w["target"], own_paths) for w in writes))
+            if (not deny_option and not sensitive_target and not unresolved_write
+                    and not (git_effect == ALLOW and writes)):
+                effect, reason = git_effect, git_reason
         if nested == DENY and effect != DENY:
             effect, reason = DENY, "nested command denied"
         deny_target = "-"

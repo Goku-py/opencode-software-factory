@@ -9,9 +9,9 @@ is the claim.
 |---|---|---|---|---|
 | L0 | OBSERVE | Read/inspect only; report findings | `qa-verifier`, `code-reviewer`, `security-reviewer`, `policy-auditor`, `requirements-analyst`, `release-reviewer`, `privacy-reviewer` | A write attempt is denied: these agents have empty `write_paths` and static read-only write denies |
 | L1 | ARTIFACT | Write only in owned trees, with evidence | implementation owners: `frontend-engineer`, `backend-engineer`, `data-engineer`, `test-engineer`, ... | Cross-tree edit denied; ownership checked after path normalization |
-| L2 | EXECUTE-CHECK | Run bounded checks; shell is classified per command | specialists with shell `ask`; `platform-engineer` may also request an interactive `git push` | `destructive_or_network` commands denied except that narrow push ask; a write outside ownership denied |
+| L2 | EXECUTE-CHECK | Run bounded checks; shell is classified per command | specialists with shell `ask`; every git command runs, and deleting/discarding git commands ask | `destructive_or_network` commands denied except git commands, where only the deleting/discarding forms ask; a write outside ownership denied |
 | L3 | INTEGRATE | Integrate verified work, amend contracts, local commits - **Director, single owner** | `factory-director` | `edit`/`shell`/`execute` denied except the narrow `git push` **ask** |
-| L4 | EXTERNAL | Push, deploy, merge to shared branches, global install, production changes | **nobody autonomously** - explicit user authorization per action | Push is an ask at most; deploy/publish patterns are denied |
+| L4 | EXTERNAL | Deploy, merge to shared branches, global install, production changes | **nobody autonomously** - explicit user authorization per action | Deploy/publish patterns are denied; `git push` follows the policy (Director ask; shell-capable specialists may run it under the owner's standing decision) |
 
 Rules:
 
@@ -24,9 +24,11 @@ Rules:
   substantial work; implementers never accept their own work.
 - **Owned writes still ask.** Ownership removes the deny, not the ask. Only a non-write
   `read_only` command inherits the agent's shell mode.
-- **A push ask is not autonomy.** It still needs human approval. Auto-accept can approve
-  the prompt implicitly, so the intended approval is an interactive decision, never an
-  automatic one.
+- **A push ask is not autonomy for the Director.** Its push still needs human approval.
+  Auto-accept can approve the prompt implicitly, so the intended approval is an interactive
+  decision, never an automatic one. For shell-capable specialists the owner has accepted
+  that `git push` runs without an interactive approval (see
+  [permission choices](permission-choices.md)).
 
 ## Honest limits
 
