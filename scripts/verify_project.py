@@ -43,6 +43,18 @@ REDACT = re.compile(
 )
 
 
+# Evidence that the shell could not find the command itself (blocked), as
+# opposed to the command running and failing. Covers cmd.exe, PowerShell,
+# bash/zsh ("command not found") and dash/sh ("sh: 1: name: not found").
+MISSING_COMMAND = re.compile(
+    r"is not recognized as an internal or external command"
+    r"|not recognized as the name of a cmdlet"
+    r"|command not found"
+    r"|(?:^|[\r\n])[ \t]*(?:sh|dash|bash|zsh)(?::[ \t]*\d+)?:[^\r\n]*: not found\b",
+    re.I,
+)
+
+
 def redact(text):
     return REDACT.sub("[REDACTED]", text or "")
 
@@ -146,9 +158,7 @@ def run_check(check, root):
                               timeout=check["timeout"])
         row["exit_code"] = proc.returncode
         combined = (proc.stdout or "") + (proc.stderr or "")
-        if proc.returncode != 0 and re.search(
-                r"(is not recognized as an internal or external command|command not found|"
-                r"not recognized as the name of a cmdlet)", combined, re.I):
+        if proc.returncode != 0 and MISSING_COMMAND.search(combined):
             row["status"] = "blocked"
             row["tail"] = "command not found"
         else:
