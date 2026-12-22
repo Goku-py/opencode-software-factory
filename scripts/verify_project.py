@@ -45,12 +45,15 @@ REDACT = re.compile(
 
 # Evidence that the shell could not find the command itself (blocked), as
 # opposed to the command running and failing. Covers cmd.exe, PowerShell,
-# bash/zsh ("command not found") and dash/sh ("sh: 1: name: not found").
+# bash/zsh ("command not found") and dash/sh ("sh: 1: name: not found"). The
+# shell name may be path-prefixed (e.g. "/bin/sh: 1: name: not found" on
+# Ubuntu, where /bin/sh is dash).
 MISSING_COMMAND = re.compile(
     r"is not recognized as an internal or external command"
     r"|not recognized as the name of a cmdlet"
     r"|command not found"
-    r"|(?:^|[\r\n])[ \t]*(?:sh|dash|bash|zsh)(?::[ \t]*\d+)?:[^\r\n]*: not found\b",
+    r"|(?:^|[\r\n])[ \t]*(?:(?:[A-Za-z]:)?(?:[/\\][\w.-]+)*[/\\])?"
+    r"(?:sh|dash|bash|zsh)(?::[ \t]*\d+)?:[^\r\n]*: not found\b",
     re.I,
 )
 

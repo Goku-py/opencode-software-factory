@@ -4,6 +4,7 @@
 Run: python tests/verify_project_regression.py
 Exit 0 only when every check passes. Uses disposable Temp directories only.
 """
+import importlib.util
 import json
 import subprocess
 import sys
@@ -115,6 +116,28 @@ def main():
         check("missing command -> blocked and nonzero",
               r.returncode == 1 and "BLOCKED" in r.stdout and "overall=failed" in r.stdout,
               f"rc={r.returncode}")
+
+        # 6b. MISSING_COMMAND recognizes a missing command from every shell's
+        # message, including a path-prefixed shell name (Ubuntu /bin/sh is dash),
+        # and does not mistake unrelated "not found" errors for it.
+        spec = importlib.util.spec_from_file_location("verify_project_under_test", SCRIPT)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        missing_msgs = [
+            "/bin/sh: 1: definitely-not-a-real-command-xyz: not found",
+            "sh: 1: definitely-not-a-real-command-xyz: not found",
+            "/usr/bin/dash: 1: nope: not found",
+            "bash: line 1: nope: command not found",
+        ]
+        unrelated_msgs = [
+            "error: config file not found",
+            "make: *** No rule to make target 'x'. Stop.",
+        ]
+        missed = [m for m in missing_msgs if not module.MISSING_COMMAND.search(m)]
+        false_hits = [m for m in unrelated_msgs if module.MISSING_COMMAND.search(m)]
+        check("MISSING_COMMAND recognizes path-prefixed shells, ignores unrelated errors",
+              not missed and not false_hits,
+              f"missed={missed} false_hits={false_hits}")
 
         # 7. Timeout is a failure with explicit evidence.
         root = project(base, "timeout", [
