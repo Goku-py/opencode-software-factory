@@ -49,11 +49,14 @@ rules come before exceptions. `scripts/validate.py` resolves the rules and probe
 outcome.
 
 Shell commands are classified `read_only` (allow), `mutating` (ask) or `destructive_or_network`
-(deny), with the Director's `git push` as the only ask exception. Writes are ownership-checked.
-Details: [permission choices](../architecture/permission-choices.md).
+(deny). The Director and `platform-engineer` may request an interactive `git push` (`ask`);
+every other specialist stays push-denied and every other destructive/network command stays
+denied. Writes are ownership-checked. Details:
+[permission choices](../architecture/permission-choices.md).
 
-Project-level safe defaults in `.opencode/opencode.jsonc` deny `git push`, ask on deploy and on
-`.env` reads.
+The project-level `.opencode/opencode.jsonc` in this repository asks on `.env` reads; push and
+deploy decisions come from the compiled agent policy. Because auto-accept can approve an `ask`
+implicitly, use interactive mode when an approval must come from a human.
 
 Environment template files (`*.env.example`, `*.env.sample`, `*.env.template`) are a narrow
 exception: all agents may `read` them, and editable profiles may `edit` them only after an

@@ -18,9 +18,15 @@ Every shell command is classified before execution (`config/policy/shell.json`):
 A compound command is split outside quotes and every segment is classified; the strictest
 result wins. A command is never allowed because its first segment is read-only.
 
-The only exception is the **Director's `git push`**, which is `ask`: publishing can be
-requested and approved interactively, never allowed silently. Every other
-destructive/network command stays denied, including for the Director.
+The `destructive_or_network` class is denied by default. Two interactive push requests
+are the only exceptions: the **Director's `git push`** and **`platform-engineer`'s
+`git push`** are `ask`, so publishing can be requested and approved interactively,
+never allowed silently. For `platform-engineer` the ask is narrow: force
+(`-f`/`--force`), `--mirror`, `--delete`, `--all`, `--prune`, `+` refspecs, `:branch`
+deletions, `git -c ... push`, `git --... push`, `git -C ... push` and pushes that
+redirect output to a sensitive path stay denied. Every other specialist stays
+push-denied, and every other destructive/network command stays denied, including for
+the Director.
 
 ## Static write denies
 
@@ -36,8 +42,9 @@ it records an audit of actual writes. This is defense in depth, not an OS sandbo
 ## Files and directories
 
 Allow shell, project edits, reads, search, specialist launches, skills, web, MCP tools and
-Code Mode where the role is granted them. Ask for external directories, sensitive `.env`
-reads, push, deployment and deletion. Request user approval for formal plans.
+Code Mode where the role is granted them. Ask for external directories and sensitive
+`.env` reads. `git push` is `ask` only for the Director and `platform-engineer`; every other
+specialist is push-denied. Request user approval for formal plans.
 
 Environment template files (`*.env.example`, `*.env.sample`, `*.env.template`) are an
 explicit exception: every agent may `read` them, and agents that can edit (implementer and
@@ -55,5 +62,6 @@ Sensitive paths (credentials, environment files, private keys, `.git`,
 
 Shell patterns cannot detect every script or every deletion performed through an edit tool
 or a script. Agents must request explicit approval in chat before destructive or external
-actions. Auto-accept may approve permission prompts automatically; use interactive mode and
-OS controls for stronger enforcement. MCP grants cover the seven configured servers.
+actions. An `ask` is only as strong as the approval mode: auto-accept can turn it into an
+implicit allow, so the policy intends an interactive human approval - use interactive mode
+and OS controls for stronger enforcement. MCP grants cover the seven configured servers.

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "description": "Shell command classification for the V22 policy: read_only allows, mutating asks, destructive_or_network denies. The Director's git push ask is the only exception.",
+  "description": "Shell command classification for the V22 policy: read_only allows, mutating asks, destructive_or_network denies. The Director's git push ask and the platform-engineer's interactive push ask are the only exceptions; destructive push forms stay denied.",
   "decision_order": "last match wins; evaluate mutating, then read_only, then destructive_or_network, so a specific read-only command (git stash list) is not swallowed by a broader mutating pattern (git stash*) while destructive still wins",
   "evaluation_order": ["mutating", "read_only", "destructive_or_network"],
   "applies_to": "every agent; an agent policy may narrow a class decision but never broaden it",
@@ -155,7 +155,7 @@
     },
     "destructive_or_network": {
       "effect": "deny",
-      "reason": "Deletion, disk or process destruction, publishing and outbound network actions. Never silently allowed; only the Director git push exception downgrades to ask.",
+      "reason": "Deletion, disk or process destruction, publishing and outbound network actions. Never silently allowed; only the Director git push exception and the platform-engineer interactive push exception downgrade to ask, and platform-engineer's destructive push forms stay denied.",
       "patterns": [
         "rm *",
         "* rm *",
@@ -212,7 +212,37 @@
       "agent": "factory-director",
       "patterns": ["git push*", "git -C * push*", "git -c * push*", "git --* push*"],
       "effect": "ask",
-      "reason": "The only destructive_or_network exception: publishing can be requested and approved interactively, never allowed silently. Every other agent and command stays denied."
+      "reason": "The Director may request a push and the user approves it interactively, never allowed silently. Every other agent and command stays denied."
+    },
+    {
+      "id": "platform-engineer-git-push",
+      "agent": "platform-engineer",
+      "patterns": ["git push*"],
+      "effect": "ask",
+      "reason": "The platform-engineer may request an interactive push for release work; the user still approves it, never allowed silently."
+    },
+    {
+      "id": "platform-engineer-git-push-destructive",
+      "agent": "platform-engineer",
+      "patterns": [
+        "git push --force*",
+        "git push * --force*",
+        "git push -f*",
+        "git push * -f*",
+        "git push --mirror*",
+        "git push * --mirror*",
+        "git push --delete*",
+        "git push * --delete*",
+        "git push --all*",
+        "git push * --all*",
+        "git push --prune*",
+        "git push * --prune*",
+        "git push +*",
+        "git push * +*",
+        "git push * :*"
+      ],
+      "effect": "deny",
+      "reason": "Destructive push forms (force, mirror, delete, all, prune, refspec + / :) stay denied even for the platform-engineer; listed after the ask so last match wins."
     }
   ],
   "write_detection": {

@@ -45,7 +45,7 @@ project the factory works in - this installer repository itself ships no fixture
   (user-selected model/provider preserved; no automatic provider switching), lazy skills only (allowlisted per agent below).
 - Every task: `DELEGATION_LOG.md` in owned tree (ISO timestamps — date-only acceptable when no clock tool, must say so;
   files; exact checks + exit codes; blockers verbatim). No autonomous approvals (merge/deploy/publish always user-authorized via director).
-  No unauthorized remote changes (push denied at director + specialist shell defaults).
+  No unauthorized remote changes: push is at most an interactive ask for the Director and `platform-engineer`; every other specialist is push-denied, and destructive push forms stay denied.
 - Activation gate (applied to all 11 in Phase 4): definition + director allowlist + exact-set validator + representative
   functional task with child-session evidence + cross-department flow + independent review.
 

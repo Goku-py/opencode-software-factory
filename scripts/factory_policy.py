@@ -899,6 +899,13 @@ def classify_shell(command: str, agent: str, policy: dict | None = None,
                         fnmatchcase(analysis.lower(), p.lower()) for p in exc["patterns"]):
                     effect = exc["effect"]
             reason = "destructive or network command"
+            # An exception may downgrade the class to ask (an interactive push),
+            # but it must not lift the sensitive-target deny: `git push > .env`
+            # would otherwise be ask while `echo x > .env` is denied, letting an
+            # approved push overwrite a credential file. Keep the deny when any
+            # resolved write target is sensitive.
+            if effect != DENY and any(matches_sensitive(t, sensitive) for t in reported):
+                effect, reason = DENY, "sensitive write target"
         elif any(word in deny_options for word in lowered):
             effect, reason = DENY, "encoded or opaque command option"
         elif any(matches_sensitive(t, sensitive) for t in reported):

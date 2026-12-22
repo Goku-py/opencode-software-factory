@@ -132,10 +132,11 @@
     },
     "shellModes": {
       "type": "object",
-      "required": ["ask_with_push_deny", "deny_all", "director_push_ask"],
+      "required": ["ask_with_push_deny", "ask_with_push_ask", "deny_all", "director_push_ask"],
       "additionalProperties": false,
       "properties": {
         "ask_with_push_deny": {"$ref": "#/$defs/shellMode"},
+        "ask_with_push_ask": {"$ref": "#/$defs/shellMode"},
         "deny_all": {"$ref": "#/$defs/shellMode"},
         "director_push_ask": {"$ref": "#/$defs/shellMode"}
       }
@@ -150,7 +151,7 @@
         "profile": {"$ref": "#/$defs/profileId"},
         "write_paths": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
         "write_effect": {"$ref": "#/$defs/effect"},
-        "shell": {"enum": ["ask_with_push_deny", "deny_all", "director_push_ask"]},
+        "shell": {"enum": ["ask_with_push_deny", "ask_with_push_ask", "deny_all", "director_push_ask"]},
         "subagent_allowlist": {"type": "array", "items": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$"}, "uniqueItems": true},
         "skills": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
         "mcp_tools": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},

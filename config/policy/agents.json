@@ -185,6 +185,113 @@
       ],
       "reason": "Broad shell ask; publishing is denied after it, then these commands are re-asserted as ask in the baseline order."
     },
+    "ask_with_push_ask": {
+      "mode": "ask_per_command",
+      "classes": {
+        "read_only": "ask",
+        "mutating": "ask",
+        "destructive_or_network": "ask"
+      },
+      "exceptions": [
+        {
+          "pattern": "git push*",
+          "effect": "ask"
+        },
+        {
+          "pattern": "git push --force*",
+          "effect": "deny"
+        },
+        {
+          "pattern": "git push * --force*",
+          "effect": "deny"
+        },
+        {
+          "pattern": "git push -f*",
+          "effect": "deny"
+        },
+        {
+          "pattern": "git push * -f*",
+          "effect": "deny"
+        },
+        {
+          "pattern": "git push --mirror*",
+          "effect": "deny"
+        },
+        {
+          "pattern": "git push * --mirror*",
+          "effect": "deny"
+        },
+        {
+          "pattern": "git push --delete*",
+          "effect": "deny"
+        },
+        {
+          "pattern": "git push * --delete*",
+          "effect": "deny"
+        },
+        {
+          "pattern": "git push --all*",
+          "effect": "deny"
+        },
+        {
+          "pattern": "git push * --all*",
+          "effect": "deny"
+        },
+        {
+          "pattern": "git push --prune*",
+          "effect": "deny"
+        },
+        {
+          "pattern": "git push * --prune*",
+          "effect": "deny"
+        },
+        {
+          "pattern": "git push +*",
+          "effect": "deny"
+        },
+        {
+          "pattern": "git push * +*",
+          "effect": "deny"
+        },
+        {
+          "pattern": "git push * :*",
+          "effect": "deny"
+        },
+        {
+          "pattern": "git -C * push*",
+          "effect": "deny"
+        },
+        {
+          "pattern": "git -c * push*",
+          "effect": "deny"
+        },
+        {
+          "pattern": "git --* push*",
+          "effect": "deny"
+        }
+      ],
+      "reassert_ask": [
+        "*deploy*",
+        "* deploy*",
+        "deploy*",
+        "terraform apply*",
+        "kubectl apply*",
+        "docker push*",
+        "npm publish*",
+        "vercel --prod*",
+        "Remove-Item *",
+        "rm *",
+        "rmdir *",
+        "del *",
+        "erase *",
+        "git rm *",
+        "git clean *",
+        "git branch -D *",
+        "*Remove-Item *",
+        "* rm *"
+      ],
+      "reason": "Broad shell ask; an interactive git push may be requested, destructive push forms are denied after it, then these commands are re-asserted as ask in the baseline order."
+    },
     "deny_all": {
       "mode": "deny_all",
       "classes": {
@@ -533,7 +640,7 @@
         "evidence/v22/platform"
       ],
       "write_effect": "allow",
-      "shell": "ask_with_push_deny",
+      "shell": "ask_with_push_ask",
       "subagent_allowlist": [],
       "skills": [
         "reliability-engineering",
@@ -550,8 +657,7 @@
         "subagents_outside_allowlist",
         "skills_outside_grants",
         "edit_outside_ownership",
-        "sensitive_paths",
-        "git_push"
+        "sensitive_paths"
       ]
     },
     {

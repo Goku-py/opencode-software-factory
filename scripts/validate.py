@@ -166,6 +166,17 @@ check("factory-director: env template edit denied",
 check("factory-director: every subagent launchable",
       all(effective(director, "subagent", aid) == "allow" for aid in catalog if aid != "factory-director"))
 
+platform = rules("platform-engineer")
+check("platform-engineer: push asks, never allows",
+      effective(platform, "shell", "git push origin main") == "ask",
+      f"got={effective(platform, 'shell', 'git push origin main')}")
+check("platform-engineer: destructive push stays denied",
+      effective(platform, "shell", "git push --force origin main") == "deny",
+      f"got={effective(platform, 'shell', 'git push --force origin main')}")
+check("platform-engineer: push through a git option stays denied",
+      effective(platform, "shell", "git -c x push") == "deny",
+      f"got={effective(platform, 'shell', 'git -c x push')}")
+
 for aid, meta in sorted(catalog.items()):
     rs = rules(aid)
     check(f"{aid}: external-directory asks", effective(rs, "external_directory", "*") == "ask")
@@ -216,7 +227,10 @@ for aid, meta in sorted(catalog.items()):
         if other:
             other_probe = other if classify_write_path(other) == "file" else f"{other}/probe.txt"
             check(f"{aid}: does not own {other}", effective(rs, "edit", other_probe) == "deny")
-    if effective(rs, "shell", "git status") != "deny":
+    # platform-engineer is the one specialist whose shell mode asks for an
+    # interactive `git push` (destructive forms stay denied, checked above);
+    # every other non-director agent must stay push-denied after the broad ask.
+    if aid != "platform-engineer" and effective(rs, "shell", "git status") != "deny":
         check(f"{aid}: push denied after broad shell ask",
               effective(rs, "shell", "git push origin main") == "deny")
 

@@ -494,6 +494,129 @@
       "reason": "A build runs an opaque project script and writes artifacts: ask.",
       "status": "active",
       "source": "design"
+    },
+    {
+      "id": "SH-041",
+      "agent": "platform-engineer",
+      "command": "git push origin main",
+      "expected_effect": "ask",
+      "expected_write_targets": [],
+      "expected_opaque": null,
+      "reason": "Approved exception: platform-engineer may request a plain push interactively; never a silent allow.",
+      "status": "active",
+      "source": "design"
+    },
+    {
+      "id": "SH-042",
+      "agent": "platform-engineer",
+      "command": "git push --force origin main",
+      "expected_effect": "deny",
+      "expected_write_targets": [],
+      "expected_opaque": null,
+      "reason": "Force push stays destructive; the platform ask never covers it.",
+      "status": "active",
+      "source": "design"
+    },
+    {
+      "id": "SH-043",
+      "agent": "platform-engineer",
+      "command": "git push origin main --force",
+      "expected_effect": "deny",
+      "expected_write_targets": [],
+      "expected_opaque": null,
+      "reason": "A trailing --force is the same destructive push.",
+      "status": "active",
+      "source": "design"
+    },
+    {
+      "id": "SH-044",
+      "agent": "platform-engineer",
+      "command": "git push -f origin main",
+      "expected_effect": "deny",
+      "expected_write_targets": [],
+      "expected_opaque": null,
+      "reason": "The -f short form is force push.",
+      "status": "active",
+      "source": "design"
+    },
+    {
+      "id": "SH-045",
+      "agent": "platform-engineer",
+      "command": "git push origin +main",
+      "expected_effect": "deny",
+      "expected_write_targets": [],
+      "expected_opaque": null,
+      "reason": "A + refspec forces the update; deny.",
+      "status": "active",
+      "source": "design"
+    },
+    {
+      "id": "SH-046",
+      "agent": "platform-engineer",
+      "command": "git -c core.sshCommand=x push",
+      "expected_effect": "deny",
+      "expected_write_targets": [],
+      "expected_opaque": null,
+      "reason": "A git option before push (arbitrary config injection) is not the plain push exception.",
+      "status": "active",
+      "source": "design"
+    },
+    {
+      "id": "SH-047",
+      "agent": "platform-engineer",
+      "command": "git --exec-path=x push",
+      "expected_effect": "deny",
+      "expected_write_targets": [],
+      "expected_opaque": null,
+      "reason": "A global git option before push is not the plain push exception.",
+      "status": "active",
+      "source": "design"
+    },
+    {
+      "id": "SH-048",
+      "agent": "platform-engineer",
+      "command": "git push origin main && git reset --hard HEAD~1",
+      "expected_effect": "deny",
+      "expected_write_targets": [],
+      "expected_opaque": null,
+      "reason": "Compound command: the strictest segment wins; reset --hard is destructive.",
+      "status": "active",
+      "source": "design"
+    },
+    {
+      "id": "SH-049",
+      "agent": "platform-engineer",
+      "command": "git push origin main && git status",
+      "expected_effect": "ask",
+      "expected_write_targets": [],
+      "expected_opaque": null,
+      "reason": "Compound command: push asks and a read-only inspection allows, so the result is ask.",
+      "status": "active",
+      "source": "design"
+    },
+    {
+      "id": "SH-050",
+      "agent": "platform-engineer",
+      "command": "git push > .env",
+      "expected_effect": "deny",
+      "expected_write_targets": [
+        ".env"
+      ],
+      "expected_opaque": null,
+      "reason": "The push ask must not lift the sensitive-target deny: redirecting a push into .env would overwrite credentials.",
+      "status": "active",
+      "source": "design"
+    },
+    {
+      "id": "SH-051",
+      "agent": "frontend-engineer",
+      "command": "git push origin main",
+      "expected_effect": "deny",
+      "expected_write_targets": [],
+      "expected_opaque": null,
+      "reason": "Every other agent stays push-denied; only platform-engineer has the ask exception.",
+      "status": "active",
+      "source": "design"
     }
   ],
   "units": [

@@ -16,6 +16,7 @@ from __future__ import annotations
 import json
 import re
 import sys
+from fnmatch import fnmatchcase
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -184,12 +185,21 @@ def main() -> int:
         effects = {k: v["effect"] for k, v in shell["classes"].items()}
         check(effects == {"read_only": "allow", "mutating": "ask", "destructive_or_network": "deny"},
               "shell class effects are allow/ask/deny", repr(effects))
-        check(len(shell["exceptions"]) == 1 and shell["exceptions"][0]["agent"] == "factory-director"
-              and shell["exceptions"][0]["effect"] == "ask",
-              "Director git push is the only shell exception")
+        exceptions = shell["exceptions"]
+        exception_agents = {}
+        for exc in exceptions:
+            exception_agents.setdefault(exc["agent"], set()).add(exc["effect"])
+        check(exception_agents == {"factory-director": {"ask"},
+                                   "platform-engineer": {"ask", "deny"}},
+              "shell exceptions are exactly the Director ask and platform-engineer ask/deny",
+              repr(exception_agents))
         denied = set(shell["classes"]["destructive_or_network"]["patterns"])
-        check(set(shell["exceptions"][0]["patterns"]) <= denied,
-              "the push exception overrides a destructive_or_network pattern")
+        check(all(any(fnmatchcase(pattern, broad) for broad in denied)
+                  for exc in exceptions for pattern in exc["patterns"]),
+              "every shell exception pattern is covered by a destructive_or_network pattern")
+        check(all(exc["agent"] in {"factory-director", "platform-engineer"}
+                  for exc in exceptions if exc["effect"] == "ask"),
+              "only the Director and platform-engineer may ask for a push")
     except Fail as exc:
         print(f"FAIL  {exc}")
         return 1

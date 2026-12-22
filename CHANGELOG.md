@@ -1,5 +1,17 @@
 # Changelog - OpenCode Software Factory
 
+## Unreleased - platform-engineer interactive push request
+
+### Changed
+
+- **`platform-engineer` may request an interactive `git push`** (`ask`). It is still denied
+  force (`-f`/`--force`), `--mirror`, `--delete`, `--all`, `--prune`, `+` refspecs,
+  `:branch` deletions, the `git -c/--/-C ... push` forms and pushes that redirect output to
+  a sensitive path. Every other specialist stays push-denied; `factory-director` keeps its
+  existing ask exception ([permission choices](docs/architecture/permission-choices.md)).
+  Auto-accept can approve an ask implicitly, so the intended approval is an interactive
+  human decision.
+
 ## V22 (2026-12-22) - 33-role roster, policy single source of truth, version SSOT
 
 Configuration release. Installer **1.1.0**; release artifact

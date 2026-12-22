@@ -69,9 +69,32 @@ for aid in agents:
         check(f"{aid}: no subagent allow of any kind",
               not any(a == "subagent" and e == "allow" for a, r, e in rules[aid]))
     if effective(M, "shell", "git status") != "deny":
-        check(f"{aid}: merged push stays denied",
-              effective(M, "shell", "git push origin main") == "deny",
+        # Approved exception: platform-engineer may request a plain push, but
+        # only as ASK. Every other shell-capable agent stays push-denied; the
+        # Director is handled separately (it is shell-denied except its ask).
+        expected_push = "ask" if aid == "platform-engineer" else "deny"
+        check(f"{aid}: merged push is {expected_push}",
+              effective(M, "shell", "git push origin main") == expected_push,
               f"got={effective(M, 'shell', 'git push origin main')}")
+
+# --- push exception: platform-engineer asks, no one is allowed -------------
+# The approved exception permits only a plain push for platform-engineer. Every
+# destructive form, git option before push, and sensitive redirect stays denied;
+# other agents stay denied and the Director keeps its interactive ask.
+PUSH_CASES = [
+    ("platform-engineer", "git push origin main", "ask"),
+    ("platform-engineer", "git push --force origin main", "deny"),
+    ("platform-engineer", "git push origin main --force", "deny"),
+    ("platform-engineer", "git push -f origin main", "deny"),
+    ("platform-engineer", "git push origin +main", "deny"),
+    ("platform-engineer", "git -c core.sshCommand=x push", "deny"),
+    ("platform-engineer", "git --exec-path=x push", "deny"),
+    ("frontend-engineer", "git push origin main", "deny"),
+    ("factory-director", "git push origin main", "ask"),
+]
+for aid, command, expected in PUSH_CASES:
+    got = effective(merged(aid), "shell", command)
+    check(f"{aid}: {command} is {expected}", got == expected, f"got={got}")
 
 # --- environment templates -------------------------------------------------
 # *.env.example / *.env.sample / *.env.template carry no secrets: readable by

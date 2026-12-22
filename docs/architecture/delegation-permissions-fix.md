@@ -14,7 +14,8 @@ denies `subagent *`.
 ## Shell and write permissions
 
 - Shell commands are classified by `config/policy/shell.json`: `read_only` allow, `mutating`
-  ask, `destructive_or_network` deny. The Director's `git push` is the only ask exception.
+  ask, `destructive_or_network` deny. The Director's and `platform-engineer`'s `git push`
+  are the only ask exceptions; every other specialist stays push-denied.
 - Writes are checked against ownership for the `edit` tool **and** shell writes. Read-only
   agents (empty `write_paths`) get static write denies for redirects and write verbs.
 - The `factory-shell-guard` plugin and `scripts/factory_shell_check.py` provide the runtime

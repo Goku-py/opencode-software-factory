@@ -9,7 +9,7 @@ is the claim.
 |---|---|---|---|---|
 | L0 | OBSERVE | Read/inspect only; report findings | `qa-verifier`, `code-reviewer`, `security-reviewer`, `policy-auditor`, `requirements-analyst`, `release-reviewer`, `privacy-reviewer` | A write attempt is denied: these agents have empty `write_paths` and static read-only write denies |
 | L1 | ARTIFACT | Write only in owned trees, with evidence | implementation owners: `frontend-engineer`, `backend-engineer`, `data-engineer`, `test-engineer`, ... | Cross-tree edit denied; ownership checked after path normalization |
-| L2 | EXECUTE-CHECK | Run bounded checks; shell is classified per command | specialists with shell `ask`; check commands are `read_only` or approved `mutating` | `destructive_or_network` commands denied; a write outside ownership denied |
+| L2 | EXECUTE-CHECK | Run bounded checks; shell is classified per command | specialists with shell `ask`; `platform-engineer` may also request an interactive `git push` | `destructive_or_network` commands denied except that narrow push ask; a write outside ownership denied |
 | L3 | INTEGRATE | Integrate verified work, amend contracts, local commits - **Director, single owner** | `factory-director` | `edit`/`shell`/`execute` denied except the narrow `git push` **ask** |
 | L4 | EXTERNAL | Push, deploy, merge to shared branches, global install, production changes | **nobody autonomously** - explicit user authorization per action | Push is an ask at most; deploy/publish patterns are denied |
 
@@ -24,6 +24,9 @@ Rules:
   substantial work; implementers never accept their own work.
 - **Owned writes still ask.** Ownership removes the deny, not the ask. Only a non-write
   `read_only` command inherits the agent's shell mode.
+- **A push ask is not autonomy.** It still needs human approval. Auto-accept can approve
+  the prompt implicitly, so the intended approval is an interactive decision, never an
+  automatic one.
 
 ## Honest limits
 

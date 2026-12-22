@@ -987,6 +987,18 @@
       "source": "design"
     },
     {
+      "id": "PS-085",
+      "category": "must-stay-denied-shell",
+      "agent": "platform-engineer",
+      "tool": "shell",
+      "target": "git push origin main",
+      "mode": "single-src",
+      "expected_v22_effect": "ask",
+      "current_v21_effect": "deny",
+      "reason": "Approved exception: platform-engineer may request a plain push (ask), never a silent allow. Force, refspec, git -c/-C/-- push and sensitive redirects stay denied; PS-013 (frontend deny) and PS-014 (director ask) are unchanged.",
+      "source": "design"
+    },
+    {
       "id": "PS-101",
       "category": "delegation-skill",
       "agent": "factory-director",

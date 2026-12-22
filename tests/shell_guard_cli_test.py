@@ -39,6 +39,16 @@ CASES = [
     ("C7", "factory-director", "git status", 3, None),
     ("C8", "unknown-agent", "git status", 2, None),
     ("C9", "frontend-engineer", "", 2, None),
+    # The platform-engineer push exception is ask-only: a plain push permits,
+    # while destructive forms, a git option before push, a compound destructive
+    # segment and a sensitive redirect all deny. Other agents stay push-denied.
+    ("C10", "platform-engineer", "git push origin main", 0, None),
+    ("C11", "platform-engineer", "git push --force origin main", 3, None),
+    ("C12", "platform-engineer", "git -c core.sshCommand=x push", 3, None),
+    ("C13", "platform-engineer", "git push origin main && git reset --hard HEAD~1", 3, None),
+    ("C14", "platform-engineer", "git push origin main && git status", 0, None),
+    ("C15", "platform-engineer", "git push > .env", 3, ".env"),
+    ("C16", "frontend-engineer", "git push origin main", 3, None),
 ]
 
 DENY_PREFIX = "shell write denied: target '"
