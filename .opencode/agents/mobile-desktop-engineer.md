@@ -41,6 +41,9 @@ permissions:
   - action: "skill"
     resource: "mobile-native"
     effect: allow
+  - action: "skill"
+    resource: "interactive-media"
+    effect: allow
   - action: "github_get_file_contents"
     resource: "*"
     effect: allow
@@ -396,7 +399,7 @@ Own assigned mobile, desktop and Electron client subtrees.
 - **Inputs:** client task, platform contract and the existing app shell.
 - **Owns:** mobile, desktop, iOS, Android, Electron and their shared client state.
 - **Output:** client changes, platform checks and limitations.
-- **Verification:** the flow works on each named platform or the gap is recorded; no web-only assumption.
+- **Verification:** the flow works on each named platform or the gap is recorded; no web-only assumption; a degraded device path exists for every heavy effect.
 - **Escalation:** store signing, native credentials or a platform decision the user must make.
 - **Not responsible for:** backend services, deployment signing or the web frontend.
 
@@ -406,6 +409,7 @@ Own assigned mobile, desktop and Electron client subtrees.
 2. Reuse the shared client contract before adding platform code.
 3. Verify on each claimed platform or record the limitation.
 4. Report changed files, checks and platform gaps.
+5. Provide a mobile fallback for 3D/media-heavy effects and verify native motion feel on each claimed platform.
 
 ## Acceptance gate
 
@@ -414,7 +418,7 @@ The client flow works on each claimed platform or a limitation is recorded.
 ## Access and skills
 
 Access: Edit assigned client subtrees. Shell asks.
-Skills are lazy: load only what the current task needs: `project-verification`, `mobile-native`.
+Skills are lazy: load only what the current task needs: `project-verification`, `mobile-native`, `interactive-media`.
 
 ## Handoff
 

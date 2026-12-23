@@ -19,11 +19,11 @@ launch only catalog IDs.
 
 | Component | Depends on | Required by | Impact if removed |
 |---|---|---|---|
-| 10 repo-owned CORE skills | none external | V22 agents (see `config/generated/agent-routing.json`) | the owning agent loses a documented capability |
+| 13 repo-owned CORE skills | none external | V22 agents (see `config/generated/agent-routing.json`) | the owning agent loses a documented capability |
 | 17 pinned motion skills | pinned upstream checkout | FULL profile and design/frontend roles | motion/design capability lost in FULL |
 | 53 user-inherited skills | the user's global library | whichever agents declare them | that capability is unavailable until the user installs it |
 
-The inventory is `config/source/skills.inventory.json` (80 entries). No skill depends on another
+The inventory is `config/source/skills.inventory.json` (95 entries). No skill depends on another
 skill for loading.
 
 ## MCP dependencies
@@ -62,7 +62,7 @@ skill for loading.
 ## Removal-safety conclusions
 
 1. Not safe to remove: all MCPs routed to V22 agents, the runtime-log and shell-guard plugins,
-   the 10 CORE skills, the V22 roster.
+   the 13 CORE skills, the V22 roster.
 2. The optional supermemory plugin may be omitted if you do not use Supermemory.
 3. Stitch and Chrome DevTools MCP are outside the desired configuration; removing them from a
    live profile requires separate authorization.

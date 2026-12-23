@@ -3,7 +3,7 @@
 # Portable OpenCode Development Environment
 
 A reproducible, version-controlled OpenCode setup: one orchestrator agent, thirty-two specialists,
-ten bundled skills (plus 29 pinned third-party skills in the FULL profile), the seven approved MCP
+thirteen bundled skills (plus 29 pinned third-party skills in the FULL profile), the seven approved MCP
 integrations, runtime plugins and a one-command Windows installer. Clone it on a fresh
 machine, run `install.cmd -Live`, authenticate, and keep developing.
 
@@ -12,7 +12,7 @@ machine, run `install.cmd -Live`, authenticate, and keep developing.
 - **33 specialized agents** - one non-writing Factory Director plus 32 specialist subagents,
   generated from `config/source/agent-catalog.json`.
 - **Automatic Windows installation** - host inspection, dependency detection/install, backup, health check.
-- **CORE and FULL profiles** - 10 bundled engineering skills, or 39 with the 29 pinned third-party skills.
+- **CORE and FULL profiles** - 13 bundled engineering skills, or 42 with the 29 pinned third-party skills.
 - **MCP integration** - 7 approved servers: Context7, GitHub, Firecrawl, Supermemory, MarkItDown, Playwright, CodeGraph.
 - **Engineering skills and Design Studio** - delegation protocol, design-first workflow, execution modes.
 - **Project orchestration** - dependency-aware plans, parallel child sessions, one owner per change surface.

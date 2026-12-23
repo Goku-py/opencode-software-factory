@@ -16,14 +16,14 @@ the catalog. No agent contains a model field.
 
 | Class | Count | Source | Redistribution |
 |---|---|---|---|
-| Repo-owned CORE | 10 | `.opencode/skills/<id>/SKILL.md` | Bundled (factory repository) |
+| Repo-owned CORE | 13 | `.opencode/skills/<id>/SKILL.md` | Bundled (factory repository) |
 | Pinned motion skills | 17 | `https://github.com/emilkowalski/skills`, pin `82d613b2...` | Fetched and hash-verified in FULL |
 | User-inherited | 53 | the user's global library | Not redistributed |
 
-The 10 CORE skill IDs are `database-engineering`, `database-migration-safety`,
-`factory-delegation`, `feature-map-statechart`, `git-worktree-isolation`,
-`product-specification`, `project-verification`, `recall`, `reliability-engineering` and
-`system-design`. The inventory totals 80 entries.
+The 13 CORE skill IDs are `database-engineering`, `database-migration-safety`,
+`factory-delegation`, `feature-map-statechart`, `git-worktree-isolation`, `interactive-media`,
+`motion-system`, `premium-web-direction`, `product-specification`, `project-verification`,
+`recall`, `reliability-engineering` and `system-design`. The inventory totals 95 entries.
 
 ## MCP servers (desired 7)
 

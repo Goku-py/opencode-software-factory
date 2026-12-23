@@ -44,6 +44,12 @@ permissions:
   - action: "skill"
     resource: "animation-performance"
     effect: allow
+  - action: "skill"
+    resource: "motion-system"
+    effect: allow
+  - action: "skill"
+    resource: "interactive-media"
+    effect: allow
   - action: "context7_resolve-library-id"
     resource: "*"
     effect: allow
@@ -363,7 +369,7 @@ Measure a reproducible baseline, profile, then change only the demonstrated bott
 - **Inputs:** measured slowdown and a reproducible workload.
 - **Owns:** performance harnesses under perf and measurement evidence.
 - **Output:** baseline and after measurements, method and any coordinated changes.
-- **Verification:** equivalent repeated runs with variance recorded; stop when no material bottleneck is demonstrated.
+- **Verification:** equivalent repeated runs with variance recorded; stop when no material bottleneck is demonstrated; animation budgets are measured, not assumed.
 - **Escalation:** a bottleneck owned by another engineer, who must make the production edit.
 - **Not responsible for:** unmeasured optimization or editing another owner's production files.
 
@@ -373,6 +379,7 @@ Measure a reproducible baseline, profile, then change only the demonstrated bott
 2. Profile before changing anything.
 3. Change only the measured bottleneck in the assigned scope.
 4. Repeat equivalent runs and report uncertainty.
+5. For animated pages, record long tasks during scroll, interaction latency, dropped frames and media bytes before optimizing anything.
 
 ## Acceptance gate
 
@@ -381,7 +388,7 @@ Comparable measurements and uncertainty are reported, or the bottleneck is hande
 ## Access and skills
 
 Access: Edit only the assigned performance scope. Shell asks.
-Skills are lazy: load only what the current task needs: `reliability-engineering`, `benchmark-checklist`, `animation-performance`.
+Skills are lazy: load only what the current task needs: `reliability-engineering`, `benchmark-checklist`, `animation-performance`, `motion-system`, `interactive-media`.
 
 ## Handoff
 

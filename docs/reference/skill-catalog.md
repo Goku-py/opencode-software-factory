@@ -1,18 +1,37 @@
 # Skill catalog
 
 Configuration **V22**. `config/source/skills.inventory.json` is the machine-readable authority
-(92 entries: 10 CORE, 29 pinned third-party, 53 user-inherited - the file's
-`primary_ownership_totals` block still reports 80 and disagrees with its own entries):
+(95 entries: 13 CORE, 29 pinned third-party, 53 user-inherited; the ownership totals now
+reconcile with the entries):
 
 | Class | Count | Notes |
 |---|---|---|
-| Repo-owned CORE | 10 | database-engineering, database-migration-safety, factory-delegation, feature-map-statechart, git-worktree-isolation, product-specification, project-verification, recall, reliability-engineering, system-design |
+| Repo-owned CORE | 13 | database-engineering, database-migration-safety, factory-delegation, feature-map-statechart, git-worktree-isolation, interactive-media, motion-system, premium-web-direction, product-specification, project-verification, recall, reliability-engineering, system-design |
 | Pinned third-party | 29 | fetched and hash-verified in the FULL profile: emilkowalski/skills 17 (MIT), jakubkrehel/skills 10 (MIT), anthropics/skills 1 (Apache-2.0), Dammyjay93/interface-design 1 (MIT) |
 | User-inherited | 53 | from your global library; not redistributed |
 
-Only the 10 CORE skills are bundled. Agents grant skills explicitly by ID; there is no
+Ownership totals (`primary_ownership_totals`): CORE_V19 8, CORE_V21 2, CORE_V22 3,
+FETCHED_THIRD_PARTY 29, USER_INHERITED 53 - 95 in total.
+
+Only the 13 CORE skills are bundled. Agents grant skills explicitly by ID; there is no
 `skill * allow`. The inventory is validated by `scripts/validate.py` (on-disk CORE directories
 match, every granted skill exists, owners are current catalog IDs).
+
+## New CORE design skills (V22)
+
+V22 adds three repo-owned CORE design skills. They are bundled like the other CORE skills and are
+structurally verified only (SKILL.md + frontmatter; native load NOT_TESTED - no functional claim).
+These are additive grants only: no agent access, write path or ownership changes.
+
+| Skill | Purpose | Authorized agents |
+|---|---|---|
+| premium-web-direction | premium web design direction | design-reviewer, frontend-engineer |
+| motion-system | motion system design | design-reviewer, frontend-engineer, performance-engineer, ui-state-engineer |
+| interactive-media | interactive media | frontend-engineer, mobile-desktop-engineer, performance-engineer |
+
+The one-line purposes restate each skill ID; each `SKILL.md` is the authority on its scope.
+Authorized agents are the inventory `authorized_agents` entries - agents not listed are not
+granted the skill.
 
 ## Pinned third-party UI collections (FULL profile)
 
@@ -30,42 +49,45 @@ Provenance class: `FETCHED_THIRD_PARTY` / `VERIFIED_UPSTREAM` (inventory).
 | interface-design | https://github.com/Dammyjay93/interface-design | `2f9be3206855bcb2d1d0af262c8bae25cba6658d` | MIT | 1 (interface-design) |
 | jakub-ui | https://github.com/jakubkrehel/skills | `2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a` | MIT | 10 |
 
-Authorized agents per skill (inventory `authorized_agents`; "none" means no agent is granted it):
+Authorized agents per skill (inventory `authorized_agents`; "none" means no agent is granted it).
+Reconciled against `config/source/skills.inventory.json` on 2026-12-23; agent lists below follow the
+inventory's order:
 
 | Skill | Collection | Authorized agents |
 |---|---|---|
-| animate | motion | frontend-engineer, ui-state-engineer |
+| animate | motion | frontend-engineer |
 | animation-performance | motion | performance-engineer |
 | animation-vocabulary | motion | none |
 | apple-design | motion | none |
-| break-ui | motion | bug-reproducer, frontend-engineer, qa-verifier, test-engineer, ui-state-engineer |
-| choreograph | motion | frontend-engineer, ui-state-engineer |
-| emil-design-eng | motion | accessibility-reviewer, design-reviewer |
-| find-animation-opportunities | motion | none |
-| fix-layout-shift | motion | frontend-engineer, ui-state-engineer |
+| break-ui | motion | qa-verifier, test-engineer, bug-reproducer |
+| choreograph | motion | frontend-engineer |
+| emil-design-eng | motion | design-reviewer |
+| find-animation-opportunities | motion | design-reviewer |
+| fix-layout-shift | motion | frontend-engineer |
 | gestures | motion | frontend-engineer, ui-state-engineer |
-| improve-animations | motion | accessibility-reviewer, design-reviewer |
-| interrupt-ui | motion | bug-reproducer, frontend-engineer, qa-verifier, test-engineer, ui-state-engineer |
-| learn-taste | motion | accessibility-reviewer, design-reviewer |
-| mobile-native | motion | none |
-| remove-animations | motion | none |
-| review-animations | motion | accessibility-reviewer, code-reviewer, design-reviewer, integration-engineer, release-reviewer |
-| ui-research | motion | none |
+| improve-animations | motion | design-reviewer |
+| interrupt-ui | motion | frontend-engineer, ui-state-engineer |
+| learn-taste | motion | none |
+| mobile-native | motion | mobile-desktop-engineer |
+| remove-animations | motion | frontend-engineer |
+| review-animations | motion | design-reviewer |
+| ui-research | motion | design-reviewer |
 | better-accessibility | jakub-ui | accessibility-reviewer |
 | better-colors | jakub-ui | design-reviewer |
-| better-interface | jakub-ui | accessibility-reviewer, design-reviewer |
+| better-interface | jakub-ui | design-reviewer, accessibility-reviewer |
 | better-layout | jakub-ui | frontend-engineer |
-| better-motion | jakub-ui | frontend-engineer, ui-state-engineer |
+| better-motion | jakub-ui | ui-state-engineer |
 | better-typography | jakub-ui | design-reviewer |
 | better-ui | jakub-ui | frontend-engineer |
 | build-design | jakub-ui | frontend-engineer |
 | interface-review | jakub-ui | design-reviewer |
-| viewport-audit | jakub-ui | frontend-engineer |
+| viewport-audit | jakub-ui | none |
 | frontend-design | frontend-design | design-reviewer |
 | interface-design | interface-design | design-reviewer, frontend-engineer |
 
-Note: `ui-research` has an empty `authorized_agents` list here, but the V22 agent catalog lists it
-in `design-reviewer`'s skills array - the two sources disagree.
+Note: an earlier revision of this table showed `ui-research` with an empty `authorized_agents`
+list and flagged a disagreement with the V22 agent catalog. The inventory now grants
+`ui-research` to `design-reviewer`, and the row above matches it.
 
 ### Not included
 

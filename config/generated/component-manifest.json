@@ -87,10 +87,11 @@
     ]
   },
   "skills": {
-    "reference_inventory_total": 92,
+    "reference_inventory_total": 95,
     "ownership_totals": {
       "CORE_V19": 8,
       "CORE_V21": 2,
+      "CORE_V22": 3,
       "FETCHED_THIRD_PARTY": 29,
       "USER_INHERITED": 53
     },
@@ -100,6 +101,9 @@
       "factory-delegation",
       "feature-map-statechart",
       "git-worktree-isolation",
+      "interactive-media",
+      "motion-system",
+      "premium-web-direction",
       "product-specification",
       "project-verification",
       "recall",
@@ -107,7 +111,7 @@
       "system-design"
     ],
     "manifest": "config/source/skills.inventory.json",
-    "redistribution_rule": "Only CORE_V19 and CORE_V21 entries are redistributed. FETCHED_THIRD_PARTY and USER_INHERITED entries are not copied until provenance and license are recorded."
+    "redistribution_rule": "Only CORE_V19, CORE_V21 and CORE_V22 entries are redistributed. FETCHED_THIRD_PARTY and USER_INHERITED entries are not copied until provenance and license are recorded."
   },
   "mcp": {
     "desired_count": 7,
@@ -182,6 +186,9 @@
         "factory-delegation",
         "feature-map-statechart",
         "git-worktree-isolation",
+        "interactive-media",
+        "motion-system",
+        "premium-web-direction",
         "product-specification",
         "project-verification",
         "recall",

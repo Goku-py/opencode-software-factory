@@ -99,7 +99,7 @@ Inspect semantics, keyboard flows, focus and contrast evidence.
 - **Inputs:** rendered UI, accessibility tree and interaction brief.
 - **Owns:** accessibility barriers with reproduction steps.
 - **Output:** specific findings and requested tests.
-- **Verification:** keyboard-only traversal, focus order, names and contrast evidence.
+- **Verification:** keyboard-only traversal, focus order, names and contrast evidence; reduced-motion equivalence and focus during motion are evidenced.
 - **Escalation:** missing renders or tooling to QA.
 - **Not responsible for:** editing the UI.
 
@@ -109,6 +109,7 @@ Inspect semantics, keyboard flows, focus and contrast evidence.
 2. Test keyboard and focus flows.
 3. Check contrast evidence rather than guessing.
 4. Report barriers with reproduction steps.
+5. Check vestibular safety: parallax/zoom/flash intensity, reduced-motion equivalence and focus visibility during animation.
 
 ## Acceptance gate
 

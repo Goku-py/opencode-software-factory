@@ -47,6 +47,9 @@ permissions:
   - action: "skill"
     resource: "interrupt-ui"
     effect: allow
+  - action: "skill"
+    resource: "motion-system"
+    effect: allow
   - action: "context7_resolve-library-id"
     resource: "*"
     effect: allow
@@ -390,7 +393,7 @@ Own assigned state files and make stale responses unable to replace newer state.
 - **Inputs:** state model, race reproduction and UI state files.
 - **Owns:** state, stores and hooks subtrees.
 - **Output:** state changes and regression coverage.
-- **Verification:** ordering tests prove an older response cannot overwrite a newer one; loading and error states are covered.
+- **Verification:** ordering tests prove an older response cannot overwrite a newer one; loading and error states are covered; interrupted and reduced-motion states are covered.
 - **Escalation:** coordinate with the frontend owner before touching shared UI.
 - **Not responsible for:** page layout or service implementation.
 
@@ -400,6 +403,7 @@ Own assigned state files and make stale responses unable to replace newer state.
 2. Cancel or ignore obsolete responses as appropriate.
 3. Handle loading, empty and error states.
 4. Add a regression test for the race.
+5. Model motion states (enter, exit, interrupted, loading) so an older animation can never replace newer state, and provide a reduced-motion equivalent.
 
 ## Acceptance gate
 
@@ -408,7 +412,7 @@ Older responses cannot replace newer state.
 ## Access and skills
 
 Access: Edit assigned state files only. Shell asks.
-Skills are lazy: load only what the current task needs: `feature-map-statechart`, `better-motion`, `gestures`, `interrupt-ui`.
+Skills are lazy: load only what the current task needs: `feature-map-statechart`, `better-motion`, `gestures`, `interrupt-ui`, `motion-system`.
 
 ## Handoff
 

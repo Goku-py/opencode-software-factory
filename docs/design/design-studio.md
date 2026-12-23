@@ -21,6 +21,24 @@ path (`frontend-engineer` + tokens/CSS-first), one verification path (Playwright
 measured contrast + QA in-browser checks + `code-reviewer` visual audit). No UI library is
 installed globally.
 
+## Reference archetypes (studied 2026-12-23)
+
+Six reference sources were studied on 2026-12-23 for direction vocabulary. Research used the
+built-in web tools because Firecrawl was unavailable (explicit fallback, not a preference).
+Nothing was installed or copied from them.
+
+| Source | Studied for | What it contributed |
+|---|---|---|
+| componentry.dev | component craft | animated component showcase, playgrounds, microinteractions |
+| motion.dev | motion craft | layout, gestures, scroll-linked values, springs, 3D, performance tooling |
+| Awwwards SOTY | award ceiling | WebGL/3D, art direction, storytelling, custom type; winners include Lando Norris 2025, Igloo Inc 2024, Lusion v3 2023 |
+| Awwwards SOTM | award tier | the tier below SOTY |
+| Awwwards nominees | emerging tier | the emerging tier |
+| siteofsites.co | curation taxonomy | Big Type, Experimental, Grid, Type-Based, Mode switching, 3D elements, Scrollitelling, Menu bar, Creative coding |
+
+The taxonomy names are recorded as the curation site labels them; they are vocabulary for
+reference discussion, not requirements to imitate.
+
 ## Workflow (design-first, for substantial interface work)
 
 1. **Understand**: audience, business goal, functional requirements (missing goals = a BLOCKED
@@ -42,6 +60,22 @@ installed globally.
 10. **Accept**: only when rubric must-pass items are met; subjective verdicts are labeled with the
     critic named.
 
+## Creative direction gate and visual verification
+
+**Gate before implementation**: a direction brief is required before any implementation. It covers
+identity, typography, composition and motion language, as 2-3 options with trade-offs. Implementation
+does not start until a direction is selected (the Director/user selects; subjective or consequential
+choices are a human approval gate, consistent with the workflow above).
+
+**Verification after implementation** - all of the following are required before acceptance:
+
+- desktop and mobile renders;
+- interaction captures (states and transitions exercised, not just static screens);
+- a reduced-motion pass (`prefers-reduced-motion` verified in the render);
+- a console check (no console errors beyond a known favicon).
+
+Missing evidence is a NOT_TESTED item, not a pass.
+
 ## Design quality contract (assessed per fixture)
 
 Layout/composition · typography/hierarchy · color harmony + measured contrast · spacing
@@ -59,7 +93,57 @@ libraries.
 Purposeful only (feedback, wayfinding, state-change comprehension). `prefers-reduced-motion` is
 respected. Touch targets >=44px; all interactions keyboard-operable with visible focus.
 Performance is measured, not assumed: animations limited to transform/opacity; timing recorded
-where claimed. No animation library is adopted in fixtures (CSS transitions only).
+where claimed. In fixtures, no animation library is adopted (CSS transitions only) - that is the
+fixture rule. For real projects, the `interactive-media` skill governs library selection per
+project (motion is the default UI layer); see [Animation library selection](#animation-library-selection).
+
+## Motion language
+
+Every site defines its motion language as part of the direction brief, before implementation:
+
+- **Named motion character**: one name for how the site moves, chosen per site from the brief
+  (for example precise, playful, cinematic) and recorded in the direction brief.
+- **Duration/easing/spring tokens**: named tokens for durations (fast/base/scene), easings
+  (standard/enter/exit) and springs (stiffness/damping) where a spring is used. Values are
+  recorded where claimed - never asserted without measurement.
+- **Entrance grammar and stagger**: how elements enter (order, delay, stagger step) and what enters
+  together versus separately.
+- **Scroll narrative**: what changes as the user scrolls, and which moments are scroll-linked
+  values versus one-shot triggers.
+- **Microinteraction tone**: the feel of hover/focus/press/state-change feedback, consistent with
+  the named character.
+- **Interruption rules**: what happens when a motion is interrupted (reversal, completion,
+  cancellation); an interruption must never strand the UI in an inconsistent state.
+- **Reduced-motion equivalent**: every motion has a `prefers-reduced-motion` equivalent (static or
+  cross-fade) that preserves comprehension.
+- **Performance budget**: a stated budget for what may animate (transform/opacity), measured before
+  and after, with the evidence recorded.
+
+Motion must serve the brand and the user journey. Decorative motion that competes with the task is
+rejected in critique regardless of technical quality.
+
+## Animation library selection
+
+When a brief needs more than the CSS-only fixture default, select a library by layer, not by
+familiarity:
+
+1. **Inspect existing dependencies first** - reuse what the project already ships before adding
+   anything.
+2. **One engine per layer** - no two libraries doing the same job.
+3. **Verify licenses before adoption** - an unlicensed source is reference-only.
+
+| Layer | Preferred engine |
+|---|---|
+| React UI motion | motion |
+| SVG timelines | anime |
+| Played graphics (exported animation) | Lottie |
+| Canvas scenes | Konva |
+| 3D | Lume / Three |
+| Offline motion graphics | motion-canvas |
+| Offline 3D assets | Blender |
+
+No redundant animation engines: if a layer already has an engine, extend it instead of adding a
+second one.
 
 ## Visual evaluation rubric (QA + reviewer)
 

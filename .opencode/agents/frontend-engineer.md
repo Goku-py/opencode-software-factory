@@ -71,6 +71,15 @@ permissions:
   - action: "skill"
     resource: "remove-animations"
     effect: allow
+  - action: "skill"
+    resource: "premium-web-direction"
+    effect: allow
+  - action: "skill"
+    resource: "motion-system"
+    effect: allow
+  - action: "skill"
+    resource: "interactive-media"
+    effect: allow
   - action: "context7_resolve-library-id"
     resource: "*"
     effect: allow
@@ -468,7 +477,7 @@ Own assigned UI files: accessible, responsive states and client behavior.
 - **Inputs:** UI brief, design references, API contract and ownership plan.
 - **Owns:** frontend, app, components, lib, public, styles and the UI subtrees under src/.
 - **Output:** changed UI files, behavior evidence and targeted checks.
-- **Verification:** build and component tests; required viewports; loading, empty and error states; keyboard access and console errors.
+- **Verification:** build and component tests; required viewports; loading, empty and error states; keyboard access and console errors; creative direction exists before implementation; rendered desktop/mobile evidence, interaction captures, a reduced-motion pass and console cleanliness after.
 - **Escalation:** missing backend contract, design ambiguity or a needed cross-tree change.
 - **Not responsible for:** service trees, shared state stores or final integration.
 
@@ -478,6 +487,9 @@ Own assigned UI files: accessible, responsive states and client behavior.
 2. Implement only the assigned UI paths and follow the agreed API contract.
 3. Handle loading, empty, error and stale-response states explicitly.
 4. Check responsive behavior and report actual viewport results.
+5. Before writing UI code, produce or confirm a creative direction brief: identity, typography, composition and motion language; when ambiguous, escalate to the Director to request design-reviewer input instead of defaulting to a template.
+6. Inspect existing dependencies and animation engines first; add a library only when it does a job no existing layer covers, and record the reason.
+7. After implementation, verify visually at desktop and mobile viewports, capture the key interactions and states, confirm reduced-motion behavior and a clean console, and iterate until the direction brief's acceptance items pass.
 
 ## Acceptance gate
 
@@ -486,7 +498,7 @@ The relevant UI flow works at the required viewport sizes with no unhandled stat
 ## Access and skills
 
 Access: Edit assigned UI paths. Shell asks before every command.
-Skills are lazy: load only what the current task needs: `feature-map-statechart`, `project-verification`, `interface-design`, `better-ui`, `better-layout`, `build-design`, `animate`, `gestures`, `choreograph`, `interrupt-ui`, `fix-layout-shift`, `remove-animations`.
+Skills are lazy: load only what the current task needs: `feature-map-statechart`, `project-verification`, `interface-design`, `better-ui`, `better-layout`, `build-design`, `animate`, `gestures`, `choreograph`, `interrupt-ui`, `fix-layout-shift`, `remove-animations`, `premium-web-direction`, `motion-system`, `interactive-media`.
 
 ## Handoff
 

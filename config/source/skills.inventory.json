@@ -1,20 +1,21 @@
 {
   "schema": 3,
-  "generated": "2026-12-21",
+  "generated": "2026-12-23",
   "counting_rule": "exactly one primary ownership per skill; capability groups are secondary and may overlap",
   "reference_environment": {
     "global_skills_dir": "~/.config/opencode/skills",
-    "total": 92,
+    "total": 95,
     "motion_pin": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
-    "repo_owned_total": 10
+    "repo_owned_total": 13
   },
   "primary_ownership_totals": {
     "CORE_V19": 8,
     "CORE_V21": 2,
+    "CORE_V22": 3,
     "FETCHED_THIRD_PARTY": 29,
     "USER_INHERITED": 53
   },
-  "redistribution_rule": "Only CORE_V19 and CORE_V21 entries are redistributed. FETCHED_THIRD_PARTY and USER_INHERITED entries are not copied until provenance and license are recorded.",
+  "redistribution_rule": "Only CORE_V19, CORE_V21 and CORE_V22 entries are redistributed. FETCHED_THIRD_PARTY and USER_INHERITED entries are not copied until provenance and license are recorded.",
   "skills": [
     {
       "id": "a11y-debugging",
@@ -909,6 +910,26 @@
       "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
     },
     {
+      "id": "interactive-media",
+      "ownership": "CORE_V22",
+      "provenance": "VERIFIED_LOCAL",
+      "source": "repo:.opencode/skills/interactive-media",
+      "pin": null,
+      "license": "V22 repository",
+      "install_mode": "bundled",
+      "required": true,
+      "expected_path": ".opencode/skills/interactive-media",
+      "capability_groups": [
+        "design-studio"
+      ],
+      "authorized_agents": [
+        "frontend-engineer",
+        "mobile-desktop-engineer",
+        "performance-engineer"
+      ],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
       "id": "interface-design",
       "ownership": "FETCHED_THIRD_PARTY",
       "provenance": "VERIFIED_UPSTREAM",
@@ -1087,6 +1108,28 @@
       "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
     },
     {
+      "id": "motion-system",
+      "ownership": "CORE_V22",
+      "provenance": "VERIFIED_LOCAL",
+      "source": "repo:.opencode/skills/motion-system",
+      "pin": null,
+      "license": "V22 repository",
+      "install_mode": "bundled",
+      "required": true,
+      "expected_path": ".opencode/skills/motion-system",
+      "capability_groups": [
+        "design-studio",
+        "motion"
+      ],
+      "authorized_agents": [
+        "design-reviewer",
+        "frontend-engineer",
+        "performance-engineer",
+        "ui-state-engineer"
+      ],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
       "id": "open-pr",
       "ownership": "USER_INHERITED",
       "provenance": "UNRESOLVED",
@@ -1098,6 +1141,26 @@
       "expected_path": "~/.config/opencode/skills/open-pr",
       "capability_groups": [],
       "authorized_agents": [],
+      "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
+    },
+    {
+      "id": "premium-web-direction",
+      "ownership": "CORE_V22",
+      "provenance": "VERIFIED_LOCAL",
+      "source": "repo:.opencode/skills/premium-web-direction",
+      "pin": null,
+      "license": "V22 repository",
+      "install_mode": "bundled",
+      "required": true,
+      "expected_path": ".opencode/skills/premium-web-direction",
+      "capability_groups": [
+        "design-studio",
+        "motion"
+      ],
+      "authorized_agents": [
+        "design-reviewer",
+        "frontend-engineer"
+      ],
       "verification": "structural (SKILL.md + frontmatter); native load NOT_TESTED"
     },
     {

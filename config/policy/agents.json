@@ -643,7 +643,10 @@
         "choreograph",
         "interrupt-ui",
         "fix-layout-shift",
-        "remove-animations"
+        "remove-animations",
+        "premium-web-direction",
+        "motion-system",
+        "interactive-media"
       ],
       "mcp_tools": [
         "context7_resolve-library-id",
@@ -811,7 +814,9 @@
       "skills": [
         "reliability-engineering",
         "benchmark-checklist",
-        "animation-performance"
+        "animation-performance",
+        "motion-system",
+        "interactive-media"
       ],
       "mcp_tools": [
         "context7_resolve-library-id",
@@ -847,7 +852,9 @@
         "improve-animations",
         "emil-design-eng",
         "find-animation-opportunities",
-        "ui-research"
+        "ui-research",
+        "premium-web-direction",
+        "motion-system"
       ],
       "mcp_tools": [
         "playwright_browser_navigate",
@@ -1107,7 +1114,8 @@
         "feature-map-statechart",
         "better-motion",
         "gestures",
-        "interrupt-ui"
+        "interrupt-ui",
+        "motion-system"
       ],
       "mcp_tools": [
         "context7_resolve-library-id",
@@ -1472,7 +1480,8 @@
       "subagent_allowlist": [],
       "skills": [
         "project-verification",
-        "mobile-native"
+        "mobile-native",
+        "interactive-media"
       ],
       "mcp_tools": [
         "github_get_file_contents",

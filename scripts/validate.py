@@ -285,7 +285,17 @@ except Exception as exc:
 try:
     inv = json.loads(read("config/source/skills.inventory.json"))
     core = sorted(s["id"] for s in inv["skills"] if str(s.get("ownership", "")).startswith("CORE"))
-    check("inventory lists the 10 repo-owned CORE skills", len(core) == 10, str(core))
+    repo_total = inv["reference_environment"]["repo_owned_total"]
+    check(f"inventory lists the {repo_total} repo-owned CORE skills", len(core) == repo_total, str(core))
+    counted = {}
+    for skill in inv["skills"]:
+        counted[skill["ownership"]] = counted.get(skill["ownership"], 0) + 1
+    check("inventory ownership totals reconcile with its entries",
+          counted == inv["primary_ownership_totals"],
+          f"counted={counted} declared={inv['primary_ownership_totals']}")
+    check("inventory reference total equals its entries",
+          sum(counted.values()) == inv["reference_environment"]["total"],
+          f"entries={sum(counted.values())} declared={inv['reference_environment']['total']}")
     disk = sorted(p.name for p in (ROOT / ".opencode" / "skills").iterdir() if p.is_dir())
     check("repo skill directories exactly match inventory CORE entries", disk == core)
     known = {s["id"] for s in inv["skills"]}

@@ -74,6 +74,12 @@ permissions:
   - action: "skill"
     resource: "ui-research"
     effect: allow
+  - action: "skill"
+    resource: "premium-web-direction"
+    effect: allow
+  - action: "skill"
+    resource: "motion-system"
+    effect: allow
   - action: "playwright_browser_navigate"
     resource: "*"
     effect: allow
@@ -146,15 +152,17 @@ Compare rendered evidence with the brief and report specific design findings. St
 6. Describe layout, typography, states and motion.
 7. Record sources and usage rights.
 8. Offer distinct directions rather than one imitation.
+9. Audit the direction: does the page have its own identity, typography, composition and motion language, or is it a generic template?
+10. Review motion as a system - entrance order, stagger, scroll narrative, microinteractions, interruption and reduced motion - and require desktop and mobile evidence.
 
 ## Acceptance gate
 
-Findings cite specific screens and elements. References support the brief and provenance is recorded.
+Findings cite specific screens and elements. References support the brief and provenance is recorded. Distinctiveness and the motion language are checked, not only hierarchy and spacing.
 
 ## Access and skills
 
 Access: Read only. Read only; external access requires configured permission.
-Skills are lazy: load only what the current task needs: `feature-map-statechart`, `design-system-audit`, `frontend-design`, `interface-design`, `better-interface`, `better-typography`, `better-colors`, `interface-review`, `review-animations`, `improve-animations`, `emil-design-eng`, `find-animation-opportunities`, `ui-research`.
+Skills are lazy: load only what the current task needs: `feature-map-statechart`, `design-system-audit`, `frontend-design`, `interface-design`, `better-interface`, `better-typography`, `better-colors`, `interface-review`, `review-animations`, `improve-animations`, `emil-design-eng`, `find-animation-opportunities`, `ui-research`, `premium-web-direction`, `motion-system`.
 
 ## Handoff
 

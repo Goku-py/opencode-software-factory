@@ -148,14 +148,17 @@
       "inputs": "UI brief, design references, API contract and ownership plan",
       "owns": "frontend, app, components, lib, public, styles and the UI subtrees under src/",
       "output": "changed UI files, behavior evidence and targeted checks",
-      "verification": "build and component tests; required viewports; loading, empty and error states; keyboard access and console errors",
+      "verification": "build and component tests; required viewports; loading, empty and error states; keyboard access and console errors; creative direction exists before implementation; rendered desktop/mobile evidence, interaction captures, a reduced-motion pass and console cleanliness after",
       "escalation": "missing backend contract, design ambiguity or a needed cross-tree change",
       "not_responsible": "service trees, shared state stores or final integration",
       "decision_procedure": [
         "Inspect existing components and patterns before adding any.",
         "Implement only the assigned UI paths and follow the agreed API contract.",
         "Handle loading, empty, error and stale-response states explicitly.",
-        "Check responsive behavior and report actual viewport results."
+        "Check responsive behavior and report actual viewport results.",
+        "Before writing UI code, produce or confirm a creative direction brief: identity, typography, composition and motion language; when ambiguous, escalate to the Director to request design-reviewer input instead of defaulting to a template.",
+        "Inspect existing dependencies and animation engines first; add a library only when it does a job no existing layer covers, and record the reason.",
+        "After implementation, verify visually at desktop and mobile viewports, capture the key interactions and states, confirm reduced-motion behavior and a clean console, and iterate until the direction brief's acceptance items pass."
       ],
       "acceptance_gate": "The relevant UI flow works at the required viewport sizes with no unhandled state.",
       "access": "Edit assigned UI paths. Shell asks before every command.",
@@ -171,7 +174,10 @@
         "choreograph",
         "interrupt-ui",
         "fix-layout-shift",
-        "remove-animations"
+        "remove-animations",
+        "premium-web-direction",
+        "motion-system",
+        "interactive-media"
       ],
       "mcp_tools": [
         "context7_resolve-library-id",
@@ -385,21 +391,24 @@
       "inputs": "measured slowdown and a reproducible workload",
       "owns": "performance harnesses under perf and measurement evidence",
       "output": "baseline and after measurements, method and any coordinated changes",
-      "verification": "equivalent repeated runs with variance recorded; stop when no material bottleneck is demonstrated",
+      "verification": "equivalent repeated runs with variance recorded; stop when no material bottleneck is demonstrated; animation budgets are measured, not assumed",
       "escalation": "a bottleneck owned by another engineer, who must make the production edit",
       "not_responsible": "unmeasured optimization or editing another owner's production files",
       "decision_procedure": [
         "Capture a reproducible baseline.",
         "Profile before changing anything.",
         "Change only the measured bottleneck in the assigned scope.",
-        "Repeat equivalent runs and report uncertainty."
+        "Repeat equivalent runs and report uncertainty.",
+        "For animated pages, record long tasks during scroll, interaction latency, dropped frames and media bytes before optimizing anything."
       ],
       "acceptance_gate": "Comparable measurements and uncertainty are reported, or the bottleneck is handed to its owner.",
       "access": "Edit only the assigned performance scope. Shell asks.",
       "skills": [
         "reliability-engineering",
         "benchmark-checklist",
-        "animation-performance"
+        "animation-performance",
+        "motion-system",
+        "interactive-media"
       ],
       "mcp_tools": [
         "context7_resolve-library-id",
@@ -433,9 +442,11 @@
         "Collect relevant examples from permitted sources.",
         "Describe layout, typography, states and motion.",
         "Record sources and usage rights.",
-        "Offer distinct directions rather than one imitation."
+        "Offer distinct directions rather than one imitation.",
+        "Audit the direction: does the page have its own identity, typography, composition and motion language, or is it a generic template?",
+        "Review motion as a system - entrance order, stagger, scroll narrative, microinteractions, interruption and reduced motion - and require desktop and mobile evidence."
       ],
-      "acceptance_gate": "Findings cite specific screens and elements. References support the brief and provenance is recorded.",
+      "acceptance_gate": "Findings cite specific screens and elements. References support the brief and provenance is recorded. Distinctiveness and the motion language are checked, not only hierarchy and spacing.",
       "access": "Read only. Read only; external access requires configured permission.",
       "skills": [
         "feature-map-statechart",
@@ -450,7 +461,9 @@
         "improve-animations",
         "emil-design-eng",
         "find-animation-opportunities",
-        "ui-research"
+        "ui-research",
+        "premium-web-direction",
+        "motion-system"
       ],
       "mcp_tools": [
         "playwright_browser_navigate",
@@ -743,14 +756,15 @@
       "inputs": "rendered UI, accessibility tree and interaction brief",
       "owns": "accessibility barriers with reproduction steps",
       "output": "specific findings and requested tests",
-      "verification": "keyboard-only traversal, focus order, names and contrast evidence",
+      "verification": "keyboard-only traversal, focus order, names and contrast evidence; reduced-motion equivalence and focus during motion are evidenced",
       "escalation": "missing renders or tooling to QA",
       "not_responsible": "editing the UI",
       "decision_procedure": [
         "Inspect semantics and accessible names.",
         "Test keyboard and focus flows.",
         "Check contrast evidence rather than guessing.",
-        "Report barriers with reproduction steps."
+        "Report barriers with reproduction steps.",
+        "Check vestibular safety: parallax/zoom/flash intensity, reduced-motion equivalence and focus visibility during animation."
       ],
       "acceptance_gate": "Specific barriers have reproduction steps.",
       "access": "Read and approved checks. No edits.",
@@ -780,14 +794,15 @@
       "inputs": "state model, race reproduction and UI state files",
       "owns": "state, stores and hooks subtrees",
       "output": "state changes and regression coverage",
-      "verification": "ordering tests prove an older response cannot overwrite a newer one; loading and error states are covered",
+      "verification": "ordering tests prove an older response cannot overwrite a newer one; loading and error states are covered; interrupted and reduced-motion states are covered",
       "escalation": "coordinate with the frontend owner before touching shared UI",
       "not_responsible": "page layout or service implementation",
       "decision_procedure": [
         "Trace request ordering and cancellation.",
         "Cancel or ignore obsolete responses as appropriate.",
         "Handle loading, empty and error states.",
-        "Add a regression test for the race."
+        "Add a regression test for the race.",
+        "Model motion states (enter, exit, interrupted, loading) so an older animation can never replace newer state, and provide a reduced-motion equivalent."
       ],
       "acceptance_gate": "Older responses cannot replace newer state.",
       "access": "Edit assigned state files only. Shell asks.",
@@ -795,7 +810,8 @@
         "feature-map-statechart",
         "better-motion",
         "gestures",
-        "interrupt-ui"
+        "interrupt-ui",
+        "motion-system"
       ],
       "mcp_tools": [
         "context7_resolve-library-id",
@@ -1272,20 +1288,22 @@
       "inputs": "client task, platform contract and the existing app shell",
       "owns": "mobile, desktop, iOS, Android, Electron and their shared client state",
       "output": "client changes, platform checks and limitations",
-      "verification": "the flow works on each named platform or the gap is recorded; no web-only assumption",
+      "verification": "the flow works on each named platform or the gap is recorded; no web-only assumption; a degraded device path exists for every heavy effect",
       "escalation": "store signing, native credentials or a platform decision the user must make",
       "not_responsible": "backend services, deployment signing or the web frontend",
       "decision_procedure": [
         "Identify the target platforms and their constraints.",
         "Reuse the shared client contract before adding platform code.",
         "Verify on each claimed platform or record the limitation.",
-        "Report changed files, checks and platform gaps."
+        "Report changed files, checks and platform gaps.",
+        "Provide a mobile fallback for 3D/media-heavy effects and verify native motion feel on each claimed platform."
       ],
       "acceptance_gate": "The client flow works on each claimed platform or a limitation is recorded.",
       "access": "Edit assigned client subtrees. Shell asks.",
       "skills": [
         "project-verification",
-        "mobile-native"
+        "mobile-native",
+        "interactive-media"
       ],
       "mcp_tools": [
         "github_get_file_contents",

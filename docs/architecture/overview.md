@@ -28,7 +28,7 @@ AGENTS.md                  repo instructions (director + safety rules)
 .opencode/
   opencode.jsonc           project config: default_agent=factory-director, no model, no MCP duplication
   agents/                  factory-director (primary) + 32 specialist subagents (generated)
-  skills/                  10 bundled lazy skills (factory-delegation is the delegation protocol)
+  skills/                  13 bundled lazy skills (factory-delegation is the delegation protocol)
   plugins/factory-runtime/ metadata-only runtime event log
   plugins/factory-shell-guard/ V22 shell write guard (runtime veto + audit)
 config/

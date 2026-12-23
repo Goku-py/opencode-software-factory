@@ -92,9 +92,17 @@ opencode auth login          # model providers (interactive)
 Copy-Item env.example .env    # MCP keys: CONTEXT7_API_KEY, FIRECRAWL_API_KEY, GITHUB_TOKEN, ...
 ```
 
-`.env` is gitignored. OAuth-based MCP servers (e.g. Supermemory) authenticate through
-OpenCode's `/mcps` flow. See [configuration](configuration.md) and
-[MCP auth](../integrations/mcp-auth.md).
+**Add all MCP API keys to `.env`.** After the installer finishes, put every MCP API key in
+`.env` at the repository root - the file beside `env.example` (in a standard clone:
+`<clone-dir>\opencode-software-factory\.env`). If `.env` does not exist yet, copy it from
+`env.example` first. The key names are `CONTEXT7_API_KEY`, `FIRECRAWL_API_KEY` and `GITHUB_TOKEN`.
+
+These values are read through `{env:...}` references from the environment OpenCode starts in, so
+the keys must be loaded into that environment before you start OpenCode.
+
+`.env` is gitignored and must never be committed. OAuth-based MCP servers (e.g. Supermemory) do
+not use `.env`; they authenticate through OpenCode's `/mcps` flow. See
+[configuration](configuration.md) and [MCP auth](../integrations/mcp-auth.md).
 
 ## Not verified in this environment
 
