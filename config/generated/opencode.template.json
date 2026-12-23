@@ -23,7 +23,7 @@
         "url": "https://api.githubcopilot.com/mcp/",
         "oauth": false,
         "headers": {
-          "Authorization": "{env:GITHUB_TOKEN}"
+          "Authorization": "Bearer {env:GITHUB_TOKEN}"
         }
       },
       "supermemory": {
@@ -55,7 +55,7 @@
         "url": "https://mcp.firecrawl.dev/v2/mcp",
         "oauth": false,
         "headers": {
-          "Authorization": "{env:FIRECRAWL_API_KEY}"
+          "Authorization": "Bearer {env:FIRECRAWL_API_KEY}"
         }
       },
       "codegraph": {
