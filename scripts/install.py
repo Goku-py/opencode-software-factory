@@ -1,192 +1,82 @@
-#!/usr/bin/env python3
-"""Install V19 factory agents/skills into a target OpenCode config dir.
-
-Safety contract:
-- --dry-run prints the plan and changes nothing.
-- The backup manifest is written BEFORE the first copy and rewritten after each file,
-  so a crash mid-install still leaves a usable manifest.
-- Existing files that would be overwritten (including a pre-existing snippet) are backed up first.
-- <target>/opencode.json is NEVER overwritten. If absent, the project config is copied as
-  opencode.jsonc; if present, a merge snippet is written next to it for manual merging.
-- Refuses targets inside this repo (would copy files onto themselves).
-- Usage: python scripts/install.py --target <config-dir> [--dry-run]
-"""
-import hashlib, json, shutil, sys
-from datetime import datetime, timezone
+"""Install the V23 project profile into an explicit project directory."""
+import argparse
+import json
+import os
 from pathlib import Path
+import tempfile
 
-ROOT = Path(__file__).resolve().parent.parent
-SRC_AGENTS = ROOT / ".opencode" / "agents"
-SRC_SKILLS = ROOT / ".opencode" / "skills"
-SRC_PLUGINS = ROOT / ".opencode" / "plugins"
-SRC_CFG = ROOT / ".opencode" / "opencode.jsonc"
+SOURCE = Path(__file__).resolve().parents[1]
 
-def sha(p): return hashlib.sha256(p.read_bytes()).hexdigest()
 
-def containment_problem(target, path):
-    """Return a problem string if `path` (under resolved `target`) traverses any symlink
-    component or resolves outside target; else None. Mirrors rollback.py containment."""
-    target = Path(target).resolve(); path = Path(path)
-    try:
-        rel = path.relative_to(target)
-    except ValueError:
-        return f"path escapes target: {path}"
-    cur = target
-    for part in rel.parts:
-        cur = cur / part
-        if cur.is_file():
-            try:
-                if cur.stat().st_nlink > 1:
-                    return f"hardlinked destination refused (st_nlink>1): {cur}"
-            except OSError:
-                pass
-        if cur.is_symlink():
-            return f"symlink component in write path: {cur} -> {cur.resolve()}"
-        if cur.exists() and cur.resolve() != cur.absolute():
-            return f"junction/reparse component in write path: {cur} -> {cur.resolve()}"
-        if not cur.exists():
-            break
-    resolved = path.resolve()
-    if resolved != target and target not in resolved.parents:
-        return f"resolved path escapes target: {path} -> {resolved}"
-    return None
+def merge(existing, incoming, location=""):
+    result = dict(existing)
+    for key, value in incoming.items():
+        name = f"{location}.{key}" if location else key
+        if key not in result:
+            result[key] = value
+        elif isinstance(result[key], dict) and isinstance(value, dict):
+            result[key] = merge(result[key], value, name)
+        elif result[key] != value:
+            raise ValueError(f"Configuration conflict at {name}; resolve it before installing")
+    return result
 
-def opt(args, key):
-    if key not in args: return None
-    i = args.index(key)
-    if i + 1 >= len(args):
-        print(f"FAIL {key} requires a value"); sys.exit(2)
-    return args[i + 1]
-
-def file_destination(target, path):
-    problem = containment_problem(target, path)
-    if problem:
-        return problem
-    if path.exists() and not path.is_file():
-        return f"non-file destination refused: {path}"
-    return None
-
-def plan(target):
-    ops = []
-    for p in sorted(SRC_AGENTS.glob("*.md")):
-        ops.append((p, target / "agents" / p.name))
-    for p in sorted(SRC_SKILLS.rglob("*")):
-        if p.is_file():
-            ops.append((p, target / "skills" / p.relative_to(SRC_SKILLS)))
-    if SRC_PLUGINS.is_dir():
-        for p in sorted(SRC_PLUGINS.rglob("*")):
-            if p.is_file():
-                ops.append((p, target / "plugins" / p.relative_to(SRC_PLUGINS)))
-    return ops
-
-def version_preflight(target):
-    """Supported range: OpenCode v2.x (tested v2.5.1, path-gate re-verified v2.6.3). Warn-only for sandbox copies;
-    refuse only for global-config-looking targets on a detected major!=2."""
-    import shutil as _sh, subprocess as _sp
-    exe = _sh.which("opencode")
-    if not exe:
-        print("INFO opencode binary not found on PATH — file-copy install only; runtime compatibility NOT_TESTED here (supported: v2.x, tested v2.5.1/v2.6.3)")
-        return 0
-    try:
-        r = _sp.run([exe, "--version"], capture_output=True, text=True, timeout=30)
-        ver = (r.stdout + r.stderr).strip().splitlines()[0] if (r.stdout + r.stderr).strip() else "unknown"
-    except Exception as e:
-        print(f"WARN could not determine opencode version ({e}); proceeding as file-copy install")
-        return 0
-    print(f"INFO opencode version: {ver} (supported range: v2.x; tested: v2.5.1/v2.6.3)")
-    is_global = Path(target).name == "opencode"
-    import re as _re
-    m = _re.search(r"(\d+)\.(\d+)\.(\d+)", ver)
-    if is_global and m and int(m.group(1)) != 2:
-        print(f"FAIL unsupported opencode major version for global install: {ver} (V19 agent syntax targets v2)")
-        return 2
-    return 0
 
 def main():
-    args = sys.argv[1:]
-    t = opt(args, "--target")
-    if t is None:
-        print(__doc__); return 2
-    target = Path(t).expanduser().resolve()
-    if ROOT in target.parents or target == ROOT or target in ROOT.parents:
-        print("FAIL refusing repo-internal or repo-ancestor target (self-copy / collateral)"); return 2
-    dry = "--dry-run" in args
-    if dry:
-        print("INFO dry-run: version preflight deferred")
-    elif version_preflight(target) != 0:
-        return 2
-    ops = plan(target)
-    ts = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    backup_dir = target / ".factory-backup" / ts
-    n = 1
-    while backup_dir.exists():
-        backup_dir = target / ".factory-backup" / f"{ts}-{n}"; n += 1
-    cfg_dst = target / "opencode.jsonc"
-    cfg_exists = (target / "opencode.json").is_file() or cfg_dst.is_file()
-    snippet = target / "factory-opencode.snippet.jsonc"
-    # Containment: every write path (ops, snippet/cfg, backup dir) must stay inside target with no symlink components.
-    for _, d in ops:
-        prob = file_destination(target, d)
-        if prob:
-            print(f"FAIL refusing symlinked/escaping destination ({prob}): {d}"); return 2
-    for special in ([snippet] if cfg_exists else [cfg_dst]) + [backup_dir]:
-        prob = (containment_problem(target, special) if special == backup_dir
-                else file_destination(target, special))
-        if prob:
-            print(f"FAIL refusing symlinked/escaping path ({prob}): {special}"); return 2
-    print(f"target: {target}  dry-run: {dry}")
-    for s, d in ops:
-        print(f"{'WOULD COPY' if dry else 'COPY'} {s.relative_to(ROOT)} -> {d} {'(overwrite, backed up first)' if d.is_file() else '(new)'}")
-    print(f"config: {'existing config present -> snippet (backed up if it exists), never overwrite opencode.json' if cfg_exists else 'no existing config -> copy opencode.jsonc'}")
-    if dry:
-        print("dry-run: no changes made"); return 0
-    manifest = {"created": ts, "backed_up": {}, "added": [], "added_hashes": {}}
-    backup_dir.mkdir(parents=True, exist_ok=False)
-    mpath = backup_dir / "manifest.json"
-    def write_manifest():
-        tmp = mpath.with_suffix(".json.tmp")
-        tmp.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
-        tmp.replace(mpath)  # atomic rename: crash mid-write never corrupts manifest.json
-    write_manifest()  # manifest exists before any copy (crash-window safe)
-    print(f"backup manifest: {mpath}", flush=True)
-    def install_one(src, dst):
-        prob = file_destination(target, dst)
-        if prob:
-            print(f"FAIL refusing symlinked/escaping destination ({prob}): {dst}")
-            raise SystemExit(2)
-        rel_path = dst.relative_to(target)
-        # Canonical POSIX manifest keys (as in backup-config.py/package_release.py);
-        # str(Path) would embed win32 backslashes that POSIX rollback cannot use.
-        rel = rel_path.as_posix()
-        if dst.is_file():
-            b = backup_dir / rel_path
-            b.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(dst, b)
-            manifest["backed_up"][rel] = sha(b)
-        else:
-            manifest["added"].append(rel)
-        # Persist the expected payload before writing. If copying is interrupted,
-        # rollback can distinguish a complete payload from partial/user-edited bytes.
-        manifest["added_hashes"][rel] = sha(src)
-        write_manifest()
-        dst.parent.mkdir(parents=True, exist_ok=True)
-        prob = file_destination(target, dst)
-        if prob:
-            print(f"FAIL refusing unsafe destination ({prob})")
-            raise SystemExit(2)
-        shutil.copy2(src, dst)
-        if sha(dst) != manifest["added_hashes"][rel]:
-            print("FAIL installed bytes do not match the recorded payload")
-            raise SystemExit(2)
-    for s, d in ops:
-        install_one(s, d)
-    if cfg_exists:
-        install_one(SRC_CFG, snippet)
-        print("existing config preserved; merge snippet written. Review before merging manually.")
-    else:
-        install_one(SRC_CFG, cfg_dst)
-    print("install complete. Rollback: python scripts/rollback.py --target <config-dir>")
-    return 0
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("target", type=Path, help="Existing project directory")
+    parser.add_argument("--apply", action="store_true", help="Write the planned files")
+    args = parser.parse_args()
+    try:
+        target = args.target.resolve(strict=True)
+        if not target.is_dir() or target == SOURCE or SOURCE in target.parents:
+            raise ValueError("Choose an existing project directory outside the V23 source")
+        if any((target / name).exists() for name in ("opencode.jsonc", ".opencode/opencode.json", ".opencode/opencode.jsonc")):
+            raise ValueError("Resolve the existing alternate OpenCode configuration first")
+        paths = list((SOURCE / ".opencode/agents").glob("*.md"))
+        paths += list((SOURCE / ".opencode/skills").glob("*/SKILL.md"))
+        paths += [SOURCE / "scripts/tasks.py", SOURCE / "scripts/sync_team.py"]
+        paths += [SOURCE / "scripts/task_skills.py", SOURCE / ".opencode/skills/find-skills/LICENSE.txt"]
+        paths += [SOURCE / "config/team.json"]
+        if len(paths) < 8:
+            raise ValueError("V23 agent or skill files are missing")
+        writes = {}
+        for source in paths:
+            relative = source.relative_to(SOURCE)
+            dest = target / relative
+            if target not in dest.resolve().parents:
+                raise ValueError("Destination escapes the project directory")
+            content = source.read_bytes()
+            if dest.exists():
+                if not dest.is_file() or dest.read_bytes() != content:
+                    raise ValueError(f"Existing file conflicts: {relative}")
+            else:
+                writes[dest] = content
+        config = target / "opencode.json"
+        if config.is_symlink():
+            raise ValueError("Configuration must not be a symbolic link")
+        incoming = json.loads((SOURCE / "opencode.json").read_text(encoding="utf-8"))
+        current = json.loads(config.read_text(encoding="utf-8")) if config.exists() else {}
+        combined = merge(current, incoming)
+        if combined != current:
+            writes[config] = (json.dumps(combined, indent=2) + "\n").encode()
+        for path in writes:
+            print(path.relative_to(target))
+        if not args.apply:
+            print("Dry run. Use --apply to write these files.")
+            return
+        for path, content in writes.items():
+            path.parent.mkdir(parents=True, exist_ok=True)
+            with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as temp:
+                temp.write(content)
+                temporary = temp.name
+            try:
+                os.replace(temporary, path)
+            finally:
+                Path(temporary).unlink(missing_ok=True)
+        print(f"Installed {len(writes)} files.")
+    except (OSError, ValueError, TypeError) as exc:
+        parser.exit(1, f"Install failed: {exc}\n")
+
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main()

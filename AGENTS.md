@@ -1,20 +1,9 @@
-# Factory repository instructions
+# V23 repository instructions
 
-- Use factory-director as the primary orchestrator and the configured specialists
-  for substantial independent work. Launch ready children without waiting for
-  earlier children to finish. Keep write scopes disjoint.
-- Evaluate, implement, test, repair and recheck autonomously. Ask the user for
-  approval before deletion or when plan approval is requested. Auto-accept
-  does not count as user approval.
-- Keep credentials out of logs and source control. Do not publish, deploy, push
-  or merge without explicit authorization.
-- For web search, scraping or online research, prefer the Firecrawl MCP tools
-  (`firecrawl_search`, `firecrawl_scrape`, `firecrawl_parse` and related) over
-  the built-in `websearch`/`webfetch`. Use the built-ins only when Firecrawl is
-  unavailable, rate-limited or insufficient, and say explicitly when falling
-  back. Never paste credentials; the key stays in the environment/user config.
-- Do not modify the live global OpenCode profile during development. Test
-  installers with a separate target and preserve the selected model/provider.
-- The responsible worker runs `python scripts/verify.py` and reports actual results
-  and blockers; the Director consumes the evidence.
-- Keep generated files and private backups out of source control.
+Use the project-local V23 roster described in [AGENT-ROSTER.md](AGENT-ROSTER.md). The orchestrator owns assignments and integration. Subagents report their work and cannot delegate.
+
+Keep task scopes disjoint and use the task ledger for substantial work. Preserve credentials and the selected model and provider. Do not change the global OpenCode profile. Ask before deleting user files or performing external writes, merges, pushes, releases or deployments.
+
+Use `find-skills` for substantial tasks when assessing additional guidance. Coordinate temporary skill downloads through the orchestrator, disclose selected sources before use and clean task copies after use.
+
+Run `python scripts/verify.py` after changes and report the results. When OpenCode is installed, use `python scripts/verify.py --check-opencode` for isolated discovery checks.
