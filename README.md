@@ -13,6 +13,22 @@ python scripts/install.py D:\\path\\to\\project --apply
 
 The installer copies agents, skills, the team catalog and coordination tools. It preserves the selected model and provider and stops on conflicting files or configuration. Resolve alternate JSONC configuration files before installing. Run OpenCode from the target project.
 
+## Prompt for your setup agent
+
+Open your agent in the cloned V23 repository and replace `PROJECT_PATH` with the absolute path of the project you want to configure. Copy this prompt into the agent.
+
+```text
+Install OpenCode V23 into PROJECT_PATH and make it ready to use.
+
+Read the V23 README and inspect the target project's existing OpenCode configuration. Run python scripts/verify.py in the V23 repository. If OpenCode is installed, also run python scripts/verify.py --check-opencode.
+
+Preview with python scripts/install.py "PROJECT_PATH". If the preview succeeds, apply with python scripts/install.py "PROJECT_PATH" --apply. Preserve the project's selected model and provider. If files or configuration conflict, explain the conflict and ask me how to resolve it before overwriting anything.
+
+From the target project, check that OpenCode discovers the 21 V23 agents and the find-skills skill. Check MCP connection status with opencode mcp list. Tell me which credentials, browser sign-ins or local tools are still needed. Never print or store credential values.
+
+Verify the installed files against the V23 source and report the commands, results and any remaining setup steps. Leave the global OpenCode profile unchanged. Do not push, deploy or publish.
+```
+
 ## MCP setup
 
 The configuration defines GitHub, Context7, Firecrawl, MarkItDown and Supermemory. Set `GITHUB_TOKEN`, `CONTEXT7_API_KEY` and `FIRECRAWL_API_KEY` as needed. MarkItDown requires `uvx`. Authenticate Supermemory through OpenCode if required. Use `opencode mcp list` or `/mcps` to inspect connections. Set a server’s `disabled` field to true to keep it disconnected.
