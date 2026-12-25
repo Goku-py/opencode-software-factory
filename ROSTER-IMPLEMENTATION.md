@@ -1,3 +1,7 @@
+# V24 implementation status
+
+The installer packages the existing roster with a V24 scoped dispatcher. See [runtime guide](docs/runtime.md) and [audit](docs/v24-audit.md) for evidence and limitations. The V23 material below describes the source profile.
+
 # V23 team workflow
 
 The [roster](AGENT-ROSTER.md) contains one orchestrator and 24 specialists. [The catalog](config/team.json) supplies agent definitions and skill mappings.

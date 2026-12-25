@@ -8,3 +8,6 @@ __pycache__/
 *.key
 *.p12
 *.log
+
+.opencode/worktrees/
+.opencode/evidence/

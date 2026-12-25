@@ -1,3 +1,7 @@
+# V24 development instructions
+
+The V23 roster and permission boundaries remain the basis of the V24 installer. Read [the V24 runtime guide](docs/runtime.md) and [installation guide](docs/installation.md). Preserve user changes and use the task ledger.
+
 # V23 repository instructions
 
 Use the project-local V23 roster described in [AGENT-ROSTER.md](AGENT-ROSTER.md). The orchestrator owns assignments and integration. Subagents report their work and cannot delegate.

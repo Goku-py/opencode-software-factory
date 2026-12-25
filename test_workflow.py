@@ -1,6 +1,7 @@
 """Exercise the task ledger and installer in disposable directories."""
 
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -126,7 +127,7 @@ class WorkflowTests(unittest.TestCase):
             self.assertEqual(list(project.rglob("tmp*")), [])
 
     def test_installer_preserves_provider_and_detects_conflict(self):
-        with tempfile.TemporaryDirectory() as directory:
+        with tempfile.TemporaryDirectory() as directory, tempfile.TemporaryDirectory() as home:
             target = Path(directory)
             config = target / "opencode.json"
             config.write_text(json.dumps({"model": "example/model"}), encoding="utf-8")
@@ -135,6 +136,7 @@ class WorkflowTests(unittest.TestCase):
                 return subprocess.run(
                     [sys.executable, str(ROOT / "scripts/install.py"), str(target), *args],
                     capture_output=True, text=True, check=False,
+                    env={**os.environ, "HOME": home, "USERPROFILE": home, "TEMP": home, "TMP": home},
                 )
 
             self.assertEqual(install().returncode, 0)
@@ -142,8 +144,8 @@ class WorkflowTests(unittest.TestCase):
             result = install("--apply")
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual(json.loads(config.read_text())["model"], "example/model")
-            self.assertTrue((target / ".opencode/plugins/v23-dispatch.js").is_file())
-            self.assertTrue((target / "scripts/v23_dispatch.mjs").is_file())
+            self.assertTrue((target / ".opencode/plugins/v24-dispatch.js").is_file())
+            self.assertTrue((target / ".opencode/factory-runtime/scripts/v24_dispatch.mjs").is_file())
             self.assertEqual(install("--apply").returncode, 0)
             (target / ".opencode/agents/coder.md").write_text("local change", encoding="utf-8")
             self.assertNotEqual(install("--apply").returncode, 0)
