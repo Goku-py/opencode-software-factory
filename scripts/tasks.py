@@ -9,8 +9,8 @@ import tempfile
 import time
 
 LIMIT = 1
-ROOT = Path(__file__).resolve().parents[1]
-CATALOG = ROOT / "config/team.json"
+ROOT = Path.cwd().resolve()
+CATALOG = Path(__file__).resolve().parents[1] / "config/team.json"
 TASK_DIR = ROOT / ".opencode" / "tasks"
 
 
@@ -70,7 +70,7 @@ def scope_path(value):
         "id_ecdsa", "id_dsa", "kubeconfig",
     }
     if any(part.casefold() in sensitive or part.casefold().startswith(".env")
-           or any(word in part.casefold() for word in ("secret", "credential", "token"))
+           or __import__("re").search(r"(?:^|[._-])(?:secret|secrets|credential|credentials|token|tokens|oauth)(?:$|[._-])", part.casefold())
            or part.casefold().endswith((".pem", ".key", ".p12", ".pfx")) for part in path.parts):
         raise ValueError("Sensitive paths cannot be assigned")
     reject_links(ROOT.joinpath(*path.parts))
@@ -242,7 +242,12 @@ def main():
                 elif args.command == "retry":
                     if task["status"] != "rejected":
                         raise ValueError("Task must be rejected")
+                    if task.get("retry_count", 0) >= 2:
+                        raise ValueError("Retry limit reached")
+                    task["retry_count"] = task.get("retry_count", 0) + 1
                     task["status"] = "queued"
+                    task.pop("evidence", None)
+                    task.pop("review", None)
             save(path, data)
             print("Updated", args.command)
     except (ValueError, OSError, KeyError, json.JSONDecodeError) as exc:

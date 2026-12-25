@@ -1,3 +1,7 @@
+# Historical V23 proposal
+
+For current setup use [prompt.md](prompt.md). See [V24 installation](docs/installation.md) for supported commands. The material below is historical.
+
 # V23 install or update prompt
 
 Paste the prompt below into your setup agent while it is working in the V23 repository checkout. Replace `PROJECT_PATH` with the absolute path of the existing project to configure. The prompt works on Windows, macOS, and Linux, and it is the single detailed manual install/update procedure. This prompt is manual: nothing runs automatically after clone, pull, push, or deployment. [README.md](README.md) links here for the full procedure.
