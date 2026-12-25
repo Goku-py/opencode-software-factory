@@ -49,7 +49,7 @@ class WorkflowTests(unittest.TestCase):
             task("start", "T6", succeeds=False)
             task("finish", "T1", "--evidence", "Hero check passed")
             task("review", "T1", "--result", "reject", "--evidence", "Missing label")
-            task("retry", "T1")
+            task("retry", "T1", "--failure", "missing-label", "--evidence", "Reproduction narrowed to label", "--progress")
             task("start", "T1")
             task("finish", "T1", "--evidence", "Label check passed")
             task("review", "T1", "--result", "accept", "--evidence", "Missing review", succeeds=False)
@@ -62,6 +62,25 @@ class WorkflowTests(unittest.TestCase):
             task("review", "T1", "--result", "accept", "--evidence", "Missing peer", succeeds=False)
             task("check", "T1", "--role", "integration-reviewer", "--result", "accept",
                  "--evidence", "Independent trace", "--verifies", "reviewer")
+            # Acceptance requires actual current gate and independent review evidence.
+            def run_local(argv):
+                proc = subprocess.run(argv, cwd=project, capture_output=True, text=True)
+                self.assertEqual(proc.returncode, 0, proc.stderr)
+            run_local(["git", "init"])
+            (project / "seed.txt").write_text("fixture", encoding="utf-8")
+            run_local(["git", "add", "seed.txt"])
+            run_local(["git", "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+                       "-c", "commit.gpgsign=false", "commit", "-m", "fixture"])
+            (project / ".opencode/factory.json").write_text(json.dumps({
+                "gates": [{"name": "test", "command": [sys.executable, "-c", "pass"], "mandatory": True}],
+                "required_reviewers": ["security-reviewer"]
+            }), encoding="utf-8")
+            service = [sys.executable, str(project / "scripts/factory.py")]
+            run_local([*service, "gates", "T1"])
+            for role in ("reviewer", "security-reviewer"):
+                run_local([*service, "review", "T1", "--owner", "frontend-coder",
+                           "--reviewer", role, "--result", "PASS", "--session", "independent-" + role,
+                           "--evidence", "Inspected current diff", "--resolution", "resolved"])
             task("review", "T1", "--result", "accept", "--evidence", "Confirmed")
             task("start", "T3")
             self.assertEqual(json.loads(ledger.read_text())["tasks"]["T3"]["status"], "active")

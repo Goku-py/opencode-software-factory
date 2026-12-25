@@ -7,6 +7,7 @@ from pathlib import Path, PurePosixPath
 import stat
 import tempfile
 import time
+import workflow_policy
 
 LIMIT = 1
 ROOT = Path.cwd().resolve()
@@ -134,16 +135,26 @@ def main():
         add.add_argument("--files", nargs="+", required=True)
         add.add_argument("--check", action="append", required=True)
         add.add_argument("--risk", action="append", default=[])
+        add.add_argument("--tag", action="append", choices=sorted(workflow_policy.ROUTES), default=[])
+        add.add_argument("--risk-level", choices=("low", "medium", "high"), default="medium")
         add.add_argument("--verify", action="append", default=[])
         add.add_argument("--depends", nargs="*", default=[])
         add.add_argument("--reviewers", nargs="+", default=["reviewer"])
         add.add_argument("--owner", choices=sorted(writers if command == "add" else readers),
                          required=command == "add-read", default="coder" if command == "add" else None)
-    for command in ("start", "finish", "check", "review", "retry"):
+    for command in ("start", "finish", "check", "review", "retry", "resume"):
         sub = commands.add_parser(command)
         sub.add_argument("id")
+        if command == "retry":
+            sub.add_argument("--failure", required=True)
+            sub.add_argument("--evidence", required=True)
+            sub.add_argument("--progress", action="store_true")
+            sub.add_argument("--pause", choices=workflow_policy.STOP)
+        if command == "resume":
+            sub.add_argument("--evidence", required=True, help="User direction resolving the pause")
         if command == "start":
             sub.add_argument("--role-fit", help="Orchestrator's recorded role and scope validation")
+            sub.add_argument("--worker-session", help="Actual worker session ID when available")
         if command in ("finish", "check", "review"):
             sub.add_argument("--evidence", required=True)
         if command in ("check", "review"):
@@ -180,9 +191,12 @@ def main():
                     raise ValueError("An identical outcome already exists")
                 tasks[args.id] = {"outcome": args.outcome, "files": files, "checks": args.check,
                                  "risks": args.risk, "verification": args.verify,
+                                 "tags": args.tag, "risk_level": args.risk_level,
                                  "read_only": args.command == "add-read",
                                  "depends": args.depends, "owner": args.owner, "reviewers": args.reviewers,
                                  "results": {}, "status": "queued"}
+                selected = workflow_policy.route(args.tag, args.risk_level)["independent_reviewers"]
+                tasks[args.id]["reviewers"] = sorted(set(args.reviewers) | set(selected))
             else:
                 if args.id not in tasks:
                     raise ValueError("Unknown task")
@@ -200,6 +214,7 @@ def main():
                         raise ValueError("Scope overlaps a task still holding a slot")
                     task["status"] = "active"
                     task["role_fit"] = args.role_fit
+                    task["worker_session"] = args.worker_session
                     task["results"] = {}
                 elif args.command == "finish":
                     if task["status"] != "active":
@@ -208,6 +223,8 @@ def main():
                 elif args.command == "check":
                     if task["status"] != "review":
                         raise ValueError("Task must be awaiting review")
+                    if args.role == task["owner"]:
+                        raise ValueError("An implementation owner cannot review their own work")
                     results = task["results"]
                     if args.verifies and (args.verifies == args.role or args.verifies not in results):
                         raise ValueError("A peer must verify an existing check by another role")
@@ -227,6 +244,10 @@ def main():
                     if task["status"] != "review":
                         raise ValueError("Task must be awaiting review")
                     if args.result == "accept":
+                        import factory
+                        report = factory.safe_path(".opencode/evidence/gates.json")
+                        if not report.exists() or json.loads(report.read_text(encoding="utf-8")).get("task") != args.id or not factory.acceptance(task["owner"], task):
+                            raise ValueError("Current mandatory gates and independent review evidence must pass")
                         results = task["results"]
                         if not set(task["reviewers"]) <= results.keys() or any(
                             result["result"] != "accept" for result in results.values()
@@ -242,12 +263,17 @@ def main():
                 elif args.command == "retry":
                     if task["status"] != "rejected":
                         raise ValueError("Task must be rejected")
-                    if task.get("retry_count", 0) >= 2:
-                        raise ValueError("Retry limit reached")
+                    decision = workflow_policy.repair(args.id, args.failure, args.evidence, args.progress, args.pause)
                     task["retry_count"] = task.get("retry_count", 0) + 1
-                    task["status"] = "queued"
+                    task["status"] = "blocked" if decision["state"] == "paused" else "queued"
+                    task["pause_reason"] = decision["reason"]
                     task.pop("evidence", None)
                     task.pop("review", None)
+                elif args.command == "resume":
+                    if task["status"] != "blocked":
+                        raise ValueError("Task must be blocked")
+                    task["status"] = "queued"
+                    task["resume_evidence"] = args.evidence
             save(path, data)
             print("Updated", args.command)
     except (ValueError, OSError, KeyError, json.JSONDecodeError) as exc:

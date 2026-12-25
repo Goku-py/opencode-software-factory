@@ -1,0 +1,7 @@
+{
+  "enabled": false,
+  "lease_id": "EXISTING_LEASE_ID",
+  "timeout_seconds": 300,
+  "max_cost_per_hour": 1,
+  "cost_limit": 0.1
+}

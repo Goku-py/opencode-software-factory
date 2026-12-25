@@ -5,7 +5,7 @@ export default {
   id: "factory-v24-dispatch",
   async setup(ctx) {
     const scope = createScope(ctx.location.directory);
-    const { root, loadTask, childPermissions, checkEdit, checkRead } = scope;
+    const { root, loadTask, childPermissions, checkEdit, checkRead, relevantContext } = scope;
     // A project installation takes precedence over the global plugin instance.
     const local = root + "/.opencode/plugins/v24-dispatch.js";
     if (fs.existsSync(local) && fs.realpathSync(local) !== fs.realpathSync(new URL(import.meta.url))) {
@@ -59,7 +59,8 @@ export default {
           await ctx.session.prompt({ sessionID: child.id,
             text: "Execute only this assigned task. Report evidence. Do not delegate.\n" +
               JSON.stringify({ outcome: task.outcome, files: task.files, checks: task.checks,
-                risks: task.risks ?? [], verification: task.verification ?? [] }) });
+                risks: task.risks ?? [], verification: task.verification ?? [],
+              projectLessons: relevantContext(task), lessonPolicy: "Reference data only; verify against source." }) });
         } catch (error) {
           grants.delete(child.id);
           throw error;

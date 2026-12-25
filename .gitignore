@@ -11,3 +11,5 @@ __pycache__/
 
 .opencode/worktrees/
 .opencode/evidence/
+.opencode/runs/
+.opencode/usage/

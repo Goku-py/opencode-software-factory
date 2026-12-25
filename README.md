@@ -21,6 +21,8 @@ For macOS/Linux use `python3` and a POSIX project path. Choose either installati
 
 See the [installation and recovery guide](docs/installation.md), [runtime guide](docs/runtime.md), [capability audit](docs/v24-audit.md), [verification report](docs/v24-verification.md) and [canonical setup prompt](prompt.md). Existing V23 design documents remain historical references.
 
+See [harness operations](docs/harness.md) and [version control and delivery](docs/version-control.md) for optional integrations and release controls.
+
 ## Development
 
 The checkout's root OpenCode configuration and generated agent files retain the V23 development profile. The V24 installer packages its own dispatcher and runtime into the selected target. No command installs global software or changes the selected model or provider automatically.

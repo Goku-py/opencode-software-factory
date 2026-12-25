@@ -1,5 +1,8 @@
 # V24 runtime guide
 
+See [repository harness](harness.md) for optional issue scheduling, MCP
+diagnostics, review evidence, remote verification and usage reporting.
+
 Run project services from the project root. For a global installation replace `.opencode/factory-runtime` below with the resolved global `factory-runtime` path.
 
 ## Tasks and dispatch
@@ -10,7 +13,7 @@ python .opencode/factory-runtime/scripts/tasks.py add T1 --outcome "Implement ch
 python .opencode/factory-runtime/scripts/tasks.py start T1 --role-fit "Assigned writer owns the exact file"
 ~~~
 
-The orchestrator invokes `v24_dispatch` with the active task ID. The plugin validates the ledger, creates a child session with scoped permissions and records the child ID in its response. Reviewers receive read-only permissions. The ledger supports dependencies, review and bounded retries. Use `tasks.py --help` for transitions. The ledger is coordination evidence, and a reviewer must actually inspect the diff before recording acceptance.
+The orchestrator invokes `v24_dispatch` with the active task ID. The plugin validates the ledger, creates a child session with scoped permissions and records the child ID in its response. Reviewers receive read-only permissions. The ledger supports dependencies, review and progress-based retries. See [workflow policy](workflow-policy.md) for pause conditions and approval boundaries. Use `tasks.py --help` for transitions. The ledger is coordination evidence, and a reviewer must actually inspect the diff before recording acceptance.
 
 Sequential execution is the default. Optional worktree planning accepts a JSON array of tasks with `id`, `files` and `depends`.
 

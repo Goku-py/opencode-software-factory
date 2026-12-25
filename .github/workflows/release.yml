@@ -1,0 +1,65 @@
+name: Prepare factory release
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing stable version tag, for example v24.0.0
+        required: true
+        type: string
+      publish:
+        description: Publish after the protected release environment approves
+        required: true
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: factory-release-${{ inputs.tag }}
+  cancel-in-progress: false
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate tag syntax
+        env:
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: python3 -c 'import os,re; assert re.fullmatch(r"v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)", os.environ["RELEASE_TAG"])'
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: refs/tags/${{ inputs.tag }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.12'
+      - run: python scripts/verify.py
+      - name: Validate and package the tag
+        env:
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: python scripts/versioning.py package "$RELEASE_TAG" --output release-artifacts
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: factory-release
+          path: release-artifacts/*
+          if-no-files-found: error
+  publish:
+    if: ${{ inputs.publish }}
+    needs: prepare
+    environment: factory-release
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: factory-release
+          path: release-artifacts
+      - name: Verify checksums and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          cd release-artifacts
+          sha256sum --check *.sha256
+          gh release create "$RELEASE_TAG" ./*.zip ./*.sha256 --verify-tag --generate-notes

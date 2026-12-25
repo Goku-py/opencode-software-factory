@@ -34,11 +34,12 @@ def run_git(*args):
 def fingerprint():
     h = hashlib.sha256()
     exclude = ["--", ".", ":(exclude).opencode/evidence/**", ":(exclude).opencode/tasks/**",
-               ":(exclude).opencode/knowledge/**", ":(exclude).opencode/worktrees/**"]
+               ":(exclude).opencode/knowledge/**", ":(exclude).opencode/worktrees/**",
+               ":(exclude).opencode/runs/**", ":(exclude).opencode/usage/**"]
     for args in (("rev-parse", "HEAD"), ("diff", "--binary", *exclude), ("diff", "--cached", "--binary", *exclude)):
         h.update(run_git(*args))
     for name in run_git("ls-files", "--others", "--exclude-standard", "-z").split(b"\0"):
-        if not name or os.fsdecode(name).replace("\\", "/").startswith((".opencode/evidence/", ".opencode/tasks/", ".opencode/knowledge/", ".opencode/worktrees/")):
+        if not name or os.fsdecode(name).replace("\\", "/").startswith((".opencode/evidence/", ".opencode/tasks/", ".opencode/knowledge/", ".opencode/worktrees/", ".opencode/runs/", ".opencode/usage/")):
             continue
         h.update(name)
         try:
@@ -84,7 +85,7 @@ def detect():
     return {"files": files, "suggested_package_scripts": scripts, "available_tools": tools}
 
 
-def gates(task):
+def gates(task, allow_equivalent=False):
     if not re.fullmatch(r"[A-Za-z0-9_-]+", task):
         raise ValueError("Invalid task ID")
     settings = config()
@@ -110,6 +111,21 @@ def gates(task):
             except (OSError, subprocess.TimeoutExpired):
                 row.update(result="NOT_TESTED", diagnostics="Executable unavailable or timeout")
             row["duration"] = round(time.monotonic() - start, 3)
+        alternative = gate.get("alternative", {})
+        if allow_equivalent and row["result"] == "NOT_TESTED" and alternative.get("reason"):
+            command = alternative.get("command")
+            if isinstance(command, list) and command and all(isinstance(x, str) for x in command):
+                try:
+                    proc = subprocess.run(command, cwd=cwd, capture_output=True,
+                                          timeout=min(int(gate.get("timeout", 120)), 1800))
+                    row["original_result"] = "NOT_TESTED"
+                    row["equivalence"] = alternative["reason"]
+                    row["alternative_command"] = command
+                    row["exit_code"] = proc.returncode
+                    row["result"] = "PASS" if proc.returncode == 0 else "FAIL"
+                    row["diagnostics"] = "Equivalent check output withheld"
+                except (OSError, subprocess.TimeoutExpired):
+                    pass
         results.append(row)
     after = fingerprint()
     report = {"task": task, "fingerprint": before, "valid": before == after, "gates": results}
@@ -117,19 +133,32 @@ def gates(task):
     return report
 
 
-def acceptance():
+def acceptance(owner=None, task_policy=None):
     path = safe_path(".opencode/evidence/gates.json")
     report = json.loads(path.read_text(encoding="utf-8"))
     valid = any(g["mandatory"] for g in report["gates"]) and report["valid"] and report["fingerprint"] == fingerprint() and all(
         not g["mandatory"] or g["result"] == "PASS" for g in report["gates"])
-    for role in config().get("required_reviewers", []):
+    roles = {"reviewer", *config().get("required_reviewers", [])}
+    ledger = safe_path(".opencode/tasks/ledger.json")
+    task = task_policy or {}
+    if task_policy is None and ledger.exists():
+        task = json.loads(ledger.read_text(encoding="utf-8")).get("tasks", {}).get(report["task"], {})
+        roles.update(task.get("reviewers", []))
+    sessions = set()
+    for role in sorted(roles):
         if not re.fullmatch(r"[A-Za-z0-9_-]+", role):
             return False
         path = safe_path(f".opencode/evidence/review-{report['task']}-{role}.json")
         if not path.exists():
             return False
         review = json.loads(path.read_text(encoding="utf-8"))
-        valid = valid and review["result"] == "PASS" and review["owner"] != role and review["fingerprint"] == report["fingerprint"]
+        valid = valid and review["result"] == "PASS" and review["owner"] != role and review.get("reviewer") == role and review["fingerprint"] == report["fingerprint"]
+        if "risk_level" in task:
+            session = review.get("session")
+            valid = valid and bool(session) and session != task.get("worker_session") and session not in sessions and bool(review.get("evidence")) and review.get("resolution") in ("resolved", "accepted-risk")
+            sessions.add(session)
+        if owner is not None:
+            valid = valid and review["owner"] == owner
     return valid
 
 
@@ -166,7 +195,7 @@ def knowledge_list():
     return result
 
 
-def review_record(task, owner, reviewer, result, findings):
+def review_record(task, owner, reviewer, result, findings, session=None, evidence=None, resolution=None):
     if owner == reviewer:
         raise ValueError("An implementation owner cannot review their own work")
     if not re.fullmatch(r"[A-Za-z0-9_-]+", task) or not reviewer:
@@ -176,6 +205,8 @@ def review_record(task, owner, reviewer, result, findings):
         raise ValueError("Reviewer must be a catalog review role")
     item = {"task": task, "owner": owner, "reviewer": reviewer, "result": result,
             "findings": findings, "fingerprint": fingerprint(), "date": time.strftime("%Y-%m-%d")}
+    if session:
+        item.update(session=session, evidence=evidence, resolution=resolution)
     save(f".opencode/evidence/review-{task}-{reviewer}.json", item)
     return item
 
@@ -221,8 +252,10 @@ def boundaries():
 
 
 def worktree_plan(tasks, limit=2):
-    if limit < 1 or limit > 2:
-        raise ValueError("Writer limit must be one or two")
+    record = safe_path(".opencode/evidence/concurrency.json")
+    maximum = json.loads(record.read_text(encoding="utf-8"))["writers"] if record.exists() else 2
+    if not isinstance(maximum, int) or maximum < 1 or limit < 1 or limit > maximum:
+        raise ValueError("Writer limit exceeds the measured project limit")
     by_id = {}
     for task in tasks:
         key = task["id"]
@@ -342,10 +375,11 @@ def worktree_run(tasks, writers, model, resume_dirty=False):
         if dirty and not resume_dirty:
             raise ValueError("Dirty worktree requires explicit --resume-dirty")
         try:
+            started = time.monotonic()
             proc = subprocess.run([executable, "--standalone", "run", "--model", model, "--agent", "orchestrator",
                 "--format", "json", "Use v24_dispatch for active task " + key +
                 ". Report the result. Do not integrate or change other tasks."],
-                cwd=path, capture_output=True, timeout=900)
+                cwd=path, capture_output=True)
             dispatched = b"v24_dispatch" in proc.stdout
             gate_passed = False
             if proc.returncode == 0 and dispatched:
@@ -356,7 +390,7 @@ def worktree_run(tasks, writers, model, resume_dirty=False):
                     report = json.loads(report_path.read_text(encoding="utf-8"))
                     gate_passed = report["valid"] and any(g["mandatory"] for g in report["gates"])
             return {"exit_code": proc.returncode, "dispatch_observed": dispatched,
-                    "gates_passed": gate_passed, "state": "review" if gate_passed else "failed"}
+                    "duration_seconds": round(time.monotonic() - started, 3), "gates_passed": gate_passed, "state": "review" if gate_passed else "failed"}
         except (OSError, ValueError, subprocess.SubprocessError):
             return {"state": "failed", "reason": "Worker or gate failed"}
     for layer in layers:
@@ -476,13 +510,18 @@ def main():
     sub = parser.add_subparsers(dest="cmd", required=True)
     for name in ("detect", "acceptance", "knowledge-list", "browser", "boundaries"):
         sub.add_parser(name)
-    sub.add_parser("gates").add_argument("task")
+    g = sub.add_parser("gates")
+    g.add_argument("task")
+    g.add_argument("--accept-equivalent", action="store_true", help="Orchestrator approves configured equivalent checks")
     r = sub.add_parser("review")
     r.add_argument("task")
     r.add_argument("--owner", required=True)
     r.add_argument("--reviewer", required=True)
     r.add_argument("--result", choices=("PASS", "FAIL"), required=True)
     r.add_argument("--finding", action="append", default=[])
+    r.add_argument("--session")
+    r.add_argument("--evidence")
+    r.add_argument("--resolution", choices=("open", "resolved", "accepted-risk"))
     k = sub.add_parser("knowledge-add")
     k.add_argument("key")
     k.add_argument("--finding", required=True)
@@ -507,9 +546,10 @@ def main():
         elif args.cmd == "boundaries":
             result = boundaries()
         elif args.cmd == "review":
-            result = review_record(args.task, args.owner, args.reviewer, args.result, args.finding)
+            result = review_record(args.task, args.owner, args.reviewer, args.result, args.finding,
+                                   args.session, args.evidence, args.resolution)
         elif args.cmd == "gates":
-            result = gates(args.task)
+            result = gates(args.task, args.accept_equivalent)
         elif args.cmd == "acceptance":
             result = {"accepted": acceptance()}
         elif args.cmd == "knowledge-add":

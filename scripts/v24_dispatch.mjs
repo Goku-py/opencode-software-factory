@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 export function createScope(directory) {
 
@@ -149,5 +150,38 @@ function checkRead(resources) {
   } catch { return false; }
 }
 
-return { root, scopeFile, loadTask, childPermissions, checkEdit, checkRead };
+function relevantContext(task) {
+  const dir = path.join(root, ".opencode", "knowledge");
+  try {
+    checkComponents(dir, root, false);
+    const words = new Set((String(task.outcome ?? "").toLowerCase().match(/[a-z0-9_]+/g) ?? []));
+    const candidates = [];
+    for (const name of fs.readdirSync(dir).filter(n => n.endsWith(".json")).sort()) {
+      try {
+        const file = path.join(dir, name);
+        checkComponents(file, root, true);
+        const item = JSON.parse(fs.readFileSync(file, "utf8"));
+        if (item.verification !== "source-hashed" || !item.files || !item.finding) continue;
+        const valid = Object.entries(item.files).every(([relative, expected]) => {
+          const source = scopeFile(relative).absolute;
+          return createHash("sha256").update(fs.readFileSync(source)).digest("hex") === expected;
+        });
+        if (!valid) continue;
+        const terms = String(item.finding).toLowerCase().match(/[a-z0-9_]+/g) ?? [];
+        const score = terms.filter(w => words.has(w)).length +
+          Object.keys(item.files).filter(f => task.files.includes(f)).length * 3;
+        if (score) candidates.push({ score, finding: String(item.finding).slice(0, 500),
+          files: Object.keys(item.files).slice(0, 8) });
+      } catch { /* Ignore stale or malformed lessons. */ }
+    }
+    const seen = new Set();
+    return candidates.sort((a,b) => b.score-a.score).filter(item => {
+      const key = item.finding.toLowerCase().trim();
+      if (seen.has(key)) return false;
+      seen.add(key); return true;
+    }).slice(0, 3).map(({finding, files}) => ({finding, files}));
+  } catch { return []; }
+}
+
+return { root, scopeFile, loadTask, childPermissions, checkEdit, checkRead, relevantContext };
 }

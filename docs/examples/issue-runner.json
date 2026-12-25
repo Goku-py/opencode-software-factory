@@ -1,0 +1,8 @@
+{
+  "enabled": false,
+  "repository": "OWNER/REPO",
+  "concurrency": 2,
+  "retries": 2,
+  "backoff_seconds": 10,
+  "stall_seconds": 600
+}

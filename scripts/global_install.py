@@ -20,6 +20,7 @@ import sys
 import tempfile
 import time
 import zipfile
+from private_files import secure_file
 
 SOURCE = Path(__file__).resolve().parents[1]
 MANIFEST = "v23-backup.json"
@@ -350,14 +351,11 @@ def create_backup(target: Path, writes: dict[str, bytes], destination: Path) -> 
     fd, temporary = tempfile.mkstemp(prefix=".v23-backup-", dir=dest.parent)
     try:
         with os.fdopen(fd, "wb") as raw:
+            secure_file(temporary, raw.fileno())
             with zipfile.ZipFile(raw, "w", compression=zipfile.ZIP_DEFLATED) as archive:
                 archive.writestr(MANIFEST, json.dumps(manifest, sort_keys=True).encode())
             raw.flush()
             os.fsync(raw.fileno())
-        try:
-            os.chmod(temporary, 0o600)
-        except OSError:
-            pass
         os.replace(temporary, dest)
     finally:
         if os.path.exists(temporary):
@@ -684,4 +682,5 @@ def main(argv=None) -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    print("Legacy V23 installer library. Use python scripts/install.py instead.", file=sys.stderr)
+    raise SystemExit(2)

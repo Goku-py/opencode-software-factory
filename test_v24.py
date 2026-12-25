@@ -18,10 +18,17 @@ class InstallerTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.home = Path(self.temp.name)
-        self.env = patch.dict(os.environ, {"USERPROFILE": str(self.home), "HOME": str(self.home),
-            "XDG_CONFIG_HOME": str(self.home / ".config"), "OPENCODE_CONFIG_DIR": str(self.home / ".config/opencode")})
-        self.env.start()
-        self.addCleanup(self.env.stop)
+        overrides = {"USERPROFILE": str(self.home), "HOME": str(self.home),
+            "XDG_CONFIG_HOME": str(self.home / ".config"), "OPENCODE_CONFIG_DIR": str(self.home / ".config/opencode")}
+        for key, value in overrides.items():
+            previous = os.environ.get(key)
+            os.environ[key] = value
+            def restore(name=key, old=previous):
+                if old is None:
+                    os.environ.pop(name, None)
+                else:
+                    os.environ[name] = old
+            self.addCleanup(restore)
 
     def test_global_preview_apply_idempotence_rollback(self):
         target = self.home / ".config/opencode"
@@ -59,6 +66,23 @@ class InstallerTests(unittest.TestCase):
         self.assertFalse(any(p.is_file() for p in target.rglob("*")))
         (target / ".opencode/agents").mkdir(parents=True, exist_ok=True)
         (target / ".opencode/agents/coder.md").write_text("custom", encoding="utf-8")
+        with self.assertRaises(ValueError):
+            install.plan(target, False)
+
+    def test_manifest_tampering_and_private_backup_failure(self):
+        target = self.home / "project"
+        target.mkdir()
+        writes = install.plan(target, False)
+        with patch.object(install.safety, "secure_file", side_effect=OSError("ACL failure")):
+            with self.assertRaises(OSError):
+                install.apply(target, False, writes, self.home / "failed.zip")
+        self.assertFalse((self.home / "failed.zip").exists())
+        self.assertFalse(any(target.rglob("*")))
+        install.apply(target, False, install.plan(target, False), self.home / "good.zip")
+        manifest = target / ".opencode/factory-runtime/install-manifest.json"
+        data = json.loads(manifest.read_text(encoding="utf-8"))
+        data["files"][".opencode/agents/coder.md"] = "0" * 64
+        manifest.write_text(json.dumps(data), encoding="utf-8")
         with self.assertRaises(ValueError):
             install.plan(target, False)
 

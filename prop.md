@@ -1,3 +1,13 @@
+# V24 harness and migration
+
+The current installer preserves the 25-agent roster and supports global and
+project targets. Preview with `python scripts/install.py --global` or
+`python scripts/install.py PROJECT_PATH`. For V23, preview with
+`--migrate-v23` before applying. See [installation](docs/installation.md)
+and [harness operations](docs/harness.md) for recovery and optional features.
+No issue runner, external review, remote testing or CI workflow is enabled
+by default. Verify with `python scripts/verify.py --check-opencode`.
+
 # Historical V23 proposal
 
 For current setup use [prompt.md](prompt.md). See [V24 installation](docs/installation.md) for supported commands. The material below is historical.

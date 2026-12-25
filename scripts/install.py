@@ -80,7 +80,13 @@ def payload(global_mode):
                             else ".opencode/factory-runtime/scripts/")
                 data += ("\nRun tasks.py and factory.py from " + location +
                          " with the project as the working directory. Retrieve project knowledge before planning. "
-                         "Configure mandatory gates and record independent reviews against the current diff.\n").encode()
+                         "Configure mandatory gates and record independent reviews against the current diff. "
+                         "Run workflow_policy.py route before assigning specialists. Use tasks.py retry with "
+                         "failure fingerprints, evidence and --progress only when progress is verified. "
+                         "Pause for repeated failures, security concerns, unclear requirements or high-severity review. "
+                         "Report each completed task. Ask before releases, external writes, deletions or permission changes. "
+                         "Use concise context and deduplicate lessons. Activate low-risk skill examples only after "
+                         "fixture tests and independent review.\n").encode()
             files[rel if global_mode else ".opencode/" + rel] = data
     base = RUNTIME if global_mode else ".opencode/" + RUNTIME
     plugin = "plugins/v24-dispatch.js" if global_mode else ".opencode/plugins/v24-dispatch.js"
@@ -90,8 +96,9 @@ def payload(global_mode):
     else:
         plugin_data = plugin_data.replace(b"factory-v24-dispatch", b"factory-v24-dispatch-project")
     files[plugin] = plugin_data
-    for rel in ("scripts/v24_dispatch.mjs", "scripts/tasks.py", "scripts/task_skills.py", "scripts/factory.py", "scripts/triage.py", "scripts/security.py",
-                "config/team.json", ".opencode/skills/find-skills/LICENSE.txt"):
+    for rel in ("scripts/v24_dispatch.mjs", "scripts/tasks.py", "scripts/task_skills.py", "scripts/factory.py", "scripts/workflow_policy.py", "scripts/triage.py", "scripts/security.py",
+                  "scripts/harness.py", "scripts/issue_runner.py",
+                  "config/team.json", ".opencode/skills/find-skills/LICENSE.txt"):
         files[base + "/" + rel] = (SOURCE / rel).read_bytes()
     if len(files) < 30:
         raise ValueError("Factory source inventory incomplete")
@@ -123,8 +130,10 @@ def plan(target, global_mode, migrate=False):
     manifest_path = target / manifest_rel
     safety.checked_chain(manifest_path)
     previous = safety.read_json(manifest_path, {})
-    if previous and previous.get("factory") != "opencode-software-factory":
-        raise ValueError("Unrecognized installation manifest")
+    if manifest_path.exists():
+        if previous.get("factory") != "opencode-software-factory":
+            raise ValueError("Unrecognized installation manifest")
+        safety.verify_manifest_auth(previous)
     hashes = previous.get("files", {})
     writes = {}
     for rel, data in files.items():
@@ -149,7 +158,8 @@ def plan(target, global_mode, migrate=False):
     manifest = {"factory": "opencode-software-factory", "version": "24.0.0-dev",
                 "files": {rel: safety.digest(data) for rel, data in files.items()}}
     manifest_data = (json.dumps(manifest, indent=2, sort_keys=True) + "\n").encode()
-    if not manifest_path.exists() or manifest_path.read_bytes() != manifest_data:
+    previous_unsigned = {k: v for k, v in previous.items() if k != "auth"}
+    if previous_unsigned != manifest:
         writes[manifest_rel] = manifest_data
     return writes
 
@@ -161,6 +171,14 @@ def backup_location():
 def apply(target, global_mode, writes, archive, migrate=False):
     if plan(target, global_mode, migrate) != writes:
         raise ValueError("Destination changed; preview again")
+    # Sign provenance before backing up or writing the installation manifest.
+    writes = dict(writes)
+    manifest_rel = (RUNTIME if global_mode else ".opencode/" + RUNTIME) + "/install-manifest.json"
+    if manifest_rel in writes:
+        manifest = json.loads(writes[manifest_rel])
+        key = safety._load_or_create_backup_key(create=True)
+        manifest["auth"] = safety.authenticate_manifest(manifest, key)
+        writes[manifest_rel] = (json.dumps(manifest, indent=2, sort_keys=True) + "\n").encode()
     safety.create_backup(target, writes, archive)
     completed = []
     try:
@@ -237,8 +255,10 @@ def main(argv=None):
     parser.add_argument("--backup", type=Path, help="Create a backup of the planned changes")
     parser.add_argument("--rollback", type=Path, help="Restore an authenticated backup")
     args = parser.parse_args(argv)
-    if bool(args.target) == args.global_mode:
-        parser.error("Choose exactly one project path or --global")
+    if args.target and args.global_mode:
+        parser.error("Choose a project path or --global, not both")
+    if not args.target:
+        args.global_mode = True
     if sum(bool(v) for v in (args.doctor, args.backup, args.rollback)) > 1:
         parser.error("Choose one operation")
     try:

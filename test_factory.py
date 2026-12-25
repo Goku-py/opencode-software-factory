@@ -19,7 +19,9 @@ class ServiceTests(unittest.TestCase):
         self.patch.start()
         self.addCleanup(self.patch.stop)
         def git(*args):
-            return subprocess.run(["git", *args], cwd=self.root, capture_output=True, check=True)
+            proc = subprocess.run(["git", *args], cwd=self.root, capture_output=True)
+            self.assertEqual(proc.returncode, 0, proc.stderr.decode(errors="replace"))
+            return proc
         self.git = git
         git("init")
         (self.root / "app.py").write_text("import os\n", encoding="utf-8")
@@ -35,6 +37,8 @@ class ServiceTests(unittest.TestCase):
         import sys
         self.settings({"gates": [{"name": "test", "command": [sys.executable, "-c", "pass"], "mandatory": True}]})
         self.assertTrue(factory.gates("T1")["valid"])
+        self.assertFalse(factory.acceptance())
+        factory.review_record("T1", "coder", "reviewer", "PASS", [])
         self.assertTrue(factory.acceptance())
         (self.root / "app.py").write_text("changed = True\n", encoding="utf-8")
         self.assertFalse(factory.acceptance())
