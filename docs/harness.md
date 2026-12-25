@@ -3,7 +3,7 @@
 ## Repository map
 
 The orchestrator owns assignments and integration. The 25 roles are defined in
-`config/team.json` and `AGENT-ROSTER.md`. Agent instructions and skills live in
+`config/team.json` and [the agent roster](agent-roster.md). Agent instructions and skills live in
 `.opencode/agents` and `.opencode/skills`. The dispatcher in
 `scripts/v24_dispatch.mjs` enforces scoped child tools. `scripts/tasks.py` owns
 task transitions. `scripts/factory.py` owns gates, fingerprints and review

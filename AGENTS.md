@@ -13,7 +13,7 @@ The V23 roster and permission boundaries remain the basis of the V24 installer. 
 
 # V23 repository instructions
 
-Use the project-local V23 roster described in [AGENT-ROSTER.md](AGENT-ROSTER.md). The orchestrator owns assignments and integration. Subagents report their work and cannot delegate.
+Use the project-local roster described in [the agent roster](docs/agent-roster.md). The orchestrator owns assignments and integration. Subagents report their work and cannot delegate.
 
 Keep task scopes disjoint and use the task ledger for substantial work. Preserve credentials and the selected model and provider. Do not change the global OpenCode profile. Ask before deleting user files or performing external writes, merges, pushes, releases or deployments.
 

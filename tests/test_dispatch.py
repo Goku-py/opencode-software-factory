@@ -6,7 +6,7 @@ import subprocess
 import tempfile
 import unittest
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 
 SENSITIVE_PATHS = (
     ".env", ".env.production", "nested/.env", "nested/.env.production",

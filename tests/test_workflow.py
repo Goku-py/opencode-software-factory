@@ -9,7 +9,7 @@ import sys
 import tempfile
 import unittest
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 
 
 class WorkflowTests(unittest.TestCase):
@@ -147,7 +147,8 @@ class WorkflowTests(unittest.TestCase):
 
     def test_installer_preserves_provider_and_detects_conflict(self):
         with tempfile.TemporaryDirectory() as directory, tempfile.TemporaryDirectory() as home:
-            target = Path(directory)
+            target = Path(directory).resolve()
+            home = str(Path(home).resolve())
             config = target / "opencode.json"
             config.write_text(json.dumps({"model": "example/model"}), encoding="utf-8")
 

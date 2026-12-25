@@ -13,8 +13,11 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def check_profile(root, pattern="test_config.py"):
+    tests = root / "tests"
+    if not tests.is_dir():
+        tests = root
     return subprocess.run(
-        [sys.executable, "-B", "-m", "unittest", "discover", "-s", str(root), "-p", pattern, "-v"],
+        [sys.executable, "-B", "-m", "unittest", "discover", "-s", str(tests), "-p", pattern, "-v"],
         cwd=root,
         check=False,
     ).returncode
@@ -198,9 +201,10 @@ def main():
     # Copy only the portable project configuration into a fresh directory.
     # No global OpenCode profile is read or modified.
     with tempfile.TemporaryDirectory(prefix="opencode-v23-verify-") as temporary:
-        target = Path(temporary)
-        for filename in ("opencode.json", "test_config.py"):
-            shutil.copy2(ROOT / filename, target / filename)
+        target = Path(temporary).resolve()
+        shutil.copy2(ROOT / "opencode.json", target / "opencode.json")
+        (target / "tests").mkdir()
+        shutil.copy2(ROOT / "tests/test_config.py", target / "tests/test_config.py")
         for directory in ("agents", "skills", "plugins"):
             shutil.copytree(ROOT / ".opencode" / directory, target / ".opencode" / directory)
         (target / "scripts").mkdir()

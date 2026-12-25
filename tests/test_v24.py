@@ -8,7 +8,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import install
 
@@ -17,7 +17,8 @@ class InstallerTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
-        self.home = Path(self.temp.name)
+        # macOS temporary paths can start with the /var symlink.
+        self.home = Path(self.temp.name).resolve()
         overrides = {"USERPROFILE": str(self.home), "HOME": str(self.home),
             "XDG_CONFIG_HOME": str(self.home / ".config"), "OPENCODE_CONFIG_DIR": str(self.home / ".config/opencode")}
         for key, value in overrides.items():

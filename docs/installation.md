@@ -22,7 +22,10 @@ python3 scripts/install.py /home/me/projects/example
 python3 scripts/install.py /home/me/projects/example --apply
 ~~~
 
-With no project path, the installer previews the global target. Windows wrappers include install.cmd, update.cmd, doctor.cmd, backup.cmd, restore.cmd, init-project.cmd and read-only preflight.cmd.
+With no project path, the installer previews the global target. Windows users
+can use the root `install.cmd` shortcut. Additional wrappers for updates,
+diagnostics, backup, restore, project setup and preflight live in
+[`scripts/windows`](../scripts/windows/).
 
 The global target is the active user's `~/.config/opencode`, or `$XDG_CONFIG_HOME/opencode` when set. `OPENCODE_CONFIG_DIR` takes precedence. The installer requires global overrides to remain inside the active home. It rejects links and Windows reparse points in destination paths. No administrator privileges are requested. The target is displayed before changes.
 

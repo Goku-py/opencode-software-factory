@@ -1,6 +1,6 @@
 # V23 multi-agent and aitmpl research
 
-This report records earlier research. Its six-role proposal has been superseded by the [current verification focused roster](AGENT-ROSTER.md).
+This report records earlier research. Its six-role proposal has been superseded by the [current verification focused roster](../agent-roster.md).
 
 **Status:** research and recommendation only. No V22 or V23 agent files, MCPs, or skills were installed or changed by this report.
 
@@ -8,7 +8,7 @@ This report records earlier research. Its six-role proposal has been superseded 
 
 V23 reuses the *capabilities* represented by V22, but does not carry forward its 33-agent roster or copy its agent files. Following the user’s direction after the initial research, the proposed V23 roster has six roles: `orchestrator`, `coder`, `reviewer`, `designer`, `performance-checker`, and `security-reviewer`. The six roles give design, performance, and security explicit owners while the orchestrator routes only the relevant specialists for each task. This keeps specialist accountability without dispatching every agent on every task.
 
-The [current roster](AGENT-ROSTER.md) defines each role’s responsibility, routing trigger, and allow/ask/deny posture. Keep the core boundaries: one owner of task state, one bounded code writer, and independent review. Invoke the design, performance, and security roles when their task conditions apply.
+The [current roster](../agent-roster.md) defines each role’s responsibility, routing trigger, and allow/ask/deny posture. Keep the core boundaries: one owner of task state, one bounded code writer, and independent review. Invoke the design, performance, and security roles when their task conditions apply.
 
 The supplied Matt Pocock and Lauren Tan material supports this structure. Matt’s workflow is a reason to retain explicit problem framing, a plan sized to the task, concrete acceptance checks, implementation, and a verification loop. The orchestrator and coder own those steps. Lauren’s environment-first approach is a reason to invest in project context, usable tools, and observable feedback (tests, runtime behavior, screenshots, or traces) so the system can learn from failures.
 

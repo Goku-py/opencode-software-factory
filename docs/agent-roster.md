@@ -1,10 +1,10 @@
 # V24 roster
 
-The 25 roles below remain unchanged. V24 installations use `v24_dispatch` with project-local ledgers. See [runtime guide](docs/runtime.md).
+The 25 roles below remain unchanged. V24 installations use `v24_dispatch` with project-local ledgers. See [runtime guide](runtime.md).
 
 # V23 agent roster
 
-V23 has **24 specialists and one orchestrator**. The [team catalog](config/team.json) defines responsibilities and task-relevant skill guidance.
+V23 has **24 specialists and one orchestrator**. The [team catalog](../config/team.json) defines responsibilities and task-relevant skill guidance.
 
 ## Coordination
 

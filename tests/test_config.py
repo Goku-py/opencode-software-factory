@@ -8,7 +8,7 @@ import unittest
 from fnmatch import fnmatchcase
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 TEAM = json.loads((ROOT / "config/team.json").read_text(encoding="utf-8"))
 REVIEWERS = [entry for entry in TEAM if entry["kind"] == "review"]
 ROLES = {"orchestrator"} | {entry["id"] for entry in TEAM}
