@@ -4,30 +4,89 @@ import contextlib
 import json
 import os
 from pathlib import Path, PurePosixPath
+import stat
 import tempfile
 import time
 
 LIMIT = 1
-CATALOG = Path(__file__).resolve().parents[1] / "config/team.json"
+ROOT = Path(__file__).resolve().parents[1]
+CATALOG = ROOT / "config/team.json"
+TASK_DIR = ROOT / ".opencode" / "tasks"
+
+
+def reject_links(path):
+    """Reject existing symlinks and Windows reparse points below the project root."""
+    relative = path.relative_to(ROOT)
+    current = ROOT
+    for part in relative.parts:
+        current = current / part
+        try:
+            info = current.lstat()
+        except FileNotFoundError:
+            continue
+        if stat.S_ISLNK(info.st_mode) or (
+            getattr(info, "st_file_attributes", 0) & getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0x400)
+        ):
+            raise ValueError("Symlinks and reparse points are not allowed")
+
+
+def ledger_path(value):
+    # Check the supplied spelling before normalization so traversal cannot disappear.
+    if ".." in value.parts or any(
+        part.endswith((".", " ")) or any(ord(c) < 32 or c == ":" for c in part)
+        for part in value.parts if part not in (".", value.anchor)
+    ):
+        raise ValueError("Ledger traversal or ambiguous path is not allowed")
+    path = value if value.is_absolute() else ROOT / value
+    try:
+        path.relative_to(TASK_DIR)
+    except ValueError:
+        raise ValueError("Ledger must be inside the project .opencode/tasks directory") from None
+    if path == TASK_DIR or path.suffix.lower() != ".json":
+        raise ValueError("Ledger must be a JSON file inside .opencode/tasks")
+    reject_links(path)
+    reject_links(path.with_suffix(path.suffix + ".lock"))
+    if path.exists() and (not path.is_file() or path.stat().st_nlink != 1):
+        raise ValueError("Ledger must be a regular file without hard links")
+    return path
 
 
 def scope_path(value):
     value = value.replace("\\", "/")
+    if any(part in ("", ".", "..") for part in value.split("/")):
+        raise ValueError("Scope paths must use unambiguous project-relative components")
     path = PurePosixPath(value)
-    if not value or path.is_absolute() or ".." in path.parts or ":" in value or any(c in value for c in "*?[]"):
+    if not value or path.is_absolute() or ".." in path.parts or ":" in value or any(c in value for c in "*?[]\x00"):
         raise ValueError("Use project-relative file or directory paths without wildcards")
     if str(path) == ".":
         raise ValueError("The whole project cannot be assigned as a scope")
-    return str(path).casefold()
+    if str(path).casefold() == ".opencode/tasks" or str(path).casefold().startswith(".opencode/tasks/"):
+        raise ValueError("The orchestrator owns the task ledger and cache")
+    if any(part.endswith((".", " ")) or any(ord(c) < 32 for c in part) for part in path.parts):
+        raise ValueError("Ambiguous path names are not allowed")
+    sensitive = {
+        "secrets", "secret", "credentials", "credential", ".ssh", ".aws", ".git",
+        ".gnupg", ".config", ".azure", ".npmrc", ".netrc", ".pypirc", "id_rsa", "id_ed25519",
+        "id_ecdsa", "id_dsa", "kubeconfig",
+    }
+    if any(part.casefold() in sensitive or part.casefold().startswith(".env")
+           or any(word in part.casefold() for word in ("secret", "credential", "token"))
+           or part.casefold().endswith((".pem", ".key", ".p12", ".pfx")) for part in path.parts):
+        raise ValueError("Sensitive paths cannot be assigned")
+    reject_links(ROOT.joinpath(*path.parts))
+    return str(path)
 
 
 def overlaps(a, b):
+    a, b = a.casefold(), b.casefold()
     return a == b or a.startswith(b + "/") or b.startswith(a + "/")
 
 
 @contextlib.contextmanager
 def locked(path):
+    path = ledger_path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
+    ledger_path(path)
     lock = path.with_suffix(path.suffix + ".lock")
     deadline = time.monotonic() + 5
     while True:
@@ -46,11 +105,13 @@ def locked(path):
 
 
 def save(path, data):
+    path = ledger_path(path)
     with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, delete=False) as temp:
         json.dump(data, temp, indent=2)
         temp.write("\n")
         name = temp.name
     try:
+        ledger_path(path)
         os.replace(name, path)
     finally:
         Path(name).unlink(missing_ok=True)
@@ -65,17 +126,24 @@ def main():
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("init")
     commands.add_parser("status")
-    add = commands.add_parser("add")
-    add.add_argument("id")
-    add.add_argument("--outcome", required=True)
-    add.add_argument("--files", nargs="+", required=True)
-    add.add_argument("--check", action="append", required=True)
-    add.add_argument("--depends", nargs="*", default=[])
-    add.add_argument("--reviewers", nargs="+", default=["reviewer"])
-    add.add_argument("--owner", choices=sorted(writers), default="coder")
+    readers = {entry["id"] for entry in team} - writers
+    for command in ("add", "add-read"):
+        add = commands.add_parser(command)
+        add.add_argument("id")
+        add.add_argument("--outcome", required=True)
+        add.add_argument("--files", nargs="+", required=True)
+        add.add_argument("--check", action="append", required=True)
+        add.add_argument("--risk", action="append", default=[])
+        add.add_argument("--verify", action="append", default=[])
+        add.add_argument("--depends", nargs="*", default=[])
+        add.add_argument("--reviewers", nargs="+", default=["reviewer"])
+        add.add_argument("--owner", choices=sorted(writers if command == "add" else readers),
+                         required=command == "add-read", default="coder" if command == "add" else None)
     for command in ("start", "finish", "check", "review", "retry"):
         sub = commands.add_parser(command)
         sub.add_argument("id")
+        if command == "start":
+            sub.add_argument("--role-fit", help="Orchestrator's recorded role and scope validation")
         if command in ("finish", "check", "review"):
             sub.add_argument("--evidence", required=True)
         if command in ("check", "review"):
@@ -85,8 +153,8 @@ def main():
             sub.add_argument("--requires-peer", action="store_true")
             sub.add_argument("--verifies", choices=sorted(reviewers))
     args = parser.parse_args()
-    path = args.ledger
     try:
+        path = ledger_path(args.ledger)
         with locked(path):
             if args.command == "init":
                 if path.exists():
@@ -100,7 +168,7 @@ def main():
             if args.command == "status":
                 print(json.dumps(data, indent=2))
                 return
-            if args.command == "add":
+            if args.command in ("add", "add-read"):
                 if args.id in tasks:
                     raise ValueError("Task ID already exists")
                 if any(d not in tasks for d in args.depends):
@@ -111,6 +179,8 @@ def main():
                 if any(t["outcome"].strip().casefold() == args.outcome.strip().casefold() for t in tasks.values()):
                     raise ValueError("An identical outcome already exists")
                 tasks[args.id] = {"outcome": args.outcome, "files": files, "checks": args.check,
+                                 "risks": args.risk, "verification": args.verify,
+                                 "read_only": args.command == "add-read",
                                  "depends": args.depends, "owner": args.owner, "reviewers": args.reviewers,
                                  "results": {}, "status": "queued"}
             else:
@@ -120,19 +190,21 @@ def main():
                 if args.command == "start":
                     if task["status"] != "queued":
                         raise ValueError("Task must be queued")
-                    if any(tasks[d]["status"] != "accepted" for d in task["depends"]):
+                    allowed = {"accepted", "review"} if task.get("read_only") else {"accepted"}
+                    if any(tasks[d]["status"] not in allowed for d in task["depends"]):
                         raise ValueError("Dependencies must be accepted")
-                    active = [t for t in tasks.values() if t["status"] in ("active", "review")]
-                    if len(active) >= LIMIT:
+                    active = [t for t in tasks.values() if not t.get("read_only") and t["status"] in ("active", "review")]
+                    if not task.get("read_only") and len(active) >= LIMIT:
                         raise ValueError("The implementation slot is occupied")
-                    if any(overlaps(a, b) for t in active for a in t["files"] for b in task["files"]):
+                    if not task.get("read_only") and any(overlaps(a, b) for t in active for a in t["files"] for b in task["files"]):
                         raise ValueError("Scope overlaps a task still holding a slot")
                     task["status"] = "active"
+                    task["role_fit"] = args.role_fit
                     task["results"] = {}
                 elif args.command == "finish":
                     if task["status"] != "active":
                         raise ValueError("Task must be active")
-                    task.update(status="review", evidence=args.evidence)
+                    task.update(status="accepted" if task.get("read_only") else "review", evidence=args.evidence)
                 elif args.command == "check":
                     if task["status"] != "review":
                         raise ValueError("Task must be awaiting review")

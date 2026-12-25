@@ -32,6 +32,15 @@ def check_opencode(root):
     env = {key: os.environ[key] for key in ("PATH", "SystemRoot", "COMSPEC", "PATHEXT", "TEMP", "TMP") if key in os.environ}
     for key in ("HOME", "USERPROFILE", "APPDATA", "LOCALAPPDATA", "XDG_CONFIG_HOME", "XDG_DATA_HOME", "XDG_CACHE_HOME", "XDG_STATE_HOME"):
         env[key] = str(home)
+    try:
+        version = subprocess.run([executable, "--version"], env=env, cwd=root, capture_output=True,
+                                 text=True, timeout=15, check=False)
+    except (OSError, subprocess.TimeoutExpired):
+        print("Runtime probe NOT_TESTED: OpenCode version unavailable.", file=sys.stderr)
+        return 1
+    if version.returncode or version.stdout.strip() not in {"2.6.7", "opencode v2.6.7"}:
+        print("Runtime probe NOT_TESTED: requires OpenCode v2.6.7.", file=sys.stderr)
+        return 1
     # Discovery needs no network access. Disable servers only in the disposable copy.
     config_path = root / "opencode.json"
     config = json.loads(config_path.read_text(encoding="utf-8"))
@@ -59,6 +68,39 @@ def check_opencode(root):
         print(f"OpenCode discovery failed (exit {result.returncode}, missing {missing}, wrong modes {wrong_modes}).", file=sys.stderr)
         return 1
     print(f"OpenCode CLI discovered all {len(roles)} V23 roles in the isolated copy.", flush=True)
+    return check_runtime(executable, env, root)
+
+
+def check_runtime(executable, env, root):
+    """Load an isolated OpenCode fixture and directly evaluate callbacks and built-in tools without a model."""
+    fixture = root / "runtime-fixture"
+    (fixture / ".opencode/plugins").mkdir(parents=True)
+    (fixture / ".opencode/fixtures").mkdir()
+    (fixture / ".opencode/tasks").mkdir()
+    (fixture / "scripts").mkdir()
+    shutil.copytree(root / ".opencode/agents", fixture / ".opencode/agents")
+    shutil.copytree(root / ".opencode/skills", fixture / ".opencode/skills")
+    shutil.copytree(root / "config", fixture / "config")
+    shutil.copy2(root / "opencode.json", fixture / "opencode.json")
+    shutil.copy2(root / "scripts/v23_dispatch.mjs", fixture / "scripts/v23_dispatch.mjs")
+    shutil.copy2(ROOT / ".opencode/plugins/v23-dispatch.js", fixture / ".opencode/fixtures/v23-dispatch.js")
+    shutil.copy2(ROOT / "scripts/probes/v23_runtime.js", fixture / ".opencode/plugins/probe.js")
+    (fixture / ".opencode/tasks/ledger.json").write_text(json.dumps({"version": 1, "tasks": {
+        "T1": {"status": "active", "owner": "coder", "role_fit": "Probe assigned file",
+               "files": ["assigned/file.py"], "checks": ["Write confinement"], "depends": []}
+    }}), encoding="utf-8")
+    try:
+        result = subprocess.run([executable, "--standalone", "--log-level", "none", "debug", "agents"],
+                                cwd=fixture, env=env, capture_output=True, text=True, timeout=45, check=False)
+        report = json.loads((fixture / "probe-result.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError, subprocess.TimeoutExpired):
+        print("Runtime probe NOT_TESTED: isolated plugin probe did not complete.", file=sys.stderr)
+        return 1
+    if result.returncode or not report.get("ok"):
+        print(f"Runtime probe NOT_TESTED: {report.get('error', 'CLI failed')}", file=sys.stderr)
+        return 1
+    print("OpenCode v2.6.7 isolated probe passed (no model/native dispatch; V23 evaluate callbacks are invoked directly): " +
+          ", ".join(report["checks"]), flush=True)
     return 0
 
 
@@ -78,7 +120,11 @@ def main():
         target = Path(temporary)
         for filename in ("opencode.json", "test_config.py"):
             shutil.copy2(ROOT / filename, target / filename)
-        shutil.copytree(ROOT / ".opencode", target / ".opencode")
+        for directory in ("agents", "skills", "plugins"):
+            shutil.copytree(ROOT / ".opencode" / directory, target / ".opencode" / directory)
+        (target / "scripts").mkdir()
+        for filename in ("sync_team.py", "v23_dispatch.mjs"):
+            shutil.copy2(ROOT / "scripts" / filename, target / "scripts" / filename)
         shutil.copytree(ROOT / "config", target / "config")
         print("Checking disposable project copy", flush=True)
         result = check_profile(target)

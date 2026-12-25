@@ -1,214 +1,95 @@
 # OpenCode V23
 
-V23 is a project-local OpenCode configuration with **21 agents**. One orchestrator coordinates 20 specialists in research, planning, design, coding, editing, diagnosis and verification. The [agent roster](AGENT-ROSTER.md) lists each responsibility.
+V23 is a **project-local OpenCode configuration** that gives an existing project a software-factory workflow with **25 agents**: one `orchestrator` and 24 specialists. This repository contains the V23 profile source: agent definitions, skills, the task ledger and scoped-dispatch plugin, installer, verification suite, and documentation. It does not install or modify a global OpenCode profile.
 
-## Installation
+**Install or update an existing project:** use the [canonical cross-platform install/update prompt](prop.md). It is the single detailed manual procedure for Windows, macOS, and Linux and covers updating the local checkout, source verification, backups, preview/apply, conflicts, preservation of the global profile and credentials, and `NOT_TESTED` limits. The prompt is manual and is not run automatically after clone, pull, push, or deployment. For a quick view of the installer, see [Quick install or update](#quick-install-or-update).
 
-Preview installation into an existing project directory, then apply it when ready.
+## Architecture: 25 agents
 
-```powershell
-python scripts/install.py D:\\path\\to\\project
-python scripts/install.py D:\\path\\to\\project --apply
-```
+The [agent roster](AGENT-ROSTER.md) defines the responsibilities. The [team catalog](config/team.json) supplies the agent definitions and skill mappings used to generate `.opencode/agents/`.
 
-The installer copies agents, skills, the team catalog and coordination tools. It preserves the selected model and provider and stops on conflicting files or configuration. Resolve alternate JSONC configuration files before installing. Run OpenCode from the target project.
+| Group | Agents | Roles |
+| --- | --- | --- |
+| Coordination | 1 | `orchestrator` |
+| Research and planning | 5 | `researcher`, `web-researcher`, `architect`, `designer`, `debugger` |
+| Implementation and editing | 7 | `coder`, `frontend-coder`, `backend-engineer`, `api-engineer`, `data-engineer`, `editor`, `test-engineer` |
+| Verification | 11 | `reviewer`, `integration-reviewer`, `regression-reviewer`, `security-reviewer`, `data-reviewer`, `performance-checker`, `accessibility-reviewer`, `visual-reviewer`, `api-reviewer`, `reliability-reviewer`, `dependency-reviewer` |
+| Agent maintenance | 1 | `agent-maintainer` |
 
-## Prompt for your setup agent
+The `orchestrator` is the default primary agent. The 24 specialists are subagents. All non-writer specialists—including reviewers, researchers, planners, designers, debuggers, and `agent-maintainer`—are read-only; only code and documentation writers can edit, and only paths assigned to them through scoped dispatch. Built-in `plan` and `build` remain available, while `general` and `explore` are disabled in `opencode.json`.
 
-Open your agent in the cloned V23 repository. Replace `PROJECT_PATH` with the absolute path of the existing project you want to configure. The mission below installs the project-local profile and checks what actually works. It leaves your global OpenCode profile unchanged.
+## Scoped workflow
+
+- The orchestrator owns assignments, integration, and final reporting. It alone may call `v23_dispatch`, and only with a task ID; agent and path overrides are rejected.
+- Substantial work is recorded in the local task ledger with `scripts/tasks.py`: owner, exact project-relative paths, outcome, acceptance checks, dependencies, risks, verification, and required reviewers. Role-fit is recorded with `start ID --role-fit "reason"` before dispatch.
+- Only one writing task can hold the implementation slot at a time. Independent read-only assignments may run in parallel after their dependencies reach review or acceptance.
+- Dispatch creates a child session with deny-by-default permissions and edit grants for the task's exact paths. The plugin rechecks active ledger scope and canonical paths when evaluating edits. Native subagent dispatch and child shell access are denied.
+- Writers finish and independent reviewers check the work. `check --requires-peer` requires a second peer check recorded with `--verifies`. No agent reviews its own work. The ledger records coordination evidence, not access control.
+
+See [workflow details](ROSTER-IMPLEMENTATION.md) and `python scripts/tasks.py --help` for the ledger commands. The plugin is an application-level boundary: it depends on OpenCode loading it and is not an OS sandbox. Host access, a disabled or missing plugin, and concurrent filesystem races require separate environmental controls.
+
+### Numeric efficiency mechanics and claim limits
+
+These counts are workflow controls for routing and scope, not a performance promise:
+
+- **25 roles are a catalog, not a per-task fan-out.** The orchestrator routes only specialists relevant to the task and risk; the roster does not require invoking every agent.
+- **One implementation slot.** `scripts/tasks.py` allows one active writing task at a time, while independent read-only checks can overlap. This limits write collisions and concurrent review scope.
+- **13 bundled project skills load on demand.** Skills under `.opencode/skills/` are guidance for relevant tasks, not extra always-active agents. Project skills take precedence over user-global skills.
+- **Exact path grants and required independent reviews** keep edits and verification scoped to the assigned files and acceptance checks.
+
+No benchmark is bundled. V23 makes no measured claim that it is faster, cheaper, or lower-token than another workflow.
+
+## Quick install or update
+
+The complete procedure is the [canonical install/update prompt](prop.md). The installer itself accepts only an existing target directory and optional `--apply`:
 
 ```text
-# MISSION: INSTALL OR UPDATE THE OPENCODE V23 SOFTWARE FACTORY
-
-You are running on Windows. Complete the authorized project-local installation
-into PROJECT_PATH, verify it, and report precise blockers. Never claim a step
-passed unless you ran the check and observed the result.
-
-Source repository: https://github.com/Goku-py/opencode-software-factory
-Expected branch: main
-
-## 0. GROUND RULES
-
-- The checked-out source and its command help are the source of truth. Read
-  VERSION, README.md, AGENTS.md, AGENT-ROSTER.md, ROSTER-IMPLEMENTATION.md,
-  opencode.json, config/team.json and scripts/install.py before installing.
-- V23 is the project configuration version. Record the installed OpenCode CLI
-  version separately. Do not invent flags or assume a global installer exists.
-- Preserve the selected model and provider, existing credentials, user files
-  and unrelated project settings. Never change the global OpenCode profile.
-- Never print tokens, API keys, cookies, authorization headers or secrets.
-  Report only key names and whether they are available.
-- Ask before overwriting conflicting files or settings, deleting user files,
-  installing system tools, or making external writes. Do not commit, push,
-  publish or deploy.
-- Use the repository's installer. Do not bypass its conflict checks. Treat
-  source inspection, CLI discovery and live agent delegation as separate checks.
-
-## 1. INSPECT BEFORE WRITING
-
-- Confirm the source root and resolve PROJECT_PATH to an existing directory
-  outside the source checkout. Check for junctions or links that could redirect
-  writes outside the target.
-- Record git --version, python --version, node --version, and
-  opencode --version where available. Check npx and uvx for optional MCP and
-  skill-search functionality. Report missing tools without guessing paths.
-- Record the source branch and commit with git rev-parse --abbrev-ref HEAD
-  and git rev-parse HEAD. Check git remote get-url origin against the expected
-  repository. If using an existing checkout, inspect git status and preserve
-  local changes. Do not reset or pull over them.
-- Inspect the target's opencode.json, alternate JSONC configuration,
-  .opencode/agents, .opencode/skills and existing coordination scripts.
-  Record agent and skill names, MCP names, default agent and model/provider
-  names only. Check available disk space.
-- If already installed, compare against this checkout. Identify identical,
-  missing and conflicting files. If healthy, report that and verify it.
-
-## 2. VERIFY THE SOURCE
-
-From the source root run
-
-  python scripts/verify.py
-
-If OpenCode is installed, also run
-
-  python scripts/verify.py --check-opencode
-
-Stop on failed source checks and report the command and relevant error.
-The OpenCode check uses an isolated copy with MCP servers disabled.
-
-## 3. BACK UP THE TARGET
-
-Before applying changes, create a private, timestamped backup outside the
-source and target directories of any existing files the installer may change,
-including opencode.json. Record the original paths and backup location without
-printing file contents. Keep backups out of source control. Record which
-destination files do not yet exist. If there is nothing to back up, say so.
-Do not delete or replace existing user files to make the install pass.
-
-## 4. PREVIEW AND INSTALL
-
-From the source root run
-
-  python scripts/install.py "PROJECT_PATH"
-
-Review the proposed paths. If the preview reports a conflict or an alternate
-configuration, stop and explain the exact paths or keys involved. Ask me
-before resolving any conflict. Preserve existing model and provider settings.
-
-If the preview succeeds and the backup is complete, run
-
-  python scripts/install.py "PROJECT_PATH" --apply
-
-Record the result. The installer copies project agents, permanent skills,
-the team catalog and coordination scripts, and merges opencode.json only
-when existing values are compatible. It stops on conflicting values.
-Do not assume a failed write was rolled back.
-
-## 5. VERIFY THE INSTALLED PROJECT
-
-- Compare installed agent and skill files, config/team.json and the installed
-  coordination scripts with the source. Check the merged configuration for
-  the V23 entries and preservation of existing settings.
-- Run OpenCode from PROJECT_PATH. Check the installed CLI's help for supported
-  discovery commands. Where supported, use opencode debug agents and check
-  that the orchestrator and all 20 catalog specialists are discoverable.
-  Verify find-skills and the other permanent skills are available.
-- Confirm the default agent is orchestrator and that specialists cannot
-  delegate. Report extra user-owned agents separately. Check the effective
-  configuration if a global setting affects discovery.
-- Run opencode mcp list from the target if supported. Report GitHub,
-  Context7, Firecrawl, MarkItDown and Supermemory individually as configured,
-  connected, or needing authentication/dependencies. A configured server
-  alone is not proof of a working connection.
-- GitHub, Context7 and Firecrawl use GITHUB_TOKEN, CONTEXT7_API_KEY and
-  FIRECRAWL_API_KEY respectively. MarkItDown requires uvx. Supermemory may
-  require OAuth. Tell me what is missing and request user sign-in where
-  needed. Do not invent credentials or reauthenticate working connections.
-- Explain that Supermemory is optional external memory. If its use conflicts
-  with the project's session-memory expectations, ask before disabling it.
-
-## 6. CHECK DELEGATION AND SKILLS
-
-If a model and OpenCode runtime are available, use a new disposable project
-outside the source and target. Install V23 there using the same installer.
-Ask the orchestrator to make a small change with one writer and independent
-reviewers. Verify actual specialist sessions or equivalent runtime evidence,
-ledger ownership, review results and tests. Check that a specialist cannot
-delegate. Do not test destructive permissions on a real user project.
-
-For substantial tasks, verify that find-skills guides discovery. If additional
-guidance is useful, the orchestrator may use
-
-  python scripts/task_skills.py search react accessibility
-
-Run this from the disposable project. Disclose the selected skill, source,
-commit, purpose and limitations before staging it with the script's documented
-arguments. Read the staged instructions and references. Clean the task copy
-with the documented clean command after use. Do not execute bundled scripts
-without checking permissions.
-
-If live delegation or network discovery cannot be tested, report NOT_TESTED
-with the reason. File presence and source checks do not prove delegation.
-
-## 7. FAILURE AND RECOVERY
-
-Record the failed command, sanitized error, cause if known and retry result.
-Inspect the target for partial writes. If recovery is needed, explain the
-affected paths and ask before restoring backup files or removing new files.
-Restore only verified installer changes and preserve subsequent user edits.
-Keep the backup until the user confirms recovery is complete.
-
-## 8. CLEANUP
-
-Remove only the dedicated disposable test files and temporary skill copies
-you created, with approval before deletion. Keep persistent backups and
-anything needed for recovery. Verify the target works without referring to
-the source checkout. Never remove the source or a parent temporary directory.
-
-## FINAL REPORT
-
-Return
-- Result: SUCCESS, PARTIAL or FAILED
-- Source URL, branch, commit and V23 configuration version
-- OpenCode version, target path and backup location
-- Source checks and installed-file verification results
-- Agents and skills discovered, default agent and model/provider preservation
-- Each MCP's connection status and any authentication or dependency needed
-- Live delegation and review evidence, or NOT_TESTED with a reason
-- Cleanup status and exact remaining actions for the user
-
-Never report success for an unverified step.
+python scripts/install.py "PROJECT_PATH"
+python scripts/install.py "PROJECT_PATH" --apply
 ```
+
+Replace `PROJECT_PATH` with the absolute path of an existing project outside the V23 source checkout and not a parent directory of it. Run Python 3 with the platform's launcher (`py -3` or `python` on Windows; `python3` on macOS/Linux when needed). The first command is a preview: it writes nothing and lists the files that would be created, plus any compatible `opencode.json` merge. `--apply` writes those planned files.
+
+The installer copies project agents, skills, the team catalog, the dispatch plugin and coordination scripts. It merges `opencode.json` key by key: existing keys not defined by V23 are preserved, matching nested objects are merged recursively, and any other incoming value must be absent or equal to the existing value. A different existing scalar or array, or an object/non-object mismatch, stops with a `Configuration conflict at <key path>` error. Existing unrelated keys, including the selected model and provider, are preserved. It refuses alternate configuration files (`opencode.jsonc`, `.opencode/opencode.json`, `.opencode/opencode.jsonc`), a symlinked `opencode.json`, path escapes, and existing files whose contents differ from the source. Those are conflicts to resolve before applying. Preflight checks assume a trusted, non-concurrent filesystem; stop manually on any alternate-config symlink or reparse point, including a dangling link.
+
+The installer does not create backups and does not roll back a failed apply. Preview and apply both check for conflicts before writing, but a write failure can leave earlier writes in place. Follow [prop.md](prop.md) for the required backup, conflict handling, recovery, and verification steps, especially when updating an existing install. Modified installed files are reported as conflicts rather than overwritten.
 
 ## MCP setup
 
-The configuration defines GitHub, Context7, Firecrawl, MarkItDown and Supermemory. Set `GITHUB_TOKEN`, `CONTEXT7_API_KEY` and `FIRECRAWL_API_KEY` as needed. MarkItDown requires `uvx`. Authenticate Supermemory through OpenCode if required. Use `opencode mcp list` or `/mcps` to inspect connections. Set a server’s `disabled` field to true to keep it disconnected.
-
-## Coordination and skills
-
-The orchestrator routes independent reviews in parallel and requests peer checks of disputed findings. The task ledger records a writer and required reviewers. Skills under `.opencode/skills/` cover planning, architecture, testing, review, design, motion, performance, security and instruction evaluation.
-
-The ledger cannot intercept direct edits or establish who performed a check. See [workflow details](ROSTER-IMPLEMENTATION.md) for its commands.
+The configuration defines **5 MCP server entries**: GitHub, Context7, Firecrawl, MarkItDown, and Supermemory. Set `GITHUB_TOKEN`, `CONTEXT7_API_KEY`, and `FIRECRAWL_API_KEY` as needed. MarkItDown requires `uvx`. Authenticate Supermemory through OpenCode if required. Where supported, inspect connections with `opencode mcp list` or `/mcps`; a configured server is not proof of a working connection. Set a server's `disabled` field to true to keep it disconnected.
 
 ## Temporary skills
 
-The project includes [find-skills](.opencode/skills/find-skills/SKILL.md), adapted from Vercel's skill. On substantial tasks, agents use it to decide whether additional guidance would help. The orchestrator coordinates searches and avoids duplicate downloads.
+The project includes [find-skills](.opencode/skills/find-skills/SKILL.md), adapted from Vercel's MIT-licensed skill. On substantial tasks, agents use it to decide whether additional guidance would help. The orchestrator coordinates searches and avoids duplicate downloads.
 
-```powershell
+```text
 python scripts/task_skills.py search react accessibility
 python scripts/task_skills.py stage TASK owner/repo skill-name --ref COMMIT
 python scripts/task_skills.py clean TASK skill-name
 ```
 
-Search uses the pinned Skills CLI and requires Node.js and npx. Staging downloads a public GitHub skill at a resolved commit into the task cache under `.opencode/tasks/skill-cache/`. The orchestrator discloses the selected skill, source, commit, purpose and limitations before applying it. Agents read the staged `SKILL.md` and relevant references directly. Bundled scripts remain subject to normal command permissions.
+Search uses the pinned Skills CLI (`skills@1.12.2`) and requires Node.js and `npx`. The search command runs `npx --yes skills@1.12.2 find ...`, which downloads and executes that package; ask the user before the first search and treat it as a network and package-execution action. Staging downloads a public GitHub skill at a resolved commit into the task cache under `.opencode/tasks/skill-cache/`. The orchestrator discloses the selected skill, source, license, commit, purpose, and limitations before applying it. Agents read the staged `SKILL.md` and relevant references directly. Bundled scripts remain subject to normal command permissions.
 
-The task cache is ignored by Git and is outside OpenCode's permanent skill directories. Clean the staged copy after the task. Cleanup refuses modified files. Search and staging need network access and can fail if GitHub or the registry is unavailable.
+The task cache is ignored by Git and sits outside OpenCode's permanent skill directories. Clean the staged copy after the task. Cleanup refuses modified files. Search and staging need network access and can fail if GitHub or the registry is unavailable.
 
 ## Verification
 
-```powershell
+Run these from the V23 source checkout:
+
+```text
 python scripts/verify.py
 python scripts/verify.py --check-opencode
 ```
 
-The first command checks configuration and workflow behavior. The second also checks isolated OpenCode agent discovery. Live MCP authentication and model-driven delegation require separate checks in the target environment.
+The first command checks that generated agent definitions match the catalog, runs the repository tests, and repeats the profile tests in a fresh disposable project copy. It needs Python 3 and Node.js on PATH, but no network access or credentials. The second option additionally requires OpenCode **v2.6.7** and checks isolated discovery of all 25 roles plus an isolated plugin/runtime probe. Other OpenCode versions are `NOT_TESTED` by that probe.
+
+The runtime probe uses an isolated fixture, an explicit parent-session dispatch grant, and stubbed prompt delivery. Live model-driven dispatch, native subagent dispatch, provider behavior, live MCP authentication, and host-level filesystem isolation remain `NOT_TESTED`; verify those separately in the target environment.
+
+## Documentation map
+
+The [documentation index](docs/README.md) lists current entry points, design records, and historical documents. Start with:
+
+- [Canonical install/update prompt](prop.md)
+- [Agent roster](AGENT-ROSTER.md)
+- [Workflow and ledger details](ROSTER-IMPLEMENTATION.md)
+- [Repository instructions for agents](AGENTS.md)

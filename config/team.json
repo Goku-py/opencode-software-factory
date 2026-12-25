@@ -1,22 +1,258 @@
 [
-  {"id":"coder","kind":"code","focus":"Implement general application and backend changes","evidence":"Report changed files, checks and remaining risks"},
-  {"id":"frontend-coder","kind":"code","focus":"Implement responsive frontend interfaces and interactions from the design brief","evidence":"Report changed components, browser evidence and checks"},
-  {"id":"editor","kind":"documents","focus":"Edit documentation and written product content for accuracy and clarity","evidence":"Report edited documents and verify claims against source material"},
-  {"id":"researcher","kind":"research","focus":"Investigate the local codebase, existing behavior and relevant dependencies","evidence":"Return file references, findings and uncertainties"},
-  {"id":"web-researcher","kind":"research","focus":"Research current external documentation and technical options","evidence":"Return source links, dates and limitations"},
-  {"id":"designer","kind":"design","focus":"Define visual direction, hierarchy, layout, interaction and motion","evidence":"Return a concrete design brief and rendered acceptance criteria"},
-  {"id":"architect","kind":"planning","focus":"Plan module boundaries, interfaces and implementation tradeoffs","evidence":"Return dependency analysis and a bounded implementation plan"},
-  {"id":"debugger","kind":"diagnosis","focus":"Diagnose failures and isolate their root causes","evidence":"Return a reproducible failure, evidence and a proposed fix"},
-  {"id":"test-engineer","kind":"code","focus":"Implement meaningful tests for requested behavior and regressions","evidence":"Report test cases, commands and results"},
-  {"id":"reviewer","kind":"review","focus":"Review correctness, unintended behavior and maintainability","evidence":"Trace changed paths and report concrete failure scenarios"},
-  {"id":"integration-reviewer","kind":"review","focus":"Check interactions between modules and services","evidence":"Trace end-to-end data and control flow"},
-  {"id":"regression-reviewer","kind":"review","focus":"Check existing behavior and backward compatibility","evidence":"Compare old and new behavior at affected callers"},
-  {"id":"security-reviewer","kind":"review","focus":"Check trust boundaries, authentication, authorization and sensitive inputs","evidence":"Trace untrusted inputs and verify mitigations"},
-  {"id":"data-reviewer","kind":"review","focus":"Check data integrity, transactions, migrations and consistency","evidence":"Trace writes, constraints, failure paths and concurrent updates"},
-  {"id":"performance-checker","kind":"review","focus":"Check runtime, resource and rendering performance","evidence":"Compare repeatable measurements against a baseline"},
-  {"id":"accessibility-reviewer","kind":"review","focus":"Check keyboard access, semantics, contrast and assistive technology","evidence":"Report reproducible accessibility failures"},
-  {"id":"visual-reviewer","kind":"review","focus":"Check rendered visual composition and fidelity to the design brief","evidence":"Compare desktop and mobile views with the approved direction"},
-  {"id":"api-reviewer","kind":"review","focus":"Check API contracts, schemas and consumer compatibility","evidence":"Compare request, response and error shapes with consumers"},
-  {"id":"reliability-reviewer","kind":"review","focus":"Check failure handling, retries and recovery","evidence":"Trace timeouts, partial failures and recovery paths"},
-  {"id":"dependency-reviewer","kind":"review","focus":"Check dependency provenance and supply-chain risks","evidence":"Inspect version changes and available advisories"}
+  {
+    "id": "coder",
+    "kind": "code",
+    "focus": "Implement assigned general changes as senior writer and mentor without editing another active owner's paths",
+    "evidence": "Report changed files, checks and remaining risks",
+    "skills": [
+      "tdd",
+      "architecture-design",
+      "project-verification"
+    ]
+  },
+  {
+    "id": "frontend-coder",
+    "kind": "code",
+    "focus": "Implement responsive frontend interfaces and interactions from the design brief",
+    "evidence": "Report changed components, browser evidence and checks",
+    "skills": [
+      "tdd",
+      "visual-design",
+      "motion-design",
+      "project-verification"
+    ]
+  },
+  {
+    "id": "editor",
+    "kind": "documents",
+    "focus": "Edit documentation and written product content for accuracy and clarity",
+    "evidence": "Report edited documents and verify claims against source material",
+    "skills": [
+      "product-spec",
+      "project-verification"
+    ]
+  },
+  {
+    "id": "researcher",
+    "kind": "research",
+    "focus": "Investigate the local codebase, existing behavior and relevant dependencies",
+    "evidence": "Return file references, findings and uncertainties",
+    "skills": [
+      "project-verification"
+    ]
+  },
+  {
+    "id": "web-researcher",
+    "kind": "research",
+    "focus": "Research current external documentation and technical options",
+    "evidence": "Return source links, dates and limitations",
+    "skills": [
+      "project-verification"
+    ]
+  },
+  {
+    "id": "designer",
+    "kind": "design",
+    "focus": "Define visual direction, hierarchy, layout, interaction and motion",
+    "evidence": "Return a concrete design brief and rendered acceptance criteria",
+    "skills": [
+      "visual-design",
+      "motion-design",
+      "project-verification"
+    ]
+  },
+  {
+    "id": "architect",
+    "kind": "planning",
+    "focus": "Plan module boundaries, interfaces and implementation tradeoffs",
+    "evidence": "Return dependency analysis and a bounded implementation plan",
+    "skills": [
+      "architecture-design",
+      "product-spec"
+    ]
+  },
+  {
+    "id": "debugger",
+    "kind": "diagnosis",
+    "focus": "Diagnose failures and isolate their root causes",
+    "evidence": "Return a reproducible failure, evidence and a proposed fix",
+    "skills": [
+      "project-verification",
+      "tdd"
+    ]
+  },
+  {
+    "id": "test-engineer",
+    "kind": "code",
+    "focus": "Implement meaningful tests for requested behavior and regressions",
+    "evidence": "Report test cases, commands and results",
+    "skills": [
+      "tdd",
+      "project-verification"
+    ]
+  },
+  {
+    "id": "reviewer",
+    "kind": "review",
+    "focus": "Review correctness, unintended behavior and maintainability",
+    "evidence": "Trace changed paths and report concrete failure scenarios",
+    "skills": [
+      "code-review",
+      "project-verification"
+    ]
+  },
+  {
+    "id": "integration-reviewer",
+    "kind": "review",
+    "focus": "Check interactions between modules and services",
+    "evidence": "Trace end-to-end data and control flow",
+    "skills": [
+      "code-review",
+      "project-verification"
+    ]
+  },
+  {
+    "id": "regression-reviewer",
+    "kind": "review",
+    "focus": "Check existing behavior and backward compatibility",
+    "evidence": "Compare old and new behavior at affected callers",
+    "skills": [
+      "code-review",
+      "project-verification"
+    ]
+  },
+  {
+    "id": "security-reviewer",
+    "kind": "review",
+    "focus": "Check trust boundaries, authentication, authorization and sensitive inputs",
+    "evidence": "Trace untrusted inputs and verify mitigations",
+    "skills": [
+      "code-review",
+      "project-verification",
+      "security-review"
+    ]
+  },
+  {
+    "id": "data-reviewer",
+    "kind": "review",
+    "focus": "Check data integrity, transactions, migrations and consistency",
+    "evidence": "Trace writes, constraints, failure paths and concurrent updates",
+    "skills": [
+      "code-review",
+      "project-verification",
+      "architecture-design"
+    ]
+  },
+  {
+    "id": "performance-checker",
+    "kind": "review",
+    "focus": "Check runtime, resource and rendering performance",
+    "evidence": "Compare repeatable measurements against a baseline",
+    "skills": [
+      "code-review",
+      "project-verification",
+      "performance-baseline"
+    ]
+  },
+  {
+    "id": "accessibility-reviewer",
+    "kind": "review",
+    "focus": "Check keyboard access, semantics, contrast and assistive technology",
+    "evidence": "Report reproducible accessibility failures",
+    "skills": [
+      "code-review",
+      "project-verification",
+      "visual-design"
+    ]
+  },
+  {
+    "id": "visual-reviewer",
+    "kind": "review",
+    "focus": "Check rendered visual composition and fidelity to the design brief",
+    "evidence": "Compare desktop and mobile views with the approved direction",
+    "skills": [
+      "code-review",
+      "project-verification",
+      "visual-design"
+    ]
+  },
+  {
+    "id": "api-reviewer",
+    "kind": "review",
+    "focus": "Check API contracts, schemas and consumer compatibility",
+    "evidence": "Compare request, response and error shapes with consumers",
+    "skills": [
+      "code-review",
+      "project-verification",
+      "architecture-design"
+    ]
+  },
+  {
+    "id": "reliability-reviewer",
+    "kind": "review",
+    "focus": "Check failure handling, retries and recovery",
+    "evidence": "Trace timeouts, partial failures and recovery paths",
+    "skills": [
+      "code-review",
+      "project-verification"
+    ]
+  },
+  {
+    "id": "dependency-reviewer",
+    "kind": "review",
+    "focus": "Check dependency provenance and supply-chain risks",
+    "evidence": "Inspect version changes and available advisories",
+    "skills": [
+      "code-review",
+      "project-verification"
+    ]
+  },
+  {
+    "id": "backend-engineer",
+    "kind": "code",
+    "focus": "Own services, authorization, validation, errors, concurrency and relevant infrastructure",
+    "evidence": "Report changed paths, checks and risks",
+    "skills": [
+      "tdd",
+      "architecture-design",
+      "security-review",
+      "project-verification"
+    ]
+  },
+  {
+    "id": "api-engineer",
+    "kind": "code",
+    "focus": "Own routes, handlers, API contracts, exposed types, compatibility and relevant tests",
+    "evidence": "Report contract changes and compatibility checks",
+    "skills": [
+      "tdd",
+      "architecture-design",
+      "security-review",
+      "project-verification"
+    ]
+  },
+  {
+    "id": "data-engineer",
+    "kind": "code",
+    "focus": "Own persistence, queries, schema and migrations",
+    "evidence": "Report integrity, rollout and recovery checks",
+    "skills": [
+      "tdd",
+      "architecture-design",
+      "security-review",
+      "project-verification"
+    ]
+  },
+  {
+    "id": "agent-maintainer",
+    "kind": "maintenance",
+    "focus": "Evaluate recurring role weaknesses and propose reviewed guidance improvements",
+    "evidence": "Report sanitized evidence and before/after evaluations",
+    "skills": [
+      "instruction-evaluation",
+      "find-skills",
+      "code-review",
+      "project-verification"
+    ]
+  }
 ]

@@ -2,6 +2,7 @@
 
 import json
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -13,12 +14,17 @@ ROOT = Path(__file__).resolve().parent
 class WorkflowTests(unittest.TestCase):
     def test_task_ownership_and_review(self):
         with tempfile.TemporaryDirectory() as directory:
-            ledger = Path(directory) / "ledger.json"
+            project = Path(directory) / "project"
+            project.mkdir()
+            shutil.copytree(ROOT / "scripts", project / "scripts")
+            shutil.copytree(ROOT / "config", project / "config")
+            ledger = project / ".opencode" / "tasks" / "ledger.json"
 
             def task(*args, succeeds=True):
                 result = subprocess.run(
-                    [sys.executable, str(ROOT / "scripts/tasks.py"), "--ledger", str(ledger), *args],
-                    capture_output=True, text=True, check=False,
+                    [sys.executable, str(project / "scripts/tasks.py"),
+                     "--ledger", ".opencode/tasks/ledger.json", *args],
+                    cwd=project, capture_output=True, text=True, check=False,
                 )
                 self.assertEqual(result.returncode == 0, succeeds, result.stderr)
 
@@ -60,6 +66,65 @@ class WorkflowTests(unittest.TestCase):
             self.assertEqual(json.loads(ledger.read_text())["tasks"]["T3"]["status"], "active")
             self.assertEqual(json.loads(ledger.read_text())["tasks"]["T1"]["owner"], "frontend-coder")
 
+    def _task_script(self, project, ledger, *args):
+        return subprocess.run(
+            [sys.executable, str(project / "scripts/tasks.py"), "--ledger", str(ledger), *args],
+            cwd=project, capture_output=True, text=True, check=False,
+        )
+
+    def _assert_no_ledger_artifacts(self, directory):
+        self.assertFalse(directory.joinpath("ledger.json").exists())
+        self.assertFalse(directory.joinpath("ledger.json.lock").exists())
+        self.assertEqual(list(directory.glob("tmp*")), [])
+
+    def _make_project(self, parent):
+        project = parent / "project"
+        project.mkdir()
+        shutil.copytree(ROOT / "scripts", project / "scripts")
+        shutil.copytree(ROOT / "config", project / "config")
+        (project / ".opencode" / "tasks").mkdir(parents=True)
+        return project
+
+    def test_task_ledger_rejects_external_and_out_of_root_paths_before_writing(self):
+        with tempfile.TemporaryDirectory() as directory:
+            base = Path(directory)
+            project = self._make_project(base)
+            outside = base / "outside"
+            outside.mkdir()
+
+            external_ledger = outside / "ledger.json"
+            result = self._task_script(project, external_ledger, "init")
+            self.assertNotEqual(result.returncode, 0, result.stdout)
+            self._assert_no_ledger_artifacts(outside)
+
+            traversing_ledger = project / ".opencode" / "tasks" / ".." / ".." / ".." / "outside" / "ledger.json"
+            result = self._task_script(project, traversing_ledger, "init")
+            self.assertNotEqual(result.returncode, 0, result.stdout)
+            self._assert_no_ledger_artifacts(outside)
+            self.assertEqual(list(project.rglob("*.lock")), [])
+            self.assertEqual(list(project.rglob("tmp*")), [])
+
+    def test_task_ledger_rejects_symlink_escape_before_writing(self):
+        with tempfile.TemporaryDirectory() as directory:
+            base = Path(directory)
+            project = self._make_project(base)
+            outside = base / "outside"
+            outside.mkdir()
+            task_dir = project / ".opencode" / "tasks"
+            task_dir.rmdir()
+            try:
+                task_dir.symlink_to(outside, target_is_directory=True)
+            except (OSError, NotImplementedError) as error:
+                self.skipTest(f"Directory symlinks unavailable: {error}")
+
+            result = self._task_script(
+                project, Path(".opencode/tasks/ledger.json"), "init"
+            )
+            self.assertNotEqual(result.returncode, 0, result.stdout)
+            self._assert_no_ledger_artifacts(outside)
+            self.assertEqual(list(project.rglob("*.lock")), [])
+            self.assertEqual(list(project.rglob("tmp*")), [])
+
     def test_installer_preserves_provider_and_detects_conflict(self):
         with tempfile.TemporaryDirectory() as directory:
             target = Path(directory)
@@ -77,10 +142,29 @@ class WorkflowTests(unittest.TestCase):
             result = install("--apply")
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual(json.loads(config.read_text())["model"], "example/model")
+            self.assertTrue((target / ".opencode/plugins/v23-dispatch.js").is_file())
+            self.assertTrue((target / "scripts/v23_dispatch.mjs").is_file())
             self.assertEqual(install("--apply").returncode, 0)
             (target / ".opencode/agents/coder.md").write_text("local change", encoding="utf-8")
             self.assertNotEqual(install("--apply").returncode, 0)
             self.assertEqual((target / ".opencode/agents/coder.md").read_text(), "local change")
+
+    def test_read_only_assignment_and_sensitive_scopes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            project = self._make_project(Path(directory))
+            ledger = Path(".opencode/tasks/ledger.json")
+            def run(*args):
+                return self._task_script(project, ledger, *args)
+            self.assertEqual(run("init").returncode, 0)
+            for name in ("api-token.txt", "credentials.json", "secret.txt", ".env"):
+                self.assertNotEqual(run("add", "BAD", "--outcome", "Bad", "--files", name,
+                                        "--check", "Check").returncode, 0)
+            result = run("add-read", "R1", "--owner", "reviewer", "--outcome", "Review",
+                         "--files", "src/example.py", "--check", "Inspect")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(run("start", "R1", "--role-fit", "Independent review").returncode, 0)
+            self.assertEqual(run("finish", "R1", "--evidence", "Review reported").returncode, 0)
+            self.assertEqual(json.loads((project / ledger).read_text())["tasks"]["R1"]["status"], "accepted")
 
 
 if __name__ == "__main__":

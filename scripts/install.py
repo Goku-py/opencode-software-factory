@@ -36,6 +36,7 @@ def main():
         paths += list((SOURCE / ".opencode/skills").glob("*/SKILL.md"))
         paths += [SOURCE / "scripts/tasks.py", SOURCE / "scripts/sync_team.py"]
         paths += [SOURCE / "scripts/task_skills.py", SOURCE / ".opencode/skills/find-skills/LICENSE.txt"]
+        paths += [SOURCE / ".opencode/plugins/v23-dispatch.js", SOURCE / "scripts/v23_dispatch.mjs"]
         paths += [SOURCE / "config/team.json"]
         if len(paths) < 8:
             raise ValueError("V23 agent or skill files are missing")
