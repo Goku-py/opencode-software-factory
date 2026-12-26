@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -67,6 +68,59 @@ class FactoryTests(unittest.TestCase):
     def test_rejects_source_overlap(self):
         with self.assertRaises(ValueError):
             factory.plan(factory.ROOT)
+
+    def test_canonical_temporary_path(self):
+        root = Path(self.tmp.name).resolve()
+        factory.safe_path(root / "new" / "file.txt")
+        with self.assertRaises(ValueError):
+            factory.safe_path(root / "new" / ".." / "file.txt")
+
+    @unittest.skipUnless(sys.platform == "darwin", "macOS system aliases")
+    def test_macos_system_temp_aliases(self):
+        for alias, canonical in ((Path("/var"), Path("/private/var")),
+                                 (Path("/tmp"), Path("/private/tmp"))):
+            with self.subTest(alias=alias):
+                temp_parent = alias / "tmp" if alias.name == "var" else alias
+                with tempfile.TemporaryDirectory(dir=temp_parent) as directory:
+                    original = Path(directory)
+                    expected = canonical / original.relative_to(alias)
+                    self.assertEqual(factory.canonical_system_path(original), expected)
+                    factory.safe_path(original / "new.txt")
+                    factory.safe_path(expected / "new.txt")
+                    with patch.object(factory, "ROOT", expected):
+                        with self.assertRaisesRegex(ValueError, "overlaps source"):
+                            factory.plan(original / "child")
+
+    def test_rejects_user_symlinks_and_hardlinks(self):
+        root = Path(self.tmp.name).resolve()
+        outside = root / "outside"
+        outside.mkdir()
+        (outside / "file.txt").write_text("original", encoding="utf8")
+        link = root / "linked"
+        try:
+            link.symlink_to(outside, target_is_directory=True)
+        except (OSError, NotImplementedError):
+            self.skipTest("Directory symlinks unavailable")
+        with self.assertRaises(ValueError):
+            factory.safe_path(link / "file.txt")
+        with self.assertRaises(ValueError):
+            factory.safe_path(link / "new.txt")
+        dangling = root / "dangling"
+        dangling.symlink_to(root / "missing")
+        with self.assertRaises(ValueError):
+            factory.safe_path(dangling)
+
+    def test_rejects_hardlinked_file(self):
+        root = Path(self.tmp.name).resolve()
+        source = root / "original"
+        source.write_text("original", encoding="utf8")
+        link = root / "hardlink"
+        try:
+            os.link(source, link)
+        except (OSError, NotImplementedError):
+            self.skipTest("Hard links unavailable")
+        with self.assertRaises(ValueError):
+            factory.safe_path(link)
 
     def test_link_skills_preserves_configuration(self):
         self.target.mkdir()

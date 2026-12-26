@@ -39,7 +39,32 @@ def target_path(explicit=None):
     return config_directory()
 
 
+def canonical_system_path(path):
+    """Resolve only macOS's root-owned system aliases, never user links."""
+    if sys.platform != "darwin" or not path.is_absolute():
+        return path
+    for alias in (Path("/var"), Path("/tmp")):
+        if path != alias and alias not in path.parents:
+            continue
+        expected = Path("/private") / alias.name
+        try:
+            info = alias.lstat()
+            trusted = (alias.is_symlink() and info.st_uid == 0
+                       and expected.resolve(strict=True) == expected
+                       and expected.stat().st_uid == 0
+                       and alias.resolve(strict=True) == expected)
+        except OSError:
+            trusted = False
+        if trusted:
+            return expected / path.relative_to(alias)
+    return path
+
+
 def safe_path(path):
+    path = Path(path)
+    if ".." in path.parts:
+        raise ValueError(f"Parent traversal refused: {path}")
+    path = canonical_system_path(path)
     for part in (path, *path.parents):
         if part.is_symlink() or (part.exists() and
                 getattr(part.lstat(), "st_file_attributes", 0) & 0x400):
@@ -125,7 +150,8 @@ def read_manifest(target):
 
 def plan(target):
     safe_path(target)
-    if target == ROOT or ROOT in target.parents or target in ROOT.parents:
+    checked_target = canonical_system_path(target)
+    if checked_target == ROOT or ROOT in checked_target.parents or checked_target in ROOT.parents:
         raise ValueError("Target overlaps source")
     desired = inventory()
     previous = read_manifest(target)
