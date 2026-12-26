@@ -15,6 +15,14 @@ from permission_probe import permission_error
 
 
 class CliChecksTests(unittest.TestCase):
+    def test_readme_setup_prompt_matches_source(self):
+        root = Path(__file__).resolve().parents[1]
+        prompt = (root / "prompt.md").read_text(encoding="utf-8").split("\n", 1)[1].strip()
+        readme = (root / "README.md").read_text(encoding="utf-8")
+        start = readme.index("```text\n") + len("```text\n")
+        end = readme.index("\n```", start)
+        self.assertEqual(readme[start:end], prompt)
+
     def test_missing_key_strict_and_redacted(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
