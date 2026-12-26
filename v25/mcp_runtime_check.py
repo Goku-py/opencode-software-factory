@@ -25,6 +25,7 @@ def status_of(item):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--configured", action="store_true")
+    parser.add_argument("--profile", type=Path, help="Check remote servers in this OpenCode profile")
     parser.add_argument("--legacy", action="store_true")
     parser.add_argument("--connect", action="store_true",
                         help="Request runtime connection for configured servers")
@@ -56,10 +57,21 @@ for line in sys.stdin:
                   "command": [sys.executable, str(mock)], "protocol": "legacy",
                   "environment": {"CHECK_KEY": "{env:FIRECRAWL_API_KEY}"}}}}}
         configured_env = {}
+        if args.profile and not args.configured:
+            parser.error("--profile requires --configured")
         if args.configured:
             import re
-            configured_env = child_environment(Path.cwd())
-            source = json.loads((Path.cwd() / "opencode.json").read_text(encoding="utf8"))
+            configured_env = child_environment(Path.cwd(), config_dir=args.profile)
+            if args.profile:
+                from factory import parse_jsonc
+                configs = [args.profile / n for n in ("opencode.json", "opencode.jsonc")
+                           if (args.profile / n).is_file()]
+                if len(configs) != 1:
+                    print("Expected exactly one profile configuration")
+                    return 1
+                source = parse_jsonc(configs[0].read_text(encoding="utf-8-sig"))
+            else:
+                source = json.loads((Path.cwd() / "opencode.json").read_text(encoding="utf8"))
             selected = {}
             for name, entry in source.get("mcp", {}).get("servers", {}).items():
                 if entry.get("disabled") or entry.get("type") != "remote":
@@ -69,6 +81,8 @@ for line in sys.stdin:
                     selected[name] = dict(entry)
                     if args.legacy:
                         selected[name]["protocol"] = "legacy"
+                elif re.fullmatch(r"[a-zA-Z0-9_-]{1,80}", name):
+                    print("Server skipped:", name, "missing key")
             if not selected:
                 print("No enabled remote servers with available credentials")
                 return 1
@@ -166,6 +180,12 @@ for line in sys.stdin:
             print("Configured servers discovered:", len(data))
             print("Runtime status:", [status_of(item) for item in data])
             if args.configured:
+                import re
+                for item in data:
+                    name = str(item.get("name", item.get("id", "unknown")))
+                    status = str(status_of(item))
+                    if re.fullmatch(r"[a-zA-Z0-9_-]{1,80}", name) and re.fullmatch(r"[a-z_]{1,40}", status):
+                        print("Server status:", name, status)
                 return 0 if len(data) == len(selected) and all(status_of(item) == "connected" for item in data) else 1
             print("Fake key propagated to MCP process:", valid)
             return 0 if valid and any(status_of(item) == "connected" for item in data) else 1

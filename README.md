@@ -18,9 +18,9 @@ cd opencode-software-factory
 Preview the global installation, then apply it only after reviewing the changes.
 
 ```sh
-python v25/factory.py install
-python v25/factory.py install --apply
-python v25/factory.py doctor
+python scripts/factory.py install
+python scripts/factory.py install --apply
+python scripts/factory.py doctor
 ```
 
 Use `python3` if your system names Python that way. The installer preserves existing OpenCode settings and refuses conflicting files. After installation, OpenCode provides `/install` and `/doctor` commands. Doctor checks managed files and configuration locally. Live MCP connectivity requires separate verification.
@@ -38,10 +38,26 @@ For an isolated trial, pass `--target /path/to/disposable/config` to both comman
 Copy [prompt.md](prompt.md) into your coding agent, or copy this short prompt.
 
 ```text
-Clone https://github.com/Goku-py/opencode-software-factory into a local directory and follow its V25 setup instructions.
-Preview the global installer and ask me before applying changes. For an existing custom profile, preview skill linking before requesting approval. Run Doctor, verify agent and skill discovery, and report any MCP checks you could not run.
-Tell me the exact .env path in my active OpenCode configuration directory and the variable names FIRECRAWL_API_KEY, CONTEXT7_API_KEY and GITHUB_TOKEN for private MCP key entry.
-Finish with Success, Partial, or Blocked, including evidence and any next steps.
+Clone https://github.com/Goku-py/opencode-software-factory into a new local
+directory. Inspect the checkout's README, VERSION and installer help. Confirm
+the repository origin and commit. Preserve my provider, credentials, settings
+and existing files.
+
+From the checkout, preview with `python scripts/factory.py install`. Show me
+the target, changes and conflicts. Ask for my approval before running
+`python scripts/factory.py install --apply`. Stop on conflicts and preserve
+the backup path. Do not change environment overrides without my approval.
+
+After approval and installation, run
+`python scripts/factory.py doctor --check-live --check-opencode --check-mcp-runtime`.
+Report the standard user OpenCode `.env` path and the documented variable names
+for private key entry. Never print or copy key values. Report legacy overrides
+and recovery steps. Verify installed skill files and report runtime loading as
+untested unless authorized. Ask separately before contacting remote MCPs or
+running model probes.
+
+Report **Success**, **Partial** or **Blocked** with the commit, checks, backup
+path and untested items. Do not push, deploy or delete files.
 ```
 
 ## How the team works

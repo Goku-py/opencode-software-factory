@@ -12,9 +12,11 @@ import sys
 import tempfile
 
 from catalog import ROLES, SKILLS, CONTRACT, EXTERNAL
-from mcp_env import child_environment, key_status, config_directory, env_path, KEYS
+from mcp_env import (child_environment, key_status, config_directory, standard_config_directory,
+                     legacy_override, env_path, KEYS)
 from mcp_probe import probe
 from cli_checks import check_target, check_dependencies, check_configuration, check_runtime_rules
+from backups import retention, MARKER
 
 ROOT = Path(__file__).resolve().parent
 MANIFEST = "factory-v25/manifest.json"
@@ -36,7 +38,7 @@ def parse_jsonc(text):
 def target_path(explicit=None):
     if explicit:
         return Path(explicit).absolute()
-    return config_directory()
+    return standard_config_directory()
 
 
 def canonical_system_path(path):
@@ -127,7 +129,7 @@ def inventory():
         files[f"commands/{name}.md"] = (
             f"---\ndescription: {description}\nagent: orchestrator\n---\n\n{body}"
         ).encode()
-    for name in ("factory.py", "cli_checks.py", "permission_probe.py", "catalog.py", "scope.py", "run_scoped.py", "dispatch.py", "opencode_client.py", "handoffs.py", "mcp_env.py", "mcp_probe.py", "launch.py", "sync_external.py", "external-skills.json", "workflow.py", "blueprints.json", "workflow-guide.md"):
+    for name in ("factory.py", "backups.py", "migrate_skills.py", "cli_checks.py", "permission_probe.py", "catalog.py", "scope.py", "run_scoped.py", "dispatch.py", "opencode_client.py", "handoffs.py", "mcp_env.py", "mcp_probe.py", "launch.py", "sync_external.py", "external-skills.json", "workflow.py", "blueprints.json", "workflow-guide.md"):
         files[f"factory-v25/{name}"] = (ROOT / name).read_bytes()
     files["factory-v25/mcp.example.json"] = (ROOT / "mcp.example.json").read_bytes()
     files["factory-v25/capture.js"] = (ROOT / "capture.js").read_bytes()
@@ -204,12 +206,27 @@ def write_atomic(path, data):
             os.unlink(tmp)
 
 
+def create_key_template(target):
+    """Create an empty local key file exclusively; never replace credentials."""
+    path = env_path(config_dir=target)
+    safe_path(path)
+    if path.exists():
+        return
+    target.mkdir(parents=True, exist_ok=True)
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(fd, "w", encoding="utf8") as stream:
+        stream.write("".join(f"{key}=\n" for key in KEYS))
+    print("Created empty MCP key template:", path)
+
+
 def install(target, apply=False):
     changes, conflicts = plan(target)
     for name in conflicts:
         print("CONFLICT", name)
     for name in changes:
         print("CHANGE", name)
+    if not env_path(config_dir=target).exists():
+        print("CREATE empty MCP key template", env_path(config_dir=target))
     if conflicts:
         print("Resolve conflicts manually; no files written.")
         return 1
@@ -217,6 +234,7 @@ def install(target, apply=False):
         print("Preview only.")
         return 0
     if not changes:
+        create_key_template(target)
         print("Already installed.")
         return 0
     # Preserve prior managed files in an exclusive private temporary backup.
@@ -233,6 +251,7 @@ def install(target, apply=False):
             write_atomic(backup / name, saved[name])
     write_atomic(backup / "index.json", json.dumps(
         {k: v is not None for k, v in saved.items()}, indent=2).encode())
+    write_atomic(backup / MARKER, b'{"format":25,"state":"in-progress"}')
     completed = []
     try:
         for name, data in changes.items():
@@ -242,6 +261,7 @@ def install(target, apply=False):
                 raise ValueError(f"Destination changed during installation: {name}")
             write_atomic(path, data)
             completed.append(name)
+        write_atomic(backup / MARKER, b'{"format":25,"state":"complete"}')
     except (OSError, ValueError):
         for name in reversed(completed):
             path = target / name
@@ -253,6 +273,7 @@ def install(target, apply=False):
         print("Installation failed; best-effort recovery attempted. Backup:", backup)
         raise
     print("Installed. Backup:", backup)
+    create_key_template(target)
     print("MCP keys belong in", env_path(config_dir=target))
     return 0
 
@@ -354,6 +375,34 @@ def check_opencode(target):
     return 0
 
 
+def check_live_profile(target):
+    """Read OpenCode's effective agents in a clean working directory."""
+    from opencode_client import executable
+    try:
+        configs = [target / name for name in ("opencode.json", "opencode.jsonc")
+                   if (target / name).is_file()]
+        if len(configs) != 1 or parse_jsonc(configs[0].read_text(encoding="utf-8-sig")).get("default_agent") != "orchestrator":
+            print("FAIL profile default agent; review the existing config and set default_agent to orchestrator")
+            return 1
+        env = child_environment(Path.cwd(), config_dir=target)
+        env["OPENCODE_CONFIG_DIR"] = str(target)
+        with tempfile.TemporaryDirectory(prefix="factory-live-check-", ignore_cleanup_errors=True) as directory:
+            result = subprocess.run([executable(), "--standalone", "--log-level", "none",
+                                     "debug", "agents"], cwd=directory, env=env,
+                                    capture_output=True, text=True, encoding="utf8", timeout=60)
+        agents = {a["id"]: a for a in json.loads(result.stdout)}
+        missing = [name for name, description, *_ in ROLES
+                   if name not in agents or agents[name].get("description") != description]
+        if result.returncode or missing or any(n not in agents for n in ("build", "plan")):
+            print("FAIL effective profile discovery", ", ".join(missing))
+            return 1
+        print("PASS effective V25 agents, Build and Plan from unrelated directory")
+        return check_runtime_rules(agents)
+    except (OSError, ValueError, KeyError, subprocess.TimeoutExpired):
+        print("FAIL effective profile discovery; check OpenCode and profile configuration")
+        return 1
+
+
 def doctor(target, runtime=False, probe_mcp=False, check_mcp_runtime=False, check_configured_mcp=False):
     safe_path(target)
     failures = 0
@@ -394,9 +443,8 @@ def doctor(target, runtime=False, probe_mcp=False, check_mcp_runtime=False, chec
                     failures += 1
             for entry in registry.values():
                 if f"skills/{entry['id']}/SKILL.md" not in entries:
-                    print("FAIL external skill", entry["id"])
-                    failures += 1
-            print("CHECKED external skills", len(registry))
+                    print("WARN external skill not managed", entry["id"])
+            print("CHECKED managed external files", len(entries))
         except (ValueError, OSError, TypeError, AttributeError):
             print("FAIL external skill manifest")
             failures += 1
@@ -469,7 +517,7 @@ def doctor(target, runtime=False, probe_mcp=False, check_mcp_runtime=False, chec
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("command", choices=("install", "doctor"))
+    parser.add_argument("command", choices=("install", "doctor", "backups"))
     parser.add_argument("--target", help="Explicit OpenCode configuration directory")
     parser.add_argument("--apply", action="store_true")
     parser.add_argument("--link-skills", action="store_true", help="Link installed skills in existing JSON config")
@@ -477,28 +525,44 @@ def main():
     parser.add_argument("--probe-mcp", action="store_true", help="Send MCP initialization to configured remote servers")
     parser.add_argument("--check-mcp-runtime", action="store_true", help="Test OpenCode with a disposable local MCP server")
     parser.add_argument("--check-configured-mcp", action="store_true", help="Connect enabled project MCP servers in an isolated OpenCode process")
+    parser.add_argument("--check-profile-mcp", action="store_true", help="Connect enabled profile MCP servers in an isolated OpenCode process")
     parser.add_argument("--strict", action="store_true", help="Fail Doctor for missing enabled MCP keys or configuration")
     parser.add_argument("--probe-permissions", action="store_true", help="Run model-driven permission probes in a temporary directory")
+    parser.add_argument("--check-live", action="store_true", help="Inspect effective profile discovery from an unrelated directory")
+    parser.add_argument("--keep", type=int, default=3, help="Backups to retain, minimum two")
+    parser.add_argument("--include-legacy", action="store_true", help="Include validated older unmarked backups in cleanup")
     args = parser.parse_args()
     if args.command == "doctor" and args.apply:
         parser.error("doctor is read-only")
-    if args.command == "install" and (args.strict or args.probe_permissions or args.check_opencode or args.probe_mcp or
-                                      args.check_mcp_runtime or args.check_configured_mcp):
+    if args.command != "doctor" and (args.strict or args.probe_permissions or args.check_live or args.check_opencode or args.probe_mcp or
+                                      args.check_mcp_runtime or args.check_configured_mcp or args.check_profile_mcp):
         parser.error("diagnostic flags require doctor")
+    if args.command != "backups" and (args.include_legacy or args.keep != 3):
+        parser.error("backup retention flags require backups")
     try:
         target = target_path(args.target)
         print("Target:", target)
         print("MCP key file:", env_path(config_dir=target))
+        if legacy_override():
+            print("WARN legacy OPENCODE_CONFIG_DIR points to opencode-v24; remove the override and restart OpenCode.")
+        elif config_directory() != standard_config_directory():
+            print("WARN custom OPENCODE_CONFIG_DIR differs from the standard install target; "
+                  "use --target explicitly or remove the override and restart OpenCode.")
         if check_target(target, installing=args.command == "install" and args.apply):
             return 1
+        if args.command == "backups":
+            allowed = set(inventory()) | {MANIFEST, "opencode.json"}
+            return retention(target, allowed, safe_path, args.keep, args.apply, args.include_legacy)
         if args.command == "install":
             check_dependencies()
             if check_configuration(target, parse_jsonc):
                 return 1
         if args.command == "doctor":
-            failures = check_dependencies(require_opencode=args.check_opencode or args.check_mcp_runtime or args.check_configured_mcp)
+            failures = check_dependencies(require_opencode=args.check_live or args.check_opencode or args.check_mcp_runtime or args.check_configured_mcp or args.check_profile_mcp or args.probe_permissions)
             failures += check_configuration(target, parse_jsonc, args.strict)
             if failures:
+                return 1
+            if args.check_live and check_live_profile(target):
                 return 1
             if args.probe_permissions:
                 sys.stdout.flush()
@@ -510,6 +574,17 @@ def main():
             if args.command != "install":
                 parser.error("--link-skills requires install")
             return link_skills(target, args.apply)
+        if args.check_profile_mcp:
+            result = subprocess.run([sys.executable, str(ROOT / "mcp_runtime_check.py"),
+                                     "--configured", "--profile", str(target)],
+                                    capture_output=True, text=True, timeout=180)
+            for line in result.stdout.splitlines():
+                if re.fullmatch(r"Server (status|skipped): [a-zA-Z0-9_-]{1,80} [a-z_ ]{1,40}", line):
+                    print(line)
+            print("PASS" if result.returncode == 0 else "FAIL", "profile MCP runtime",
+                  "connected" if result.returncode == 0 else "connection incomplete")
+            if result.returncode:
+                return 1
         return install(target, args.apply) if args.command == "install" else doctor(target, args.check_opencode, args.probe_mcp, args.check_mcp_runtime, args.check_configured_mcp)
     except (OSError, ValueError, TypeError, subprocess.TimeoutExpired) as exc:
         print("FAIL CLI_OPERATION:", type(exc).__name__,

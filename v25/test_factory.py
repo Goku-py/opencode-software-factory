@@ -54,6 +54,13 @@ class FactoryTests(unittest.TestCase):
         self.assertEqual(agent.read_text(), "user customization")
         self.assertEqual(self.quiet(factory.doctor, self.target), 1)
 
+    def test_existing_key_file_is_never_overwritten(self):
+        self.target.mkdir()
+        key_file = self.target / ".env"
+        key_file.write_text("GITHUB_TOKEN=disposable-test\n", encoding="utf8")
+        self.assertEqual(self.quiet(factory.install, self.target, True), 0)
+        self.assertEqual(key_file.read_text(encoding="utf8"), "GITHUB_TOKEN=disposable-test\n")
+
     def test_failure_restores_previous_files(self):
         real_write = factory.write_atomic
         def fail_once(path, data):
@@ -68,6 +75,13 @@ class FactoryTests(unittest.TestCase):
     def test_rejects_source_overlap(self):
         with self.assertRaises(ValueError):
             factory.plan(factory.ROOT)
+
+    def test_default_target_ignores_legacy_override(self):
+        base = Path(self.tmp.name).resolve()
+        with patch.dict(os.environ, {"XDG_CONFIG_HOME": str(base),
+                                    "OPENCODE_CONFIG_DIR": str(base / "opencode-v24")}):
+            self.assertEqual(factory.target_path(), base / "opencode")
+            self.assertEqual(factory.target_path(self.target), self.target.absolute())
 
     def test_canonical_temporary_path(self):
         root = Path(self.tmp.name).resolve()

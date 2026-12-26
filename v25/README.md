@@ -35,9 +35,33 @@ Exit status 0 means the requested checks passed, 1 indicates a check or
 operation failed, and 2 indicates invalid CLI arguments. File access checks
 are preliminary and cannot guarantee a later write will succeed.
 
-Review the preview before applying. The default target follows
-`OPENCODE_CONFIG_DIR`, then `XDG_CONFIG_HOME/opencode`, then
-`~/.config/opencode`. Use `--target DIRECTORY` for a disposable profile.
+Use `python v25/factory.py doctor --check-live` to check the effective
+standard profile from an unrelated directory. It verifies the configured
+default and OpenCode's loaded agents and permission rules. Use
+`--probe-permissions` for model-driven tool checks.
+
+Installations create a backup only when files change. Preview retention with
+`python v25/factory.py backups --keep 3`. Add `--apply` to remove the
+validated older backups. At least two are retained. Older unmarked backups
+are excluded unless `--include-legacy` is explicitly supplied. Preview that
+option before applying. Unknown, linked and incomplete backups are left alone.
+The separate skill-link and migration backups are never cleaned by this command.
+
+To migrate verified legacy external skills, preview
+`python v25/migrate_skills.py --source <legacy-profile>` and add `--apply`
+after review. Conflicting skill groups are skipped in full. Existing user files
+and the legacy profile remain untouched. Doctor reports unmanaged skills.
+Use `doctor --check-profile-mcp` to connect enabled remote servers from the
+selected profile in an isolated process. This sends credentials to their
+configured endpoints.
+
+Review the preview before applying. The default target is
+`~/.config/opencode`, or `XDG_CONFIG_HOME/opencode` when XDG is set.
+Use `--target DIRECTORY` for an explicit or disposable profile. A legacy
+`OPENCODE_CONFIG_DIR` pointing to `opencode-v24` is redirected to the standard
+directory by the V25 launcher. Remove that user environment override and
+restart OpenCode and terminals so ordinary launches use the standard profile.
+Other custom overrides remain supported by the launcher and are reported.
 The installer leaves existing configuration files and credentials untouched unless skill linking is explicitly requested. Conflicting
 managed files stop the installation. Updates back up changed managed files
 inside the selected profile and attempt recovery if a write fails.
@@ -60,10 +84,10 @@ Other integrations are disabled in the example until explicitly configured.
 Do not paste keys into the repository. Verify live connections in OpenCode after
 configuring the relevant services.
 
-For MCP keys, create `.env` in the active user's OpenCode configuration
-directory. The installer and Doctor print its exact path. The default is
-`~/.config/opencode/.env`, or the directory selected by
-`OPENCODE_CONFIG_DIR` or `XDG_CONFIG_HOME` as appropriate. The installed
+The installer creates an empty `.env` if absent and preserves existing keys.
+The installer and Doctor print its exact path. The default is
+`~/.config/opencode/.env`, or `XDG_CONFIG_HOME/opencode/.env` if XDG is set.
+Explicit custom targets use their own directory. The installed
 `factory-v25/mcp.env.example` lists the variable names. Never overwrite an
 existing file. Enter keys privately.
 
@@ -79,8 +103,8 @@ also works. The wrapper supplies the profile variables to the new OpenCode
 process and uses standalone mode for `run`. A normal OpenCode launch does not
 load this file itself. An existing service retains its own environment.
 The MCP example uses OpenCode's `{env:VARIABLE_NAME}` substitutions.
-The wrapper uses standalone mode to inherit the loaded environment. An
-already-running service retains its original environment. Launch a fresh
+The wrapper uses standalone mode for `run`. An already-running service retains
+its original environment. Launch a fresh
 process through the wrapper when keys change. Doctor reports key presence without
 printing values. Presence alone does not establish authentication or connectivity.
 

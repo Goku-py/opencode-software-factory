@@ -40,6 +40,18 @@ class CliChecksTests(unittest.TestCase):
                                  "install", "--strict"], capture_output=True, text=True)
         self.assertEqual(result.returncode, 2)
 
+    def test_stable_repository_entrypoint_preview(self):
+        root = Path(__file__).resolve().parents[1]
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "profile"
+            result = subprocess.run(
+                [sys.executable, "-B", str(root / "scripts/factory.py"),
+                 "install", "--target", str(target)],
+                capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0)
+            self.assertIn("Preview only", result.stdout)
+            self.assertFalse(target.exists())
+
     def test_runtime_rule_mismatch_fails(self):
         with contextlib.redirect_stdout(io.StringIO()):
             self.assertGreater(cli_checks.check_runtime_rules({}), 0)
