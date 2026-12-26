@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "blueprints": {
+    "web-experience": {
+      "area": "visual",
+      "lead": "creative-director",
+      "reviewer": "visual-qa",
+      "writers": ["frontend-engineer", "motion-designer", "accessibility-engineer"],
+      "repair_limit": 2,
+      "criteria": {
+        "direction": "Rendered output follows the host-approved design direction.",
+        "interaction": "Primary navigation and interactions work at desktop and mobile sizes.",
+        "accessibility": "Keyboard, focus and reduced-motion behavior have been checked."
+      }
+    },
+    "backend-service": {
+      "area": "backend",
+      "lead": "backend-lead",
+      "reviewer": "backend-qa",
+      "writers": ["backend-engineer", "api-engineer", "database-engineer", "test-engineer"],
+      "repair_limit": 2,
+      "criteria": {
+        "contract": "The approved API contract is exercised by local tests.",
+        "persistence": "Persistence and failure paths are verified where applicable.",
+        "security": "Validation and authorization boundaries are reviewed."
+      }
+    }
+  }
+}

@@ -1,0 +1,110 @@
+{
+  "grill-with-docs": {
+    "repo": "mattpocock/skills",
+    "commit": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+    "path": "skills/engineering/grill-with-docs",
+    "id": "grill-with-docs"
+  },
+  "to-spec": {
+    "repo": "mattpocock/skills",
+    "commit": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+    "path": "skills/engineering/to-spec",
+    "id": "to-spec"
+  },
+  "to-tickets": {
+    "repo": "mattpocock/skills",
+    "commit": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+    "path": "skills/engineering/to-tickets",
+    "id": "to-tickets"
+  },
+  "tdd": {
+    "repo": "mattpocock/skills",
+    "commit": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+    "path": "skills/engineering/tdd",
+    "id": "tdd"
+  },
+  "code-review": {
+    "repo": "mattpocock/skills",
+    "commit": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+    "path": "skills/engineering/code-review",
+    "id": "code-review"
+  },
+  "diagnosing-bugs": {
+    "repo": "mattpocock/skills",
+    "commit": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+    "path": "skills/engineering/diagnosing-bugs",
+    "id": "diagnosing-bugs"
+  },
+  "how": {
+    "repo": "backnotprop/pstack",
+    "commit": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
+    "path": "skills/how",
+    "id": "how"
+  },
+  "create-verification-skill": {
+    "repo": "backnotprop/pstack",
+    "commit": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
+    "path": "skills/create-verification-skill",
+    "id": "create-verification-skill"
+  },
+  "benchmark-checklist": {
+    "repo": "backnotprop/pstack",
+    "commit": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
+    "path": "skills/benchmark-checklist",
+    "id": "benchmark-checklist"
+  },
+  "frontend-design": {
+    "repo": "anthropics/skills",
+    "commit": "719bc4d770751e89b8937629f83a2f87bcdef070",
+    "path": "skills/frontend-design",
+    "id": "frontend-design"
+  },
+  "gsap-core": {
+    "repo": "greensock/gsap-skills",
+    "commit": "aed9cfd3277740755f6bfc1155c7aa645403b760",
+    "path": "skills/gsap-core",
+    "id": "gsap-core"
+  },
+  "gsap-timeline": {
+    "repo": "greensock/gsap-skills",
+    "commit": "aed9cfd3277740755f6bfc1155c7aa645403b760",
+    "path": "skills/gsap-timeline",
+    "id": "gsap-timeline"
+  },
+  "gsap-scrolltrigger": {
+    "repo": "greensock/gsap-skills",
+    "commit": "aed9cfd3277740755f6bfc1155c7aa645403b760",
+    "path": "skills/gsap-scrolltrigger",
+    "id": "gsap-scrolltrigger"
+  },
+  "gsap-react": {
+    "repo": "greensock/gsap-skills",
+    "commit": "aed9cfd3277740755f6bfc1155c7aa645403b760",
+    "path": "skills/gsap-react",
+    "id": "gsap-react"
+  },
+  "gsap-performance": {
+    "repo": "greensock/gsap-skills",
+    "commit": "aed9cfd3277740755f6bfc1155c7aa645403b760",
+    "path": "skills/gsap-performance",
+    "id": "gsap-performance"
+  },
+  "motion": {
+    "repo": "motiondivision/ai-kit",
+    "commit": "293de53a125d2f1626a5a315fe33d99b0b5349a6",
+    "path": "plugins/motion/skills/motion",
+    "id": "motion"
+  },
+  "react-best-practices": {
+    "repo": "vercel-labs/agent-skills",
+    "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
+    "path": "skills/react-best-practices",
+    "id": "vercel-react-best-practices"
+  },
+  "web-design-guidelines": {
+    "repo": "vercel-labs/agent-skills",
+    "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
+    "path": "skills/web-design-guidelines",
+    "id": "web-design-guidelines"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "mcp": {
+    "servers": {
+      "firecrawl": {
+        "type": "remote",
+        "url": "https://mcp.firecrawl.dev/v2/mcp",
+        "oauth": false,
+        "headers": {"Authorization": "Bearer {env:FIRECRAWL_API_KEY}"}
+      },
+      "context7": {
+        "type": "remote",
+        "url": "https://mcp.context7.com/mcp",
+        "disabled": true
+      },
+      "github": {
+        "type": "remote",
+        "url": "https://api.githubcopilot.com/mcp/",
+        "oauth": false,
+        "headers": {"Authorization": "Bearer {env:GITHUB_TOKEN}"},
+        "disabled": true
+      },
+      "playwright": {
+        "type": "local",
+        "command": ["npx", "@playwright/mcp"],
+        "disabled": true
+      }
+    }
+  }
+}

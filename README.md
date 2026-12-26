@@ -1,82 +1,72 @@
 # OpenCode Software Factory
 
-An OpenCode development workflow for planning, building, reviewing and verifying
-software with a team of 25 agents.
+![A cinematic miniature software factory with connected luminous modules](docs/assets/factory-v25-poster.png)
 
-[![Verify factory](https://github.com/Goku-py/opencode-software-factory/actions/workflows/verify.yml/badge.svg)](https://github.com/Goku-py/opencode-software-factory/actions/workflows/verify.yml)
-`V24.0.0-dev` · Python 3.11+ · Windows, macOS and Linux
+A task-driven software factory for OpenCode. Plan with a lead, activate specialists when needed, and verify the result with independent QA.
 
-## What it does
+**V25 development preview** · Python 3.11+ · OpenCode
 
-| Capability | How it works |
+## Quick start
+
+Clone the repository and enter its directory.
+
+```sh
+git clone https://github.com/Goku-py/opencode-software-factory.git
+cd opencode-software-factory
+```
+
+Preview the global installation, then apply it only after reviewing the changes.
+
+```sh
+python v25/factory.py install
+python v25/factory.py install --apply
+python v25/factory.py doctor
+```
+
+Use `python3` if your system names Python that way. The installer preserves existing OpenCode settings and refuses conflicting files. After installation, OpenCode provides `/install` and `/doctor` commands. Doctor checks managed files and configuration locally. Live MCP connectivity requires separate verification.
+
+The installer prints the active user's OpenCode `.env` path. Put
+`FIRECRAWL_API_KEY`, `CONTEXT7_API_KEY` and `GITHUB_TOKEN` there privately as
+needed. The default is `~/.config/opencode/.env`. Use the installed
+`factory-v25/launch.py` wrapper to load that file into a fresh OpenCode process.
+See the [setup guide](v25/README.md) for custom profiles and launch commands.
+
+For an isolated trial, pass `--target /path/to/disposable/config` to both commands. Start OpenCode with that directory selected through `OPENCODE_CONFIG_DIR`.
+
+## Copy a setup prompt
+
+Copy [prompt.md](prompt.md) into your coding agent, or copy this short prompt.
+
+```text
+Clone https://github.com/Goku-py/opencode-software-factory into a local directory and follow its V25 setup instructions.
+Preview the global installer and ask me before applying changes. For an existing custom profile, preview skill linking before requesting approval. Run Doctor, verify agent and skill discovery, and report any MCP checks you could not run.
+Tell me the exact .env path in my active OpenCode configuration directory and the variable names FIRECRAWL_API_KEY, CONTEXT7_API_KEY and GITHUB_TOKEN for private MCP key entry.
+Finish with Success, Partial, or Blocked, including evidence and any next steps.
+```
+
+## How the team works
+
+| Area | Ownership |
 | --- | --- |
-| Planning | The orchestrator routes work to specialists and tracks tasks. |
-| Development | Agents work within assigned file scopes, with optional isolated worktrees. |
-| Review | Independent reviewers assess the current diff and record evidence. |
-| Verification | Project gates run tests and other configured checks. |
-| Learning | Verified project lessons inform future tasks. |
-| Optional integrations | GitHub issue scheduling, MCP diagnostics, remote tests and usage reports. |
+| Coordination | Orchestrator routes the task to relevant specialists. |
+| Design | Creative Director gathers requirements and obtains host approval. Frontend, motion and 3D specialists implement approved direction. |
+| Backend | Backend Lead coordinates server, API and database specialists. Backend QA verifies integrated behavior. |
+| Verification | Test, visual, accessibility, security and performance roles verify their areas. |
+| Improvement | Agent Quality Steward reviews evidence and proposes improvements. |
 
-## Get started
-
-Install Python 3.11+, Node.js and OpenCode. The isolated runtime probe supports
-OpenCode 2.6.7. Your existing model and provider settings are preserved.
-
-From this checkout, preview a project installation.
-
-```sh
-python scripts/install.py /path/to/project
-```
-
-Apply the previewed changes when ready.
-
-```sh
-python scripts/install.py /path/to/project --apply
-```
-
-For a user-wide installation, use `--global` instead of the project path.
-On Windows, `install.cmd` also previews the global installation.
-Use `python3` if your system names the Python launcher that way.
-
-Open the target project in OpenCode to use the orchestrator. See the
-[installation guide](docs/installation.md) for migration, backups and recovery.
+Skills are scoped to roles. External skills and MCP services can be configured as needed. The [MCP example](v25/mcp.example.json) contains environment-variable references for credentials. Review it before merging settings into your own OpenCode configuration.
 
 ## Verify
 
 ```sh
-python scripts/verify.py
-python scripts/verify.py --check-opencode
+python -m unittest discover -s v25 -p "test_*.py" -v
 ```
 
-The second command checks OpenCode discovery and permissions in a disposable
-environment. It does not call a model. Live integrations require separate
-authorization and configuration.
-
-## Repository layout
-
-```text
-.github/       CI and release workflows
-.opencode/     Agent definitions and skills
-config/        Team catalog and configuration
-docs/          Guides, examples and historical records
-scripts/       Installer, runtime and verification tools
-tests/         Automated tests
-AGENTS.md      Instructions for coding agents
-CHANGELOG.md   Release notes
-install.cmd    Windows global installer shortcut
-opencode.json  Development profile
-VERSION        Factory version
-```
+The tests use disposable directories. OpenCode discovery is checked when the CLI is available. A passing local test does not establish live model dispatch or remote service connectivity.
 
 ## Guides
 
-- [Runtime and tasks](docs/runtime.md)
-- [Agent roster](docs/agent-roster.md)
-- [Workflow policy](docs/workflow-policy.md)
-- [Optional harness integrations](docs/harness.md)
-- [Version control and releases](docs/version-control.md)
-- [Setup prompt](docs/setup-prompt.md)
-- [Documentation index](docs/README.md)
-
-V24 is a development build. Live model dispatch, remote services and release
-approval settings still require environment-specific verification.
+- [V25 setup and diagnostics](v25/README.md)
+- [Implementation ledger](v25/implementation-ledger.md)
+- [Change history](CHANGELOG.md)
+- [Workflow guide](v25/workflow-guide.md)
